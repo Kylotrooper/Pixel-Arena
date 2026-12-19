@@ -25,18 +25,6 @@ A blocky first-person shooter that runs right in your browser. It's a fan-made, 
 
 Your settings (name, music volume, VR options, server choice) are saved in your browser. They stay between visits as long as you use the same browser and the same link, and don't clear your browser data or play in a private window.
 
-## Updating the game (for the developer)
-
-1. Get the new game file and rename it to `index.html`.
-2. In this repo, click **Add file → Upload files**, drag it in, and click **Commit changes**.
-3. Wait about a minute, then refresh the game with Ctrl+F5.
-
-Every commit is kept in the repo's history, so you can restore an older version if an update breaks something.
-
-## Online play setup
-
-Co-op uses Firebase. If you host the game at a new address, add that domain in the Firebase console under **Authentication → Settings → Authorized domains**, or online features may not work.
-
 ## Credits and notice
 
-Made by YOURNAME. This is an unofficial fan project and is not affiliated with or endorsed by the makers of Pixel Gun 3D. All code and assets in this project are original.
+Made by Kylotrooper and RylanDevv. This is an unofficial fan project and is not affiliated with or endorsed by the makers of Pixel Gun 3D. All code and assets in this project are original.
