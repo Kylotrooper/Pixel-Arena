@@ -1,10 +1,101 @@
 <!DOCTYPE html>
+<!--
+=====================================================================
+  READ THIS FIRST - RULES FOR ANY AI (CLAUDE) OR PERSON EDITING THIS GAME
+=====================================================================
+  PIXEL ARENA 3D has a built-in VERSION + CHANGELOG system.
+  The version is a whole number: v1, v2, v3 ... and it goes UP BY 1 on every update.
+
+  EVERY TIME you change this game (new feature, bug fix, balance tweak, art, sound,
+  anything a player could notice) you MUST, in the same reply:
+
+    1. Find the script with id="game-changelog" in the head (search for GAME_CHANGELOG).
+       It is near the top of the file, long before the huge music lines.
+    2. Add ONE new entry at the TOP of the GAME_CHANGELOG array (newest first):
+       version = previous newest version + 1, today's date (YYYY-MM-DD),
+       a short title, and the changes in plain English a player would understand.
+       Start each change with a tag:  New:  Fix:  Change:  Balance:  Removed:
+    3. Do NOT edit or delete old entries, and do NOT type the version number anywhere else.
+       The main-menu version label, the "What's New" box and the changelog window
+       all read from that one list automatically.
+    4. Tell the user the new version in your reply (e.g. "This is now v7").
+
+  Rules of thumb:
+    - Several changes in one reply = ONE new version with several lines.
+    - A reply that changes nothing in the game (questions, advice) = no new version.
+    - Undoing something is still a change: add a new version, never go backwards.
+    - If the user says the newest version is a different number than the top entry
+      in this file, STOP and ask which file is the latest before editing
+      (two people editing the same old copy creates clashing version numbers).
+    - If the game shows a red "CHANGELOG NEEDS FIXING" box in the changelog window,
+      fix the entries it lists.
+    - The "version: 1" inside the Export Save bundle is the SAVE FILE FORMAT, not
+      the game version. Leave it alone.
+
+  Tip: this file is ~13 MB because of two giant base64 music lines
+  (they start with  window.COMIC_MUSIC=  and  window.MUSIC_TRACKS= ).
+  Never print or cat those lines. Use grep -n with cut -c1-200 to look around.
+=====================================================================
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PIXEL ARENA 3D - Campaign & Survival FPS</title>
     <meta name="claude:search" content="Pixel Arena 3D is a playable blocky voxel first-person shooter in the browser, a remake of the Pixel Gun 3D campaign. Fight zombies and bosses across themed arenas, including a neon matrix-rain map with a gold-and-black dragon boss. Similar to Pixel Gun 3D or Minecraft-style shooters.">
+    <!-- ===================== VERSION + CHANGELOG (the ONLY place the version lives) ===================== -->
+    <script id="game-changelog">
+    /*
+      HOW TO ADD A NEW VERSION (required on EVERY update to the game):
+        1. Copy the first { ... } entry below and paste the copy right under the ">>> ADD ... <<<" line.
+        2. version = the old newest version + 1   (whole numbers only: 1, 2, 3, ...)
+        3. date = today as 'YYYY-MM-DD', title = short name for the update.
+        4. changes = what players will notice, in plain English, one line each.
+           Wrap each line in "double quotes" (so apostrophes are safe) and don't put " inside a line.
+           Start with a tag for a coloured label:  New:  Fix:  Change:  Balance:  Removed:
+        5. Never edit/delete old entries. Never type the version anywhere else - everything reads from here.
+    */
+    window.GAME_CHANGELOG = [
+        // >>> ADD THE NEW (NEWEST) ENTRY RIGHT BELOW THIS LINE <<<
+        {
+            version: 1,
+            date: '2026-12-19',
+            title: 'Fresh start: version numbers + everything built so far',
+            changes: [
+                "New: Version numbers and this changelog. Tap the version at the bottom of the main menu any time to see every update.",
+                "New: The What's New box on the main menu now fills itself from the newest changelog entry.",
+                "All 22 maps rebuilt from scratch: new layouts, high ground and secret routes",
+                "World enemies with special powers: bombers, lava slimes, witches, drones and void wraiths",
+                "Zombies now climb and leap. There is no safe spot anymore!",
+                "Aim down sights on every gun with a scope (right-click)",
+                "Play in VR on Quest: press 🥽 ENTER VR, Y opens the menu",
+                "Unique reload animations and new models for every gun",
+                "New character model with layered gear"
+            ]
+        }
+    ];
+
+    // ---------- AUTO-DERIVED. DO NOT EDIT BELOW THIS LINE ----------
+    (function () {
+        const log = window.GAME_CHANGELOG, problems = [];
+        log.forEach((e, i) => {
+            const where = 'Entry #' + (i + 1) + (e && e.version != null ? ' (v' + e.version + ')' : '');
+            if (!e || !Number.isInteger(e.version) || e.version < 1) problems.push(where + ': version must be a whole number, 1 or higher');
+            else if (i > 0 && log[i - 1] && e.version !== log[i - 1].version - 1) problems.push(where + ': versions must count down by exactly 1 from the top (newest first). New entry = old newest + 1, placed FIRST');
+            if (!e || !e.date || !e.title || !Array.isArray(e.changes) || !e.changes.length) problems.push(where + ': needs a date, a title and at least one change');
+        });
+        window.GAME_VERSION = log.length && log[0] && Number.isInteger(log[0].version) ? log[0].version : 0;
+        // "What's New" box = changes from the newest entries (tag word removed)
+        const news = [];
+        for (const e of log) {
+            for (const c of ((e && e.changes) || [])) if (news.length < 10) news.push(String(c).replace(/^(New|Fix|Change|Balance|Removed):\s*/i, ''));
+            if (news.length >= 6) break;
+        }
+        window.GAME_NEWS = news;
+        window.GAME_CHANGELOG_PROBLEMS = problems;
+        if (problems.length) console.warn('[CHANGELOG NEEDS FIXING]\n' + problems.join('\n'));
+    })();
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 
@@ -1034,6 +1125,33 @@
         .srv .ct.full { color: #ff5252; }
         .coop-empty { padding: 20px 14px; text-align: center; font-size: 9px; color: #90a4ae; line-height: 1.9; }
 
+
+        /* ===== version label + changelog window ===== */
+        .mm-ver { cursor: pointer; padding: 6px 8px; border: 2px solid transparent; transition: color 0.1s, border-color 0.1s; }
+        .mm-ver:hover, .mm-ver:focus-visible { color: #ffd740; border-color: #ffd740; outline: none; }
+        .mm-ver.has-new::after, .mm-cl-btn.has-new::after { content: ' NEW!'; color: #ff1744; animation: mmBlink 1.2s steps(2) infinite; }
+        .mm-cl-btn { margin-top: 10px; width: 100%; font-family: 'Press Start 2P', monospace; font-size: 8px; color: #80d8ff; background: rgba(0,0,0,0.35); border: 3px solid #000; padding: 9px 6px; cursor: pointer; text-shadow: 2px 2px 0 #000; }
+        .mm-cl-btn:hover, .mm-cl-btn:focus-visible { color: #ffd740; background: rgba(0,0,0,0.6); outline: none; }
+        #changelog-modal { position: fixed; inset: 0; z-index: 8000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.74); }
+        #changelog-modal.open { display: flex; }
+        .cl-panel { width: min(640px, 100%); max-height: min(82vh, 740px); display: flex; flex-direction: column; padding: 16px; }
+        .cl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 4px solid #000; padding-bottom: 12px; margin-bottom: 12px; }
+        .cl-title { font-size: 14px; color: #ffd740; text-shadow: 2px 2px 0 #000; }
+        .cl-sub { font-size: 8px; color: #80d8ff; margin-top: 9px; }
+        .cl-close { padding: 8px 12px; font-size: 12px; }
+        .cl-list { overflow-y: auto; padding-right: 6px; -webkit-overflow-scrolling: touch; }
+        .cl-warn { background: #b71c1c; border: 3px solid #000; padding: 10px; margin-bottom: 10px; font-size: 8px; line-height: 1.8; color: #fff; }
+        .cl-entry { background: rgba(0,0,0,0.3); border: 3px solid #000; border-left: 6px solid #455a64; padding: 10px 12px; margin-bottom: 10px; }
+        .cl-entry.latest { border-left-color: #ffd740; }
+        .cl-eh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .cl-ev { font-size: 12px; color: #ffd740; text-shadow: 2px 2px 0 #000; }
+        .cl-latest { font-size: 7px; color: #000; background: #ffd740; padding: 3px 5px; }
+        .cl-date { font-size: 7px; color: #90a4ae; margin-left: auto; }
+        .cl-et { font-size: 9px; color: #fff; margin: 9px 0 6px; line-height: 1.7; }
+        .cl-entry ul { list-style: none; }
+        .cl-entry li { font-size: 8px; line-height: 1.9; color: #cfd8dc; margin: 7px 0; }
+        .cl-tag { display: inline-block; font-size: 6px; color: #000; padding: 3px 5px; margin-right: 8px; vertical-align: middle; }
+        @media (prefers-reduced-motion: reduce) { .mm-ver.has-new::after, .mm-cl-btn.has-new::after { animation: none; } }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1048,6 +1166,19 @@
         🎵 <input type="range" id="music-vol-range" min="0" max="50" step="1" style="width:90px;cursor:pointer;">
     </div>
     <div id="sniper-scope"><div class="scope-ring"></div></div>
+    <!-- Changelog window (filled from window.GAME_CHANGELOG) -->
+    <div id="changelog-modal" aria-hidden="true">
+        <div class="cl-panel pg-panel" role="dialog" aria-label="Changelog">
+            <div class="cl-head">
+                <div>
+                    <div class="cl-title">📜 CHANGELOG</div>
+                    <div class="cl-sub" id="cl-sub"></div>
+                </div>
+                <button class="pg-btn btn-red cl-close" id="cl-close" type="button" aria-label="Close changelog">✕</button>
+            </div>
+            <div class="cl-list" id="cl-list"></div>
+        </div>
+    </div>
 
     <!-- =========================================================
          TOP PROFILE & CURRENCY BAR (VISIBLE IN MENUS)
@@ -1121,8 +1252,9 @@
             <div class="mm-news-h">📰 WHAT'S NEW</div>
             <div class="mm-news-t" id="mm-news-t">All 22 maps rebuilt from scratch</div>
             <div class="mm-news-dots" id="mm-news-dots"></div>
+            <button class="mm-cl-btn" id="mm-cl-btn" type="button">📜 FULL CHANGELOG ▸</button>
         </div>
-        <div class="mm-foot"><span id="mm-tip">TIP: Right-click to aim down sights on any gun with a scope</span><span class="mm-ver">v2.0</span></div>
+        <div class="mm-foot"><span id="mm-tip">TIP: Right-click to aim down sights on any gun with a scope</span><span class="mm-ver" id="mm-ver" role="button" tabindex="0" title="See what changed in each version">v…</span></div>
     </div>
 
     <!-- =========================================================
@@ -6519,13 +6651,7 @@
 
     // ===== main menu: rotating "what's new" ticker, tips, hover blips =====
     (function () {
-        const NEWS = ['All 22 maps rebuilt from scratch: new layouts, high ground and secret routes',
-            'World enemies with special powers: bombers, lava slimes, witches, drones and void wraiths',
-            'Zombies now climb and leap. There is no safe spot anymore!',
-            'Aim down sights on every gun with a scope (right-click)',
-            'Play in VR on Quest: press 🥽 ENTER VR, Y opens the menu',
-            'Unique reload animations and new models for every gun',
-            'New character model with layered gear'];
+        const NEWS = (window.GAME_NEWS && window.GAME_NEWS.length) ? window.GAME_NEWS : ['Welcome to Pixel Arena 3D!'];  // comes from GAME_CHANGELOG (head)
         const TIPS = ['TIP: Right-click to aim down sights on any gun with a scope', 'TIP: Headshots deal bonus damage', 'TIP: Keep moving: zombies can jump up to high ground now',
             'TIP: Stars from the campaign unlock new worlds', 'TIP: Watch for glowing gates: that is where enemies spawn', 'TIP: Upgrade your favorite gun in the Armory'];
         const t = document.getElementById('mm-news-t'), dots = document.getElementById('mm-news-dots'), tip = document.getElementById('mm-tip');
@@ -6536,6 +6662,53 @@
         show(); setInterval(() => { i = (i + 1) % NEWS.length; show(); if (i % 2 === 0) tip.textContent = TIPS[(i / 2) % TIPS.length | 0]; }, 4500);
         document.querySelectorAll('#main-menu .mm-btn').forEach(b => b.addEventListener('mouseenter', () => { try { sfx.init(); sfx.playTone('square', 520, 660, 0.03, 0.035); } catch (e) { } }));
     })();
+    /* ==== CHANGELOG UI START (reads window.GAME_CHANGELOG / GAME_VERSION; never hardcode a version here) ==== */
+    (function () {
+        const LOG = window.GAME_CHANGELOG || [], VER = window.GAME_VERSION || 0, PROBLEMS = window.GAME_CHANGELOG_PROBLEMS || [];
+        const KEY = 'pixelArena3D_lastSeenVersion';
+        const $ = id => document.getElementById(id);
+        const modal = $('changelog-modal'), listEl = $('cl-list'), sub = $('cl-sub'), verEl = $('mm-ver'), btnEl = $('mm-cl-btn');
+        if (!modal || !listEl) return;
+        const getSeen = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+        const setSeen = () => { try { localStorage.setItem(KEY, String(VER)); } catch (e) { } };
+        const TAGS = { new: ['NEW', '#00e676'], fix: ['FIX', '#29b6f6'], change: ['CHANGE', '#ffd740'], balance: ['BALANCE', '#ff9100'], removed: ['REMOVED', '#ff5252'] };
+        const refreshNew = () => { const isNew = getSeen() !== String(VER); [verEl, btnEl].forEach(el => el && el.classList.toggle('has-new', isNew)); };
+        const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+        function render() {
+            sub.textContent = 'CURRENT VERSION v' + VER;
+            listEl.textContent = '';
+            if (PROBLEMS.length) listEl.appendChild(el('div', 'cl-warn', '⚠ CHANGELOG NEEDS FIXING: ' + PROBLEMS.join(' | ')));
+            LOG.forEach((e, i) => {
+                const box = el('div', 'cl-entry' + (i === 0 ? ' latest' : '')), head = el('div', 'cl-eh');
+                head.appendChild(el('span', 'cl-ev', 'v' + e.version));
+                if (i === 0) head.appendChild(el('span', 'cl-latest', 'LATEST'));
+                head.appendChild(el('span', 'cl-date', e.date || ''));
+                box.appendChild(head);
+                box.appendChild(el('div', 'cl-et', e.title || ''));
+                const ul = el('ul');
+                (e.changes || []).forEach(c => {
+                    const li = el('li'); let txt = String(c); const m = txt.match(/^(New|Fix|Change|Balance|Removed):\s*/i);
+                    if (m) { const tag = TAGS[m[1].toLowerCase()]; const b = el('b', 'cl-tag', tag[0]); b.style.background = tag[1]; li.appendChild(b); txt = txt.slice(m[0].length); }
+                    li.appendChild(document.createTextNode(txt)); ul.appendChild(li);
+                });
+                box.appendChild(ul); listEl.appendChild(box);
+            });
+        }
+        const click = () => { try { sfx.uiClick(); } catch (err) { } };
+        function open() { click(); render(); modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); listEl.scrollTop = 0; setSeen(); refreshNew(); }
+        function close() { click(); modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
+        if (verEl) {
+            verEl.textContent = 'v' + VER + ' · CHANGELOG';
+            verEl.addEventListener('click', open);
+            verEl.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); open(); } });
+        }
+        if (btnEl) btnEl.addEventListener('click', open);
+        $('cl-close').addEventListener('click', close);
+        modal.addEventListener('click', e => { if (e.target === modal) close(); });
+        document.addEventListener('keydown', e => { if (e.code === 'Escape' && modal.classList.contains('open')) { e.preventDefault(); e.stopPropagation(); close(); } }, true);
+        refreshNew();
+    })();
+    /* ==== CHANGELOG UI END ==== */
     // Menu Navigation Listeners
     document.getElementById('open-campaign-btn').addEventListener('click', () => {
         sfx.uiClick();
