@@ -2,9 +2,7 @@
 
 A blocky first-person shooter that runs right in your browser. It's a fan-made, Pixel Gun 3D-inspired game built with HTML and three.js, using original code and assets.
 
-**Play it here:** https://YOURUSERNAME.github.io/pixel-arena-3d/
-
-(Replace `YOURUSERNAME` with your GitHub username.)
+**Play it here:** [https://YOURUSERNAME.github.io/pixel-arena-3d/](https://kylotrooper.github.io/Pixel-Arena/)
 
 ## Features
 
