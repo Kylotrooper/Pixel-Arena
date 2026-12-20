@@ -40,7 +40,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0b0f17">
     <title>PIXEL ARENA 3D - Campaign & Survival FPS</title>
     <meta name="claude:search" content="Pixel Arena 3D is a playable blocky voxel first-person shooter in the browser, a remake of the Pixel Gun 3D campaign. Fight zombies and bosses across themed arenas, including a neon matrix-rain map with a gold-and-black dragon boss. Similar to Pixel Gun 3D or Minecraft-style shooters.">
     <!-- ===================== VERSION + CHANGELOG (the ONLY place the version lives) ===================== -->
@@ -1237,6 +1241,55 @@
 <body>
 
     <canvas id="game-canvas"></canvas>
+
+    <!-- ===== MOBILE TOUCH CONTROLS (only shown on touch devices, during gameplay) ===== -->
+    <style id="touch-css">
+        html { -webkit-tap-highlight-color: transparent; }
+        body.touch { -webkit-touch-callout: none; overscroll-behavior: none; touch-action: manipulation; }
+        #tc-root { display: none; --s: clamp(46px, 15vh, 78px); }
+        #tc-root.tc-on { display: block; }
+        #tc-zone-l, #tc-zone-r { position: fixed; top: 0; bottom: 0; z-index: 10; touch-action: none; }
+        #tc-zone-l { left: 0; width: 42%; }
+        #tc-zone-r { right: 0; width: 58%; }
+        #tc-stick { position: fixed; z-index: 11; left: calc(env(safe-area-inset-left, 0px) + 4vh); bottom: 4vh; width: calc(var(--s) * 2.3); height: calc(var(--s) * 2.3); border-radius: 50%; border: 3px solid rgba(255,255,255,.35); background: rgba(255,255,255,.07); opacity: .5; pointer-events: none; }
+        #tc-stick.act { bottom: auto; transform: translate(-50%, -50%); opacity: .95; }
+        #tc-stick.run { border-color: #ffd740; background: rgba(255,215,64,.16); }
+        #tc-knob { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21% 0 0 -21%; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid rgba(0,0,0,.6); }
+        .tc-b { position: fixed; z-index: 16; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid rgba(0,0,0,.75); background: rgba(20,26,40,.55); color: #fff; font-size: calc(var(--s) * .3); line-height: 1; text-align: center; text-shadow: 2px 2px 0 #000; box-shadow: 0 3px 0 rgba(0,0,0,.6); touch-action: none; pointer-events: auto; opacity: .85; }
+        .tc-b.act { background: rgba(255,215,64,.6); transform: scale(.94); opacity: 1; }
+        #tc-fire { width: calc(var(--s) * 1.5); height: calc(var(--s) * 1.5); right: calc(env(safe-area-inset-right, 0px) + 18px); bottom: calc(var(--s) * 1.15 + 16px); background: rgba(229,57,53,.55); font-size: calc(var(--s) * .22); }
+        #tc-jump { width: calc(var(--s) * 1.1); height: calc(var(--s) * 1.1); right: calc(env(safe-area-inset-right, 0px) + 22px); bottom: 10px; }
+        #tc-aim { width: var(--s); height: var(--s); right: calc(env(safe-area-inset-right, 0px) + var(--s) * 1.7 + 24px); bottom: calc(var(--s) * 1.5 + 4px); }
+        #tc-reload { width: calc(var(--s) * .9); height: calc(var(--s) * .9); right: calc(env(safe-area-inset-right, 0px) + var(--s) * 1.75 + 24px); bottom: 14px; }
+        #tc-pause { width: 40px; height: 40px; top: 8px; right: calc(env(safe-area-inset-right, 0px) + 8px); font-size: 16px; opacity: .7; }
+        body.touch .status-panel { zoom: .62; top: 10px; left: calc(env(safe-area-inset-left, 0px) + 10px); }
+        body.touch .enemy-counter { zoom: .62; top: 10px; right: calc(env(safe-area-inset-right, 0px) + 58px); }
+        body.touch .enemy-counter > div:nth-child(2) { display: none; }
+        body.touch .hotbar { zoom: .6; bottom: 4px; pointer-events: auto; }
+        body.touch .hotbar .slot { pointer-events: auto; touch-action: none; }
+        body.touch #gad-hud { left: auto; right: calc(env(safe-area-inset-right, 0px) + 16px); bottom: calc(clamp(46px, 15vh, 78px) * 2.75 + 24px); zoom: .8; pointer-events: auto; }
+        body.touch .gad-slot { pointer-events: auto; touch-action: none; }
+        @media (max-width: 760px) { body.touch .hotbar { zoom: .8; } }
+        @media (max-width: 640px) { body.touch .hotbar { zoom: .55; } }
+        #tc-pause-extra { display: none; margin-bottom: 18px; font-size: 9px; color: #cfd8dc; line-height: 1.8; }
+        #tc-pause-extra input[type=range] { width: 78%; max-width: 320px; margin: 8px 0 14px; }
+        #tc-rotate { position: fixed; inset: 0; z-index: 9000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #0b0f17; color: #ffd740; font-size: 13px; text-align: center; line-height: 1.9; padding: 24px; }
+        #tc-rotate.show { display: flex; }
+        #tc-rotate .ic { font-size: 56px; animation: tcRot 1.8s ease-in-out infinite; }
+        @keyframes tcRot { 0%, 20% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+    </style>
+    <div id="tc-root">
+        <div id="tc-zone-l"></div>
+        <div id="tc-zone-r"></div>
+        <div id="tc-stick"><div id="tc-knob"></div></div>
+        <div class="tc-b" id="tc-fire">FIRE</div>
+        <div class="tc-b" id="tc-jump">⬆</div>
+        <div class="tc-b" id="tc-aim">🎯</div>
+        <div class="tc-b" id="tc-reload">🔄</div>
+        <div class="tc-b" id="tc-pause">⏸</div>
+    </div>
+    <div id="tc-rotate"><div class="ic">📱</div><div>ROTATE YOUR PHONE<br>TO PLAY</div></div>
+
     <div id="screen-flash"></div>
     <div id="music-vol" style="position:fixed;right:10px;bottom:8px;z-index:60;display:flex;align-items:center;gap:6px;background:rgba(10,14,22,.8);border:3px solid #000;padding:5px 8px;font-size:9px;color:#fff;">
         🎵 <input type="range" id="music-vol-range" min="0" max="50" step="1" style="width:90px;cursor:pointer;">
@@ -1570,9 +1623,14 @@
     <div id="pause-screen" class="center-modal">
         <div class="pg-panel result-box">
             <div style="font-size:24px; color:#ffd740; margin-bottom:16px; text-shadow:3px 3px 0 #000;">PAUSED</div>
-            <div style="font-size:10px; line-height:1.8; color:#cfd8dc; margin-bottom:24px;">
+            <div id="pause-help" style="font-size:10px; line-height:1.8; color:#cfd8dc; margin-bottom:24px;">
                 WASD: Move | SPACE: Jump | SHIFT: Sprint<br>
                 LMB: Shoot | RMB: Sniper Zoom | R: Reload | 1-6 / Wheel: Weapons
+            </div>
+            <div id="tc-pause-extra">
+                LOOK SENSITIVITY: <span id="tc-sens-val">100%</span><br>
+                <input type="range" id="tc-sens" min="40" max="250" value="100"><br>
+                <button class="pg-btn btn-dark" id="tc-fs-btn">FULLSCREEN</button>
             </div>
             <div id="pause-online-note" style="display:none; font-size:9px; color:#ffab91; margin-bottom:16px;">ONLINE: the game keeps running while you are in this menu!</div>
             <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
@@ -2128,9 +2186,10 @@
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const __COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // phones / tablets: cheaper rendering
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, __COARSE ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = __COARSE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 220);
@@ -6898,6 +6957,7 @@
         softLock = true; isLocked = true; isPaused = false;
         showOnlyMenu(null); hud.style.display = 'block';
         document.getElementById('pause-screen').style.display = 'none';
+        if (TouchCtl.enter) TouchCtl.enter();
     }
     const _origRPL = canvas.requestPointerLock ? canvas.requestPointerLock.bind(canvas) : null;
     canvas.requestPointerLock = function () {
@@ -6955,6 +7015,183 @@
 
     document.addEventListener('mouseup', (e) => { if (e.button === 0) mouseDown = false; });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // =========================================================================
+    // MOBILE / TOUCH CONTROLS
+    // Floating move stick (left), drag-to-look (right), FIRE / JUMP / AIM / RELOAD / PAUSE buttons.
+    // Only active on touch devices (pointer: coarse). Add ?touch=1 to the URL to force it on a PC, ?touch=0 to force it off.
+    // =========================================================================
+    const TouchCtl = (() => {
+        const T = { enabled: false, on: false, mx: 0, my: 0, sprint: false, sens: 1 };
+        let force = null; try { force = new URLSearchParams(location.search).get('touch'); } catch (e) { }
+        T.enabled = force === '1' ? true : force === '0' ? false : !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+        if (!T.enabled) return T;
+        const $ = id => document.getElementById(id);
+        const root = $('tc-root'), zl = $('tc-zone-l'), zr = $('tc-zone-r'), stick = $('tc-stick'), knob = $('tc-knob');
+        const bFire = $('tc-fire'), bJump = $('tc-jump'), bAim = $('tc-aim'), bRel = $('tc-reload'), bPause = $('tc-pause'), rot = $('tc-rotate');
+        if (!root || !zl || !zr || !stick || !knob || !bFire || !bJump || !bAim || !bRel || !bPause) { T.enabled = false; return T; }
+        document.body.classList.add('touch');
+        try { const s = parseFloat(localStorage.getItem('pa3d_touch_sens')); if (s >= 0.4 && s <= 2.5) T.sens = s; } catch (e) { }
+
+        const playing = () => isLocked && !isPaused && !isSessionEnded && gameMode !== 'lobby' && !VR.active;
+
+        // --- look (same maths as the mouse, just a bit more sensitive because fingers are less precise) ---
+        const look = (dx, dy) => {
+            const sens = (player.ads ? 0.0015 : player.scoped ? 0.00085 : 0.0022) * 1.8 * T.sens;
+            player.yaw -= dx * sens;
+            player.pitch -= dy * sens;
+            const mp = Math.PI / 2 - 0.03;
+            player.pitch = Math.max(-mp, Math.min(mp, player.pitch));
+        };
+
+        // --- generic one-finger tracker (pointer capture, so the finger can slide off the element) ---
+        const track = (el, h) => {
+            let id = null, lx = 0, ly = 0;
+            el.addEventListener('pointerdown', e => {
+                if (id !== null || !T.on) return;
+                e.preventDefault();
+                id = e.pointerId; lx = e.clientX; ly = e.clientY;
+                try { el.setPointerCapture(id); } catch (err) { }
+                if (h.down) h.down(e);
+            });
+            el.addEventListener('pointermove', e => {
+                if (e.pointerId !== id) return;
+                e.preventDefault();
+                const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+                if (h.move) h.move(e, dx, dy);
+            });
+            const end = e => { if (id === null || (e && e.pointerId !== id)) return; id = null; if (h.up) h.up(); };
+            el.addEventListener('pointerup', end);
+            el.addEventListener('pointercancel', end);
+            el.addEventListener('lostpointercapture', end);
+            return { cancel() { if (id !== null) { id = null; if (h.up) h.up(); } } };
+        };
+
+        // --- left stick (floating: appears wherever the thumb lands) ---
+        let ox = 0, oy = 0;
+        const stickR = () => Math.max(40, Math.min(72, innerHeight * 0.13));
+        const stickT = track(zl, {
+            down(e) {
+                ox = e.clientX; oy = e.clientY;
+                stick.style.left = ox + 'px'; stick.style.top = oy + 'px';
+                stick.classList.add('act'); knob.style.transform = '';
+            },
+            move(e) {
+                const r = stickR();
+                let dx = e.clientX - ox, dy = e.clientY - oy, len = Math.hypot(dx, dy);
+                if (len > r * 1.9) { const k = (len - r * 1.9) / len; ox += dx * k; oy += dy * k; dx = e.clientX - ox; dy = e.clientY - oy; len = Math.hypot(dx, dy); stick.style.left = ox + 'px'; stick.style.top = oy + 'px'; }
+                const ux = len ? dx / len : 0, uy = len ? dy / len : 0;
+                const mag = Math.min(1, len / r), m = mag < 0.12 ? 0 : (mag - 0.12) / 0.88;
+                T.mx = ux * m; T.my = uy * m;
+                // push well past the ring (and forward) to sprint
+                if (T.sprint) { if (len < r * 1.05 || T.my > -0.1) T.sprint = false; }
+                else if (len > r * 1.35 && T.my < -0.3) T.sprint = true;
+                stick.classList.toggle('run', T.sprint);
+                const kx = ux * Math.min(len, r), ky = uy * Math.min(len, r);
+                knob.style.transform = 'translate(' + kx + 'px,' + ky + 'px)';
+            },
+            up() {
+                T.mx = 0; T.my = 0; T.sprint = false;
+                stick.classList.remove('act', 'run'); stick.style.left = ''; stick.style.top = ''; knob.style.transform = '';
+            }
+        });
+
+        // --- right side: drag to look (a tap while spectating cycles the camera) ---
+        const lookT = track(zr, {
+            down() { if (Coop.downed) Coop.cycleSpectate(); },
+            move(e, dx, dy) { look(dx, dy); }
+        });
+
+        // --- buttons ---
+        const fireT = track(bFire, {
+            down() { bFire.classList.add('act'); if (Coop.downed) { Coop.cycleSpectate(); return; } mouseDown = true; tryFireWeapon(); },
+            move(e, dx, dy) { look(dx, dy); },     // keep aiming while the thumb is on FIRE
+            up() { bFire.classList.remove('act'); mouseDown = false; }
+        });
+        const jumpT = track(bJump, {
+            down() { bJump.classList.add('act'); keys['Space'] = true; },
+            up() { bJump.classList.remove('act'); keys['Space'] = false; }
+        });
+        const tap = (el, fn) => {
+            el.addEventListener('pointerdown', e => { e.preventDefault(); if (!T.on) return; el.classList.add('act'); fn(); });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, () => el.classList.remove('act')));
+        };
+        const pauseGame = () => {
+            if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { } return; }
+            document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
+            document.dispatchEvent(new KeyboardEvent('keyup', { code: 'Escape', key: 'Escape', bubbles: true }));
+        };
+        tap(bAim, () => { const w = weapons[player.currentWeapon]; if (!Coop.downed && w && w.scope && !player.reloading) setScope(!player.scoped); });
+        tap(bRel, () => { if (!Coop.downed) startReload(); });
+        tap(bPause, pauseGame);
+
+        // --- the existing weapon bar and gadget slots become tappable ---
+        document.addEventListener('pointerdown', e => {
+            if (!T.on || e.pointerType === 'mouse') return;
+            const t = e.target; if (!t || !t.closest) return;
+            const slot = t.closest('#hotbar .slot');
+            if (slot) { e.preventDefault(); const i = parseInt(String(slot.id).replace('slot-', ''), 10); if (!Coop.downed && i >= 0) switchWeapon(i); return; }
+            const g = t.closest('.gad-slot');
+            if (g) { e.preventDefault(); if (!Coop.downed) Gadgets.use(g.id === 'gad-tool' ? 'tool' : 'throw'); }
+        });
+
+        // --- stop the browser's "emulated mouse" events from also shooting / turning while playing ---
+        let lastTouch = 0;
+        const stamp = e => { if (e.pointerType && e.pointerType !== 'mouse') lastTouch = performance.now(); };
+        window.addEventListener('pointerdown', stamp, true);
+        window.addEventListener('pointerup', stamp, true);
+        ['mousedown', 'mouseup', 'mousemove'].forEach(t => window.addEventListener(t, e => { if (T.on && performance.now() - lastTouch < 700) e.stopImmediatePropagation(); }, true));
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+        document.addEventListener('touchmove', e => { if (T.on) e.preventDefault(); }, { passive: false });
+
+        // --- let go of everything when controls hide (pause, death, menus...) ---
+        const release = () => {
+            stickT.cancel(); lookT.cancel(); fireT.cancel(); jumpT.cancel();
+            T.mx = 0; T.my = 0; T.sprint = false; mouseDown = false; keys['Space'] = false;
+            root.querySelectorAll('.act').forEach(n => n.classList.remove('act'));
+            stick.classList.remove('run'); stick.style.left = ''; stick.style.top = ''; knob.style.transform = '';
+        };
+
+        // --- show / hide, auto-pause when the phone is turned upright or the app is backgrounded ---
+        const tick = () => {
+            const portrait = innerHeight > innerWidth * 1.05;
+            const p = playing();
+            if (p && portrait) pauseGame();
+            const show = p && !portrait;
+            if (show !== T.on) { T.on = show; root.classList.toggle('tc-on', show); if (!show) release(); }
+            if (rot) rot.classList.toggle('show', portrait && gameMode !== 'lobby' && !isSessionEnded);
+            if (show) { const w = weapons[player.currentWeapon]; bAim.style.display = (w && w.scope) ? '' : 'none'; }
+        };
+        setInterval(tick, 120);
+        document.addEventListener('visibilitychange', () => { if (document.hidden && playing()) pauseGame(); });
+        window.addEventListener('resize', tick);
+
+        // --- fullscreen + landscape lock (Android/iPad; iPhone Safari has no fullscreen API) ---
+        let fsTried = false;
+        const lockLandscape = () => { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => { }); } catch (e) { } };
+        T.goFullscreen = force2 => {
+            const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (!rq || document.fullscreenElement || document.webkitFullscreenElement) return;
+            if (fsTried && !force2) return;
+            fsTried = true;
+            try { const pr = rq.call(el, { navigationUI: 'hide' }); if (pr && pr.then) pr.then(lockLandscape).catch(() => { }); else lockLandscape(); } catch (e) { }
+        };
+        T.enter = () => T.goFullscreen(false);
+
+        // --- pause screen extras: touch help text, look sensitivity, fullscreen button ---
+        const extra = $('tc-pause-extra'), help = $('pause-help'), sl = $('tc-sens'), slv = $('tc-sens-val'), fsb = $('tc-fs-btn');
+        if (help) help.innerHTML = 'LEFT SIDE: Move (drag far to sprint)<br>RIGHT SIDE: Look | Tap weapon slots to switch';
+        if (extra) extra.style.display = 'block';
+        if (sl) {
+            sl.value = Math.round(T.sens * 100); if (slv) slv.textContent = sl.value + '%';
+            sl.addEventListener('input', () => {
+                T.sens = sl.value / 100; if (slv) slv.textContent = sl.value + '%';
+                try { localStorage.setItem('pa3d_touch_sens', String(T.sens)); } catch (e) { }
+            });
+        }
+        if (fsb) fsb.addEventListener('click', () => T.goFullscreen(true));
+        return T;
+    })();
 
     // =========================================================================
     // 8. CAMPAIGN, SURVIVAL & ARMORY UI RENDERING
@@ -9228,9 +9465,10 @@
         if (keys['KeyD']) moveDir.add(right);
         if (keys['KeyA']) moveDir.sub(right);
         if (VR.active) { moveDir.addScaledVector(forward, -VR.move.y).addScaledVector(right, VR.move.x); if (moveDir.lengthSq() > 1) moveDir.normalize(); }
+        else if (TouchCtl.on && (TouchCtl.mx || TouchCtl.my)) { moveDir.addScaledVector(forward, -TouchCtl.my).addScaledVector(right, TouchCtl.mx); if (moveDir.lengthSq() > 1) moveDir.normalize(); }
         else if (moveDir.lengthSq() > 0) moveDir.normalize();
 
-        const isSprinting = keys['ShiftLeft'] && !player.scoped;
+        const isSprinting = (keys['ShiftLeft'] || TouchCtl.sprint) && !player.scoped;
         if (player.slowT > 0) player.slowT -= dt;
         const maxSpeed = (player.scoped ? 5.5 : (isSprinting ? 13.5 : 9.2)) * (player.slowT > 0 ? (player.slowMul || 0.5) : 1);
         const accel = player.grounded ? 65 : 22;
