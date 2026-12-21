@@ -1352,14 +1352,14 @@
             #campaign-menu .modal-header { top: 56px !important; left: 160px !important; right: 130px !important; }
         }
         @media (max-height: 560px) and (min-aspect-ratio: 11/10) {
-            .mm-left { top: 44px; bottom: 34px; left: 14px; width: 62vw; gap: 6px; justify-content: flex-start; overflow-y: auto; }
-            .mm-logo { zoom: .45; } .mm-tag, .mm-news, .mm-txt small, .mm-arrow, .mm-primary::before { display: none !important; }
-            .mm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-            .mm-btn, .mm-primary { padding: 6px 8px; gap: 7px; border-left-width: 6px; font-size: 80%; }
+            .mm-left { top: 58px; bottom: 30px; left: calc(env(safe-area-inset-left, 0px) + 14px); width: 52vw; gap: 4px; justify-content: flex-start; overflow-y: auto; }
+            .mm-logo, .mm-tag, .mm-news, .mm-txt small, .mm-arrow, .mm-primary::before { display: none !important; }
+            .mm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+            .mm-btn, .mm-primary { padding: 5px 8px; gap: 7px; border-left-width: 6px; font-size: 75%; }
             .mm-primary { grid-column: 1 / -1; }
             .mm-ic, .mm-primary .mm-ic { width: 28px; height: 28px; font-size: 15px; }
-            .mm-save-row { margin-top: 4px; gap: 5px; zoom: .8; }
-            .mm-foot { height: 26px; font-size: 6px; }
+            .mm-save-row { grid-column: 1 / -1; margin-top: 2px; gap: 5px; zoom: .85; }
+            .mm-foot { height: 24px; font-size: 6px; }
         }
     </style>
     <div id="screen-flash"></div>
@@ -10519,6 +10519,13 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
+    // iPhones can report the old size right after rotating, so keep checking that the 3D view fills the screen
+    const fitSize = new THREE.Vector2();
+    setInterval(() => {
+        if (renderer.xr && renderer.xr.isPresenting) return;
+        renderer.getSize(fitSize);
+        if (fitSize.x !== window.innerWidth || fitSize.y !== window.innerHeight) window.dispatchEvent(new Event('resize'));
+    }, 300);
 
     (function () {
         const r = document.getElementById('music-vol-range'), box = document.getElementById('music-vol');
