@@ -58,6 +58,24 @@
     window.GAME_CHANGELOG = [
         // >>> ADD THE NEW (NEWEST) ENTRY RIGHT BELOW THIS LINE <<<
         {
+            version: 11,
+            date: '2026-12-21',
+            title: '8-player rooms',
+            changes: [
+                "Change: Online rooms now hold up to 8 players (was 4). This applies to co-op and Free-For-All.",
+                "Balance: In co-op, monster health and wave size count the first 4 players fully and extra players (5 to 8) at half weight, so big rooms stay playable."
+            ]
+        },
+        {
+            version: 10,
+            date: '2026-12-20',
+            title: 'Shield Bubble',
+            changes: [
+                "New: Shield Bubble tool gadget. Drops a blue dome where you stand for 10 seconds. You take 90% less damage while you are inside it. 30 second cooldown, 35 gems, unlocks at level 7.",
+                "New: Works in Campaign, Survival, online co-op, Free-For-All and VR (tool pouch)."
+            ]
+        },
+        {
             version: 9,
             date: '2026-12-20',
             title: 'Inside the Code music',
@@ -1308,7 +1326,7 @@
                 </button>
                 <button class="mm-btn mm-purple" id="open-coop-btn">
                     <span class="mm-ic">🌐</span>
-                    <span class="mm-txt"><b>ONLINE CO-OP <i class="mm-live">LIVE</i></b><small>Team up with up to 3 friends</small></span>
+                    <span class="mm-txt"><b>ONLINE CO-OP <i class="mm-live">LIVE</i></b><small>Team up with up to 7 friends</small></span>
                     <span class="mm-arrow">▶</span>
                 </button>
                 <button class="mm-btn mm-blue" id="open-armory-btn">
@@ -1418,7 +1436,7 @@
             <div class="modal-header" style="margin-bottom:14px;">
                 <div>
                     <div style="font-size:15px; color:#ffd740; margin-bottom:6px;">ONLINE CO-OP</div>
-                    <div style="font-size:9px; color:#b0bec5;" id="coop-sub">Up to 4 players &middot; Story, Survival &amp; Free-For-All</div>
+                    <div style="font-size:9px; color:#b0bec5;" id="coop-sub">Up to 8 players &middot; Story, Survival &amp; Free-For-All</div>
                 </div>
                 <button class="pg-btn btn-dark" style="font-size:9px; padding:8px 12px;" id="coop-back">BACK</button>
             </div>
@@ -7307,7 +7325,7 @@
     // ---- GADGET SHOP (price in coins c / gems g, player level to unlock) ----
     const GADGET_SHOP = {
         frag: { lvl: 1 }, medkit: { lvl: 1 },
-        molotov: { c: 400, lvl: 2 }, reflector: { c: 600, lvl: 3 }, mine: { c: 800, lvl: 4 },
+        molotov: { c: 400, lvl: 2 }, reflector: { c: 600, lvl: 3 }, mine: { c: 800, lvl: 4 }, bubble: { g: 35, lvl: 7 },
         turret: { g: 30, lvl: 5 }, blackhole: { g: 40, lvl: 6 }, jetpack: { g: 50, lvl: 8 }
     };
     const GAD_LABEL = { throw: 'THROWING', tool: 'TOOLS' };
@@ -7320,6 +7338,7 @@
         medkit: [[0.9, 0.66, 0.3, 0x78909c, 0, -0.04, 0], [0.82, 0.58, 0.3, 0xeceff1, 0, -0.04, 0.02], [0.44, 0.14, 0.3, 0xd32f2f, 0, -0.04, 0.04], [0.14, 0.44, 0.3, 0xd32f2f, 0, -0.04, 0.04], [0.34, 0.1, 0.2, 0x546e7a, 0, 0.34, 0]],
         reflector: [[0.8, 0.9, 0.2, 0x0d47a1, 0, 0.05, 0], [0.64, 0.74, 0.2, 0x1976d2, 0, 0.05, 0.02], [0.5, 0.22, 0.2, 0x0d47a1, 0, -0.48, 0], [0.3, 0.16, 0.2, 0x0d47a1, 0, -0.62, 0], [0.36, 0.5, 0.2, 0x64b5f6, 0.04, 0.08, 0.04, 1], [0.14, 0.32, 0.2, 0xffffff, -0.14, 0.18, 0.06, 1]],
         turret: [[0.2, 0.08, 0.2, 0x263238, -0.38, -0.5, 0], [0.2, 0.08, 0.2, 0x263238, 0.38, -0.5, 0], [0.1, 0.34, 0.1, 0x455a64, -0.27, -0.34, 0], [0.1, 0.34, 0.1, 0x455a64, 0.27, -0.34, 0], [0.4, 0.14, 0.3, 0x37474f, 0, -0.24, 0], [0.42, 0.04, 0.32, 0xffb300, 0, -0.15, 0.01], [0.14, 0.22, 0.14, 0x78909c, 0, -0.05, 0], [0.54, 0.34, 0.46, 0x455a64, 0, 0.16, 0], [0.56, 0.06, 0.3, 0xffb300, 0, 0.1, 0.05], [0.58, 0.06, 0.5, 0x37474f, 0, 0.36, 0], [0.2, 0.24, 0.2, 0x4e5d3a, -0.36, 0.14, 0], [0.22, 0.16, 0.14, 0x37474f, 0.34, 0.16, 0], [0.5, 0.1, 0.1, 0x263238, 0.58, 0.16, 0], [0.1, 0.14, 0.14, 0x90a4ae, 0.86, 0.16, 0], [0.12, 0.1, 0.06, 0x00e5ff, 0.04, 0.26, 0.24, 1], [0.04, 0.3, 0.04, 0x90a4ae, -0.18, 0.54, 0], [0.08, 0.08, 0.08, 0xff1744, -0.18, 0.72, 0, 1]],
+        bubble: [[0.96, 0.12, 0.4, 0x37474f, 0, -0.46, 0], [0.9, 0.16, 0.4, 0x0277bd, 0, -0.34, 0], [0.8, 0.18, 0.4, 0x29b6f6, 0, -0.18, 0, 1], [0.66, 0.18, 0.4, 0x4fc3f7, 0, 0.0, 0, 1], [0.46, 0.16, 0.4, 0x81d4fa, 0, 0.17, 0, 1], [0.24, 0.12, 0.4, 0xb3e5fc, 0, 0.3, 0, 1], [0.1, 0.34, 0.4, 0xffffff, -0.3, -0.12, 0, 1], [0.24, 0.1, 0.4, 0xffffff, -0.12, 0.18, 0, 1]],
         jetpack: [[0.34, 0.8, 0.3, 0x8e1010, -0.24, 0.02, 0], [0.34, 0.8, 0.3, 0x8e1010, 0.24, 0.02, 0], [0.26, 0.72, 0.3, 0xd32f2f, -0.24, 0.02, 0.02], [0.26, 0.72, 0.3, 0xd32f2f, 0.24, 0.02, 0.02], [0.34, 0.1, 0.3, 0x9e9e9e, -0.24, 0.44, 0], [0.34, 0.1, 0.3, 0x9e9e9e, 0.24, 0.44, 0], [0.8, 0.1, 0.3, 0x37474f, 0, 0.08, 0.04], [0.24, 0.14, 0.26, 0x263238, -0.24, -0.45, 0], [0.24, 0.14, 0.26, 0x263238, 0.24, -0.45, 0], [0.14, 0.26, 0.14, 0xff6d00, -0.24, -0.65, 0, 1], [0.14, 0.26, 0.14, 0xff6d00, 0.24, -0.65, 0, 1]]
     };
     // the jetpack worn on the back (hero body space: torso centre y 1.22, back is -z)
@@ -9112,6 +9131,7 @@
 
     function damagePlayer(amount) {
         if (isSessionEnded || amount <= 0 || Coop.downed || Coop.protectT > 0) return;
+        try { amount = Gadgets.bubble(amount); } catch (e) { }
         sfx.playerHurt();
         flashScreen('rgba(255, 23, 68, 0.85)', 0.35);
         try { Gadgets.reflect(amount); } catch (e) { }
@@ -9375,6 +9395,7 @@
         medkit:    { slot: 'tool',  name: 'Medkit',        icon: '🩹', cd: 24, desc: 'Heals 50 HP over 2.5 seconds.' },
         reflector: { slot: 'tool',  name: 'Reflector',     icon: '🛡️', cd: 22, desc: 'For 5 seconds, reflects 50% of the damage you take back onto your attacker.' },
         turret:    { slot: 'tool',  name: 'Turret',        icon: '🤖', cd: 28, desc: 'Deploys an auto-turret that shoots the nearest enemy for 15 seconds.' },
+        bubble:    { slot: 'tool',  name: 'Shield Bubble', icon: '🔵', cd: 30, desc: 'Drops a protective dome for 10 seconds. Damage is cut by 90% while you stand inside it.' },
         jetpack:   { slot: 'tool',  name: 'Jetpack',       icon: '🚀', cd: 22, desc: 'Hold SPACE to fly for up to 4 seconds.' }
     };
     const Gadgets = {
@@ -9385,6 +9406,7 @@
             this.objs.forEach(o => { if (o.mesh) scene.remove(o.mesh); });
             this.objs.length = 0; if (this.turret) { scene.remove(this.turret.mesh); this.turret = null; }
             if (window.GadVM) { GadVM.act = null; GadVM.drop = 0; if (GadVM.g) GadVM.g.visible = false; }
+            if (this.bubbleObj) { scene.remove(this.bubbleObj.mesh); this.bubbleObj = null; }
             this.cd.throw = 2; this.cd.tool = 2; this.reflectT = 0; this.jetFuel = 0; this.jetOn = 0; this.healLeft = 0;
             const r = document.getElementById('gad-reflect'); if (r) r.style.opacity = 0;
             this.buildHud();
@@ -9404,7 +9426,7 @@
         paintHud() {
             ['throw', 'tool'].forEach(s => {
                 const slot = document.getElementById('gad-' + s), c = document.getElementById('gad-cd-' + s); if (!slot || !c) return;
-                const cd = this.cd[s], on = (s === 'tool' && (this.reflectT > 0 || this.jetOn > 0));
+                const cd = this.cd[s], on = (s === 'tool' && (this.reflectT > 0 || this.jetOn > 0 || !!this.bubbleObj));
                 slot.classList.toggle('on', on);
                 c.style.height = cd > 0 ? '62px' : '0'; c.textContent = cd > 0 ? Math.ceil(cd) : '';
             });
@@ -9426,6 +9448,7 @@
             else if (id === 'reflector') { this.reflectT = 5; flashScreen('rgba(64,196,255,0.5)', 0.4); sfx.uiClick(); }
             else if (id === 'jetpack') { this.jetFuel = 4; this.jetOn = 4.5; sfx.uiClick(); }
             else if (id === 'turret') this.placeTurret();
+            else if (id === 'bubble') this.placeBubble();
             else this.throwIt(id);
         },
         throwIt(id, p0, v0) {
@@ -9441,6 +9464,23 @@
         groundAt(x, y, z) {
             raycaster.set(new THREE.Vector3(x, y + 0.5, z), new THREE.Vector3(0, -1, 0)); raycaster.far = 60;
             const h = raycaster.intersectObjects(arenaMeshes, false); return h.length ? h[0].point.y : 0;
+        },
+        placeBubble() {
+            if (this.bubbleObj) { scene.remove(this.bubbleObj.mesh); this.bubbleObj = null; }
+            const x = player.pos.x, z = player.pos.z, y = this.groundAt(x, player.pos.y + 1, z), R = 3.4;
+            const g = new THREE.Group();
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(R, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x40c4ff, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+            const grid = new THREE.Mesh(new THREE.SphereGeometry(R + 0.03, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x80d8ff, transparent: true, opacity: 0.35, wireframe: true, depthWrite: false }));
+            const ring = new THREE.Mesh(new THREE.BoxGeometry(R * 2, 0.08, R * 2), new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.25, depthWrite: false }));
+            ring.position.y = 0.05; g.add(dome, grid, ring); g.position.set(x, y, z); scene.add(g);
+            this.bubbleObj = { mesh: g, dome, grid, pos: new THREE.Vector3(x, y, z), R, t: 10, hit: 0 };
+            spawnVoxelBurst(new THREE.Vector3(x, y + 0.5, z), 0x40c4ff, 14, 6); try { sfx.uiClick(); } catch (e) { }
+        },
+        bubble(amount) {   // damage you take is cut by 90% while you stand inside the dome
+            const B = this.bubbleObj; if (!B) return amount;
+            const dx = player.pos.x - B.pos.x, dz = player.pos.z - B.pos.z;
+            if (Math.hypot(dx, dz) < B.R && player.pos.y < B.pos.y + B.R) { B.hit = 1; return amount * 0.1; }
+            return amount;
         },
         placeTurret() {
             const f = this.fwd(); f.y = 0; f.normalize();
@@ -9510,6 +9550,9 @@
             this.t += dt;
             if (this.cd.throw > 0) this.cd.throw -= dt; if (this.cd.tool > 0) this.cd.tool -= dt;
             if (this.reflectT > 0) this.reflectT -= dt;
+            { const B = this.bubbleObj; if (B) { B.t -= dt; B.hit = Math.max(0, B.hit - dt * 3); B.dome.material.opacity = 0.14 + 0.07 * Math.sin(this.t * 3) + B.hit * 0.3; B.grid.material.opacity = 0.3 + B.hit * 0.5; B.grid.rotation.y += dt * 0.15;
+                if (B.t < 2) B.mesh.visible = Math.floor(B.t * 6) % 2 === 0 || B.t > 2;
+                if (B.t <= 0) { spawnVoxelBurst(B.pos.clone().add(new THREE.Vector3(0, 1, 0)), 0x40c4ff, 14, 6); scene.remove(B.mesh); this.bubbleObj = null; } } }
             if (this.healLeft > 0) { const h = Math.min(this.healLeft, 20 * dt); this.healLeft -= h; const mx = player.maxHp || 100; player.hp = Math.min(mx, player.hp + h); if (Math.random() < 0.3) spawnVoxelBurst(player.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0x69f0ae, 2, 2); updateHUD(); }
             if (this.jetOn > 0) { this.jetOn -= dt; if (keys['Space'] && this.jetFuel > 0 && !Coop.downed) { this.jetFuel -= dt; player.vel.y = Math.min(Math.max(player.vel.y, 0) + 60 * dt, 9); player.grounded = false; if (Math.random() < 0.7) spawnVoxelBurst(player.pos.clone().add(new THREE.Vector3(0, 0.1, 0)), 0xffab00, 1, 3); } }
             // thrown things and placed effects
@@ -9985,7 +10028,7 @@
             messagingSenderId: "294882405274",
             appId: "1:294882405274:web:c7571297bc4a3b89ec2823"
         },
-        MAX_PLAYERS: 4,
+        MAX_PLAYERS: 8,
         db: null, uid: null, name: 'PLAYER',
         room: null, isHost: false, active: false, downed: false,
         players: {}, subs: [], nextId: 0, byId: new Map(),
@@ -10007,9 +10050,11 @@
         },
         r2(v) { return Math.round(v * 100) / 100; },
         count() { let n = 1; for (const u in this.players) if (this.players[u].m) n++; return n; },
-        hpScale() { return 1 + 0.55 * (this.count() - 1); },
-        countScale() { return 1 + 0.6 * (this.count() - 1); },
-        maxAlive() { return 22 + 6 * (this.count() - 1); },
+        // co-op monster scaling counts the first 4 players fully and any extra players (up to 8) at half weight
+        effN() { const n = this.count(); return n <= 4 ? n : 4 + (n - 4) * 0.5; },
+        hpScale() { return 1 + 0.55 * (this.effN() - 1); },
+        countScale() { return 1 + 0.6 * (this.effN() - 1); },
+        maxAlive() { return Math.round(22 + 6 * (this.effN() - 1)); },
         localTgt() {
             if (!this._lt) this._lt = { pos: player.pos, uid: null, flow: NAV.dist };
             this._lt.pos = player.pos; return this._lt;
