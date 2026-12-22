@@ -3229,7 +3229,7 @@
     const ANIM_TEX = [], SpinFX = [], HAZARDS = [], SPAWN_GATES = [], TEMP_HAZ = [];
     const AMBIENT = {
         hell: { c: 0xff6d00, n: 260, m: 'rise', s: 0.22 }, beyond: { c: 0xffd740, n: 220, m: 'twinkle', s: 0.2 }, parallel: { c: 0xea80fc, n: 220, m: 'twinkle', s: 0.2 },
-        forest: { c: 0xd4ff4f, n: 120, m: 'firefly', s: 0.2 }, swamp: { c: 0xc6ff00, n: 160, m: 'firefly', s: 0.22 }, farm: { c: 0xffee58, n: 90, m: 'firefly', s: 0.18 }, cemetery: { c: 0x69f0ae, n: 140, m: 'firefly', s: 0.2 },
+        forest: { c: 0x8fa3b0, n: 420, m: 'drift', s: 0.1 }, swamp: { c: 0xc6ff00, n: 160, m: 'firefly', s: 0.22 }, farm: { c: 0xffee58, n: 90, m: 'firefly', s: 0.18 }, cemetery: { c: 0x69f0ae, n: 140, m: 'firefly', s: 0.2 },
         desert: { c: 0xffe0a0, n: 200, m: 'drift', s: 0.12 }, city: { c: 0xffccbc, n: 160, m: 'drift', s: 0.1 }, bridge: { c: 0xffccbc, n: 140, m: 'drift', s: 0.1 }, prison: { c: 0xcfd8dc, n: 140, m: 'drift', s: 0.1 },
         school: { c: 0xfff8e1, n: 120, m: 'drift', s: 0.08 }, hospital: { c: 0xe0f2f1, n: 120, m: 'drift', s: 0.08 }, village: { c: 0xa5d6a7, n: 90, m: 'drift', s: 0.14 }, sky: { c: 0xffffff, n: 120, m: 'drift', s: 0.14 },
         code: { c: 0x00e676, n: 240, m: 'rise', s: 0.16 }, virtual_boss: { c: 0x00e5ff, n: 260, m: 'rise', s: 0.18 }, space: { c: 0x82b1ff, n: 180, m: 'twinkle', s: 0.14 }, area52: { c: 0x80deea, n: 140, m: 'rise', s: 0.12 },
@@ -3408,36 +3408,173 @@
             scatter(26, (x, z) => deco(x, z, 1.3, 0.9, 1.3, K(0x2e7d32)));
             [[-33, -2], [33, 6], [-33, 26], [34, -30], [-16, 32]].forEach(([x, z]) => tree(x, z, 6, K(0x1b5e20))); b(0, 0, 4, 0.5, 4, M.F, 0); pad(0, 22); pad(-30, 14);
         };
+        // ===== SLENDER FOREST: foggy night, fenced trailer camp =====
         L.forest = () => {
-            scene.background = new THREE.Color(0x070b14); scene.fog = new THREE.Fog(0x05080f, 3, 36);
-            const wood = K(0x6b4a2b), woodD = K(0x4a3320), metal = K(0x8a949c), whiteT = K(0xdfe3e6), roofT = K(0xf1f3f5), blueP = K(0x1e5fb4), bush = K(0x1c4a2e), pal = K(0x8a6a3a), blk = K(0x151515);
-            const pineC = [K(0x0f2a22), K(0x0b2018), K(0x12332a)];
-            const pine = (x, z, h, solid) => { const f = solid ? b : deco; f(x, z, 1, h, 1, woodD); [[5.2, 1.6], [4.2, 1.6], [3.0, 1.5], [1.8, 1.4]].forEach(([w, hh], i) => f(x, z, w, hh, w, pineC[Math.abs(Math.floor(x + z + i)) % 3], h * 0.35 + i * 1.5)); };
-            // palisade fence with four gates
-            [-1, 1].forEach(sd => [[-27, -4], [4, 27]].forEach(([c0, c1]) => {
-                b((c0 + c1) / 2, sd * 27, c1 - c0, 4, 0.7, wood); for (let x = c0 + 1; x < c1; x += 2.4) deco(x, sd * 27, 1.2, 0.9, 0.9, woodD, 4);
-                b(sd * 27, (c0 + c1) / 2, 0.7, 4, c1 - c0, wood); for (let z = c0 + 1; z < c1; z += 2.4) deco(sd * 27, z, 0.9, 0.9, 1.2, woodD, 4);
-            }));
-            // trailers: white boxes with lit windows
-            const trailer = (x, z, w, d) => {
-                b(x, z, w, 3.4, d, whiteT, 0.5); b(x, z, w + 0.3, 0.4, d + 0.3, roofT, 3.9);
-                const lng = w > d; for (let i = -1; i <= 1; i++) [-1, 1].forEach(sd => { const off = sd * ((lng ? d : w) / 2 + 0.03); if (lng) deco(x + i * 3.4, z + off, 1.5, 1, 0.12, glow(i === 0 ? 0xff9a3c : 0xffc46b), 1.8); else deco(x + off, z + i * 3.4, 0.12, 1, 1.5, glow(i === 0 ? 0xff9a3c : 0xffc46b), 1.8); });
-                [-1, 1].forEach(sd => deco(x + (lng ? sd * w * 0.3 : 0), z + (lng ? 0 : sd * d * 0.3), lng ? 1.4 : w + 0.2, 0.8, lng ? d + 0.2 : 1.4, blk, 0));
+            scene.background = new THREE.Color(0x10151c); scene.fog = new THREE.Fog(0x1a222b, 2, 34);
+            // small scenery is batched by colour (one draw call per colour) so the extra detail stays fast
+            const batch = new Map(), unit = new THREE.BoxGeometry(1, 1, 1);
+            const dead = hex => { const r = hex >> 16, g = (hex >> 8) & 255, bl = hex & 255, l = r * 0.3 + g * 0.59 + bl * 0.11, f = v => Math.round((v * 0.3 + l * 0.7) * 0.72); return (f(r) << 16) | (f(g) << 8) | f(bl); };
+            const d = (x, z, w, h, dp, hex, y = 0, lit = false) => { if (!lit) hex = dead(hex); const k = hex + (lit ? 'L' : ''); if (!batch.has(k)) batch.set(k, { hex, lit, list: [] }); batch.get(k).list.push([x, y + h / 2, z, w, h, dp]); };
+            // things you collide with
+            const mats = {}, m = hex => mats[hex] || (mats[hex] = K(dead(hex)));
+            const s = (x, z, w, h, dp, hex, y = 0) => b(x, z, w, h, dp, m(hex), y);
+            const plight = (x, y, z, hex, int, dist) => { const l = new THREE.PointLight(hex, int, dist); l.position.set(x, y, z); arenaGroup.add(l); return l; };
+            const sign = (text, x, y, z, w, h, faceZ, bg, fg) => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w); const g = c.getContext('2d');
+                g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+                const lines = text.split('|'); g.font = 'bold ' + Math.floor(Math.min(c.height / lines.length * 0.7, 420 / Math.max(...lines.map(t => t.length)))) + 'px monospace';
+                lines.forEach((t, i) => g.fillText(t, 128, c.height * (i + 0.5) / lines.length));
+                const tx = new THREE.CanvasTexture(c); tx.magFilter = THREE.NearestFilter;
+                const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tx })); me.position.set(x, y, z); if (faceZ < 0) me.rotation.y = Math.PI; arenaGroup.add(me);
             };
-            trailer(-15, -17, 12, 4.4); trailer(-1, -13, 4.4, 12); trailer(12, -18, 12, 4.4); trailer(17, -4, 4.4, 12);
-            // picnic tables, pallets, portable toilets, bushes
-            [[-12, 8], [6, 12], [18, 16], [-18, 18]].forEach(([x, z]) => { b(x, z, 3, 0.9, 1.5, wood); b(x, z + 1.5, 3, 0.5, 0.5, wood); b(x, z - 1.5, 3, 0.5, 0.5, wood); });
-            [[-8, 16], [0, 21], [14, 8], [-22, 2], [8, 2]].forEach(([x, z]) => { deco(x, z, 2.4, 0.25, 2.4, pal, 0); deco(x + 0.3, z, 2.2, 0.25, 2.2, pal, 0.25); });
-            b(-22, -22, 1.7, 3, 1.7, blueP); b(-19.8, -22, 1.7, 3, 1.7, blueP); b(-17.6, -22, 1.7, 3, 1.7, K(0x2e7d32));
-            [[-24, 12], [23, -22], [24, 22], [-9, -24], [4, 24]].forEach(([x, z]) => { b(x, z, 3, 1.6, 3, bush); b(x, z, 2.2, 1.2, 2.2, K(0x245c38), 1.6); });
-            [[-31.5, 10, 18], [31.5, -10, 18], [-31.5, -22, 10], [31.5, 24, 10]].forEach(([x, z, l]) => b(x, z, 0.3, 3.4, l, metal));
-            b(30, 8, 3, 1.2, 3, K(0x37474f)); b(-30, -10, 4, 1.0, 2, K(0x5d4037));
-            // forest ring (solid) + distant backdrop (decorative)
-            for (let i = 0, t = 0; i < 46 && t < 400; t++) { const x = (rnd() - 0.5) * 68, z = (rnd() - 0.5) * 68; if (Math.max(Math.abs(x), Math.abs(z)) < 30.5) continue; pine(x, z, 9 + rnd() * 5, true); i++; }
-            for (let i = 0; i < 90; i++) { const an = rnd() * 6.283, r = 42 + rnd() * 34; pine(Math.cos(an) * r, Math.sin(an) * r, 11 + rnd() * 7, false); }
-            for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283 + rnd() * 0.4, r = 95 + rnd() * 15, h = 28 + rnd() * 26; deco(Math.cos(an) * r, Math.sin(an) * r, 26 + rnd() * 16, h, 26 + rnd() * 16, K(0x2b3850), -10); }
-            const moon = new THREE.Mesh(new THREE.BoxGeometry(9, 9, 1), new THREE.MeshBasicMaterial({ color: 0xdce9ff, fog: false })); moon.position.set(-55, 62, -95); arenaGroup.add(moon);
-            pad(-30, 0); pad(30, 0);
+
+            // dead earth instead of bright grass, black walls, no clouds
+            arenaMeshes[0].material = new THREE.MeshLambertMaterial({ map: Textures.solidNoise('#2b2e22', 18, 18, 22) });
+            for (let i = 1; i <= 4; i++) arenaMeshes[i].material = m(0x14100e);
+            clouds.forEach(c => { c.visible = false; });
+
+            // ---- ground: paths from the four gates to the fire, mud, grass, stones ----
+            for (let t = 4; t <= 34; t += 1.6) [[0, t], [0, -t], [t, 0], [-t, 0]].forEach(([x, z]) => d(x + (rnd() - 0.5) * 0.7, z + (rnd() - 0.5) * 0.7, 2.6 + rnd(), 0.05 + rnd() * 0.02, 2.6 + rnd(), rnd() < 0.5 ? 0x4a3826 : 0x55422d));
+            d(0, 0, 13, 0.08, 13, 0x4a3826);
+            for (let i = 0; i < 46; i++) d((rnd() - 0.5) * 66, (rnd() - 0.5) * 66, 1 + rnd() * 3, 0.03 + rnd() * 0.02, 1 + rnd() * 3, rnd() < 0.5 ? 0x243a1c : 0x3a2f20);
+            for (let i = 0; i < 420; i++) { const x = (rnd() - 0.5) * 68, z = (rnd() - 0.5) * 68; if (Math.abs(x) < 2.4 || Math.abs(z) < 2.4) continue; const c = [0x2f5a2a, 0x3b6b30, 0x274a24][i % 3]; d(x, z, 0.14, 0.3 + rnd() * 0.45, 0.14, c); d(x + 0.25, z + 0.1, 0.12, 0.2 + rnd() * 0.3, 0.12, c); }
+            for (let i = 0; i < 70; i++) { const q0 = 0.2 + rnd() * 0.5; d((rnd() - 0.5) * 66, (rnd() - 0.5) * 66, q0, q0 * 0.6, q0 * 0.8, 0x59636b); }
+
+            // ---- palisade with four gates, rails and uneven sharpened logs ----
+            [-1, 1].forEach(sd => [[-27, -4], [4, 27]].forEach(([c0, c1]) => {
+                [true, false].forEach(alongX => {
+                    const mid = (c0 + c1) / 2, len = c1 - c0;
+                    if (alongX) s(mid, sd * 27, len, 3.4, 0.5, 0x4a3320); else s(sd * 27, mid, 0.5, 3.4, len, 0x4a3320);
+                    for (let t = c0 + 0.45; t < c1; t += 0.9) {
+                        const h = 3.7 + rnd() * 0.8, col = rnd() < 0.5 ? 0x6b4a2b : 0x5c3f24, x = alongX ? t : sd * 27, z = alongX ? sd * 27 : t;
+                        d(x, z, 0.78, h, 0.78, col); d(x, z, 0.5, 0.3, 0.5, col, h); d(x, z, 0.24, 0.25, 0.24, 0x8a6a45, h + 0.3);
+                    }
+                    [1.1, 2.7].forEach(y => [-0.45, 0.45].forEach(o => alongX ? d(mid, sd * 27 + o, len, 0.22, 0.12, 0x33231a, y) : d(sd * 27 + o, mid, 0.12, 0.22, len, 0x33231a, y)));
+                });
+            }));
+            // gate posts, crossbeams, hanging lanterns and signs
+            [[0, 27, 1], [0, -27, 1], [27, 0, 0], [-27, 0, 0]].forEach(([x, z, alongX]) => {
+                [-4.3, 4.3].forEach(o => { const px = x + (alongX ? o : 0), pz = z + (alongX ? 0 : o); s(px, pz, 0.9, 6, 0.9, 0x3b2a1a); d(px, pz, 1.2, 0.3, 1.2, 0x2a1d12, 6);
+                    d(px - (alongX ? Math.sign(o) * 0.8 : 0), pz - (alongX ? 0 : Math.sign(o) * 0.8), 0.4, 0.55, 0.4, 0xffb347, 3.8, true); d(px - (alongX ? Math.sign(o) * 0.8 : 0), pz - (alongX ? 0 : Math.sign(o) * 0.8), 0.55, 0.12, 0.55, 0x151515, 4.35); });
+                if (alongX) d(x, z, 9.6, 0.5, 0.5, 0x3b2a1a, 5.4); else d(x, z, 0.5, 0.5, 9.6, 0x3b2a1a, 5.4);
+            });
+            sign('CAMP PINEWOOD', 0, 4.7, 26.7, 5, 1.1, -1, '#3b2a1a', '#e8d9a8'); sign('CAMP PINEWOOD', 0, 4.7, 27.3, 5, 1.1, 1, '#3b2a1a', '#e8d9a8');
+            sign('DO NOT LEAVE|AFTER DARK', 0, 4.5, -26.7, 5, 1.7, 1, '#b9a67a', '#7a1010');
+
+            // ---- trailers: body, stripe, wheels, hitch, windows, door with steps, roof gear ----
+            const trailer = (x, z, len, alongX, face, stripe, lit) => {
+                const P = (u, v) => alongX ? [x + u, z + v * face] : [x + v * face, z + u];
+                const box = (u, v, w, h, dp, hex, y, glowing) => { const [px, pz] = P(u, v); d(px, pz, alongX ? w : dp, h, alongX ? dp : w, hex, y, glowing); };
+                s(x, z, alongX ? len : 4.4, 3.2, alongX ? 4.4 : len, 0xd9dde0, 0.7);
+                box(0, 0, len + 0.3, 0.3, 4.7, 0xf1f3f5, 3.9); box(0, 0, len - 0.6, 0.2, 3.8, 0xc3c9cf, 4.2);
+                [-1, 1].forEach(sd => { box(0, sd * 2.23, len + 0.05, 0.4, 0.08, stripe, 1.45); box(0, sd * 2.23, len + 0.05, 0.12, 0.08, stripe, 2.0); });
+                box(0, 0, len - 0.4, 0.3, 3.8, 0x2b2f33, 0.45);
+                [-len * 0.28, -len * 0.14].forEach(u => [-1, 1].forEach(sd => { box(u, sd * 2.1, 1.15, 1.15, 0.45, 0x131313, 0); box(u, sd * 2.36, 0.45, 0.45, 0.08, 0x9aa1a8, 0.35); }));
+                box(len / 2 + 0.7, 0, 1.4, 0.2, 0.25, 0x3a4046, 0.6); box(len / 2 + 1.3, 0, 0.25, 0.6, 0.25, 0x3a4046, 0);
+                [-1, 1].forEach(sd => [-len * 0.32, len * 0.02].forEach((u, i) => {
+                    box(u, sd * 2.24, 1.9, 1.25, 0.08, 0x59636b, 2.25);
+                    const on = lit && x < -18 && i === 0 && sd > 0;
+                    box(u, sd * 2.29, 1.6, 0.95, 0.06, on ? 0xffc46b : 0x141c2a, 2.4, on); box(u, sd * 2.33, 0.1, 0.95, 0.04, 0x59636b, 2.4); box(u, sd * 2.4, 2.0, 0.12, 0.25, 0x8a949c, 2.13);
+                }));
+                box(len * 0.3, 2.25, 1.5, 2.7, 0.08, 0x7d868d, 0.75); box(len * 0.3, 2.3, 1.2, 2.4, 0.06, 0xb9c0c6, 0.85); box(len * 0.3, 2.35, 0.6, 0.6, 0.04, 0x07090c, 2.3); box(len * 0.3 + 0.4, 2.38, 0.14, 0.14, 0.08, 0x333333, 1.8);
+                box(len * 0.3, 2.65, 1.7, 0.3, 0.8, 0x565c62, 0); box(len * 0.3, 2.45, 1.7, 0.3, 0.5, 0x6a7178, 0.3);
+                box(len * 0.3, 2.45, 0.35, 0.25, 0.25, 0x3a4046, 3.55);
+                box(-len * 0.2, 0, 1.8, 0.5, 1.6, 0x9aa1a8, 4.35); box(len * 0.25, 0.6, 0.35, 0.9, 0.35, 0x3a4046, 4.35); box(len * 0.25, 0.6, 0.55, 0.15, 0.55, 0x3a4046, 5.25);
+                box(-len * 0.42, -2.3, 0.1, 3.6, 0.1, 0x8a949c, 0.7); [1.2, 1.9, 2.6, 3.3, 4].forEach(y => box(-len * 0.42 - 0.3, -2.3, 0.7, 0.1, 0.1, 0x8a949c, y)); box(-len * 0.42 - 0.6, -2.3, 0.1, 3.6, 0.1, 0x8a949c, 0.7);
+            };
+            trailer(-15, -18, 11, true, 1, 0x1e5fb4, true); trailer(13, -18, 11, true, 1, 0xa83232, false);
+            trailer(-19, 9, 10, false, 1, 0x2e7d32, true); trailer(19, -3, 10, false, -1, 0xd9822b, true);
+            // striped awnings by two of the doors
+            [[-11.7, -14.4, 1], [-15.4, 12, 0]].forEach(([x, z, alongX]) => { for (let i = 0; i < 6; i++) d(x + (alongX ? i * 0.6 - 1.5 : 0), z + (alongX ? 0 : i * 0.6 - 1.5), alongX ? 0.6 : 2.6, 0.12, alongX ? 2.6 : 0.6, i % 2 ? 0xe8e2d0 : 0x8f2f2f, 3.55);
+                [-1.7, 1.7].forEach(o => d(x + (alongX ? o : 1.2), z + (alongX ? 1.2 : o), 0.12, 3.6, 0.12, 0x8a949c)); });
+
+            // ---- campfire: stone ring, logs, benches, cooking pot ----
+            for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; d(Math.cos(a) * 1.7, Math.sin(a) * 1.7, 0.7, 0.45, 0.7, i % 2 ? 0x6d767d : 0x565f66); }
+            s(0, 0, 2.2, 0.35, 2.2, 0x1b1612);
+            d(0, 0, 2.4, 0.3, 0.45, 0x3b2a1a, 0.35); d(0, 0, 0.45, 0.3, 2.4, 0x4a3320, 0.55);
+            [[0.3, 0.2], [-0.4, 0.1], [0.1, -0.4], [-0.2, 0.4], [0.5, -0.2]].forEach(([x, z], i) => d(x, z, 0.3, 0.14, 0.3, i % 2 ? 0x8a2a08 : 0xd9500f, 0.86, true));
+            [-1.8, 1.8].forEach(x => d(x, 0, 0.14, 2.9, 0.14, 0x222222)); d(0, 0, 3.8, 0.1, 0.1, 0x222222, 2.9);
+            [[-4.6, 4.6], [4.6, 4.6], [-4.6, -4.6], [4.6, -4.6]].forEach(([x, z]) => { s(x, z, 3.2, 0.75, 0.9, 0x5c3f24); d(x - 1.62, z, 0.08, 0.55, 0.7, 0xb08a58, 0.1); d(x + 1.62, z, 0.08, 0.55, 0.7, 0xb08a58, 0.1); });
+            const fire = plight(0, 1.6, 0, 0xff5a1a, 1.4, 13);
+
+            // ---- camping gear ----
+            const tent = (x, z, col, dark) => { s(x, z, 3.6, 0.5, 4, dark); [3.4, 2.6, 1.8, 1.0, 0.3].forEach((w, i) => { d(x, z, w, 0.45, 3.9, col, 0.5 + i * 0.45); });
+                d(x, z + 1.97, 1.3, 1.2, 0.06, 0x14100c, 0.3); d(x, z + 1.97, 0.55, 0.6, 0.06, 0x14100c, 1.5); [-2.3, 2.3].forEach(o => d(x + o, z + 2.4, 0.18, 0.35, 0.18, 0x8a6a3a)); };
+            tent(-10, 19, 0x2f6b5a, 0x1f4a3e); tent(9, -8.5, 0x8a5a2a, 0x5f3d1c);
+            const table = (x, z) => { s(x, z, 3.2, 0.9, 1.5, 0x6b4a2b); for (let i = -1; i <= 1; i++) d(x, z + i * 0.5, 3.4, 0.14, 0.44, 0x8a6a45, 0.9); [-1.3, 1.3].forEach(o => { d(x, z + o, 3.4, 0.14, 0.5, 0x8a6a45, 0.5); [-1.3, 1.3].forEach(u => d(x + u, z + o, 0.2, 0.5, 0.2, 0x4a3320)); });
+                d(x - 0.8, z, 0.4, 0.5, 0.4, 0xb71c1c, 1.04); d(x + 0.5, z + 0.2, 0.5, 0.15, 0.5, 0xd9dde0, 1.04); d(x + 1.1, z - 0.3, 0.25, 0.35, 0.25, 0x1e5fb4, 1.04); };
+            table(-9, 10); table(8, 12); table(13, 19);
+            const toilet = (x, z, col, open) => { s(x, z, 1.8, 3.1, 1.8, col); d(x, z, 2, 0.25, 2, 0xe8ecef, 3.1); d(x + 0.55, z, 0.25, 0.7, 0.25, 0x333333, 3.35);
+                d(x, z + 0.93, 1.3, 2.5, 0.06, open ? 0x0d0d0d : 0xe8ecef, 0.2); if (open) d(x + 0.85, z + 1.5, 0.08, 2.5, 1.2, 0xe8ecef, 0.2); else { d(x + 0.4, z + 0.99, 0.14, 0.3, 0.06, 0x333333, 1.4); d(x, z + 0.99, 0.3, 0.3, 0.04, 0xc62828, 2.2); }
+                [2.6, 2.4].forEach(y => d(x, z + 0.97, 0.8, 0.07, 0.04, 0x555555, y)); };
+            toilet(-23, -12, 0x1e5fb4, false); toilet(-23, -9.8, 0x1e5fb4, true); toilet(-23, -7.6, 0x2e7d32, false);
+            const pallets = (x, z, n) => { for (let i = 0; i < n; i++) { const y = i * 0.42, o = (i % 2) * 0.2; [-0.9, 0, 0.9].forEach(u => d(x + u + o, z, 0.25, 0.2, 2.2, 0x6d532c, y)); [-0.9, -0.3, 0.3, 0.9].forEach(v => d(x + o, z + v, 2.3, 0.14, 0.4, 0x9a7a46, y + 0.22)); } };
+            pallets(-6, 15, 2); pallets(-7, -20, 3); pallets(15, 9, 1); pallets(-23, 20, 4); pallets(5, 21, 1);
+            // firewood stack + chopping stump with an axe
+            s(21, 14, 4, 1.4, 1.6, 0x3b2a1a); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { d(19.4 + i * 0.65, 14.82, 0.55, 0.42, 0.08, 0xb08a58, 0.08 + j * 0.46); d(19.4 + i * 0.65, 13.18, 0.55, 0.42, 0.08, 0xb08a58, 0.08 + j * 0.46); }
+            s(17, 16, 1.1, 0.8, 1.1, 0x5c3f24); d(17, 16, 0.9, 0.06, 0.9, 0xb08a58, 0.8); d(17.1, 16, 0.12, 1.1, 0.12, 0x6b4a2b, 0.9); d(17.3, 16, 0.5, 0.35, 0.14, 0x9aa1a8, 0.9);
+            // abandoned pickup, headlights still on
+            const truck = (x, z) => { s(x, z, 2.8, 1.3, 6, 0x7a2e22, 0.6); s(x, z + 0.6, 2.7, 1.3, 2.2, 0x6a271d, 1.9); d(x, z + 1.73, 2.3, 0.8, 0.06, 0x17222e, 2.25); [-1.37, 1.37].forEach(o => d(x + o, z + 0.6, 0.06, 0.8, 1.6, 0x17222e, 2.25));
+                [-1.4, 1.4].forEach(o => [-2, 2].forEach(v => { d(x + o, z + v, 0.55, 1.3, 1.3, 0x111111, 0); d(x + o * 1.22, z + v, 0.06, 0.5, 0.5, 0x8a949c, 0.4); }));
+                d(x - 0.85, z + 3.04, 0.55, 0.4, 0.08, 0xfff3c4, 1.25, true); d(x + 0.85, z + 3.04, 0.55, 0.4, 0.08, 0x15181c, 1.25); d(x, z + 3.04, 0.9, 0.5, 0.06, 0x222222, 1.1); [-1.3, 1.3].forEach(o => d(x + o, z - 2, 0.18, 0.7, 2, 0x7a2e22, 1.9)); d(x, z - 2.95, 2.8, 0.7, 0.18, 0x7a2e22, 1.9); };
+            truck(11, 2.5);
+            // barrels, tyres, cooler, clothesline
+            [[-13, -6], [-14.4, -5.2], [23, -18], [-4, -23]].forEach(([x, z], i) => { s(x, z, 1.2, 1.5, 1.2, i % 2 ? 0x8a3b1e : 0x2f5d73); [0.25, 1.1].forEach(y => d(x, z, 1.3, 0.14, 1.3, 0x2b2f33, y)); });
+            [[22, 6], [-13, -24]].forEach(([x, z]) => { for (let i = 0; i < 4; i++) { d(x + (i % 2) * 0.1, z, 1.3, 0.32, 1.3, 0x151515, i * 0.34); d(x + (i % 2) * 0.1, z, 0.6, 0.02, 0.6, 0x2b2f33, i * 0.34 + 0.32); } });
+            d(-6.5, 9, 0.9, 0.6, 0.6, 0x1e5fb4); d(-6.5, 9, 0.95, 0.15, 0.65, 0xe8ecef, 0.6);
+            [-13, -5].forEach(x => d(x, -9, 0.18, 2.8, 0.18, 0x5c3f24)); d(-9, -9, 8, 0.05, 0.05, 0xcfd8dc, 2.7); [[-11.5, 0x9b2d2d, 1.2], [-9.6, 0xd9dde0, 0.9], [-7.6, 0x2d4f8a, 1.4], [-6.2, 0xc9a227, 0.7]].forEach(([x, c, h]) => d(x, -9, 1.2, h, 0.06, c, 2.68 - h));
+
+            // ---- string lights and lamp posts ----
+            const string = (x0, z0, x1, z1) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.9); for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = 4.6 - Math.sin(t * Math.PI) * 0.8; d(x, z, z0 === z1 ? 0.95 : 0.05, 0.05, z0 === z1 ? 0.05 : 0.95, 0x111111, y); if (i % 2) d(x, z, 0.16, 0.22, 0.16, 0x4a4a40, y - 0.24); }
+                [[x0, z0], [x1, z1]].forEach(([x, z]) => d(x, z, 0.2, 4.7, 0.2, 0x3b2a1a)); };
+            string(-7, -7, 7, -7); string(7, 7, -7, 7);
+            const lamppost = (x, z, works) => { s(x, z, 0.35, 6, 0.35, 0x37474f); d(x + 0.6, z, 1.4, 0.2, 0.25, 0x37474f, 6); d(x + 1.2, z, 0.9, 0.3, 0.6, 0x2b2f33, 5.8); d(x + 1.2, z, 0.7, 0.14, 0.45, works ? 0xdbeaff : 0x20262e, 5.68, works); return works ? plight(x + 1.2, 5.4, z, 0x9fbce8, 1.5, 17) : null; };
+            const lampA = lamppost(-14, -10, true), lampB = lamppost(15, 12, true); lamppost(-12, 22, false); lamppost(17, -12, false);
+            const porch = plight(-17, 3, 9, 0xffb45a, 1.2, 11);
+            [[0, 25], [0, -25], [25, 0], [-25, 0]].forEach(([x, z]) => plight(x, 4, z, 0xc2571c, 0.8, 11));
+            // bare dead trees inside the camp, clawing over the paths
+            [[-5.5, 24], [6, -23], [22, 22], [-22, -20], [5.5, 7.5], [-21, -2], [21, -15]].forEach(([x, z], i) => {
+                const h = 7 + (i % 3) * 1.6; s(x, z, 0.8, h, 0.8, 0x2a211a);
+                [[1, 0, 0.55], [-1, 0, 0.72], [0, 1, 0.85], [0, -1, 0.64], [1, 0, 0.93]].forEach(([dx, dz, f], k) => { const len = 1.2 + ((i + k) % 3) * 0.7, y = h * f; d(x + dx * len / 2, z + dz * len / 2, dx ? len : 0.22, 0.22, dz ? len : 0.22, 0x2a211a, y); d(x + dx * len, z + dz * len, 0.16, 0.9, 0.16, 0x2a211a, y + 0.1); });
+            });
+            // drag marks leading out of the north gate, an overturned chair and a dropped flashlight
+            for (let i = 0; i < 22; i++) [-0.35, 0.35].forEach(o => d(3 + o - i * 0.14 + (rnd() - 0.5) * 0.2, -9 - i * 0.95, 0.2, 0.11, 0.8, 0x2a0d0d));
+            d(3.4, -8, 1, 0.2, 1, 0x3b2a1a, 0.1); d(3.9, -8, 0.2, 1.1, 1, 0x3b2a1a, 0.1);
+            d(1.2, -12, 0.25, 0.22, 0.8, 0x2b2f33, 0.08); d(1.2, -12.5, 0.3, 0.26, 0.2, 0xfff3c4, 0.07, true);
+            // missing-camper posters and claw marks
+            sign('MISSING|3 CAMPERS', -15.5, 2.6, -15.7, 1.3, 1.5, 1, '#d8d2bd', '#222222'); sign('STAY IN|THE LIGHT', 13.5, 2.6, -15.7, 1.4, 1.2, 1, '#d8d2bd', '#7a1010');
+            [-0.4, 0, 0.4].forEach(o => { for (let i = 0; i < 5; i++) d(9 + o + i * 0.18, -15.76, 0.1, 0.3, 0.04, 0x3a1010, 2.9 - i * 0.28); });
+
+            // ---- woods: solid pines outside the fence, a deep backdrop, bushes, ridge and moon ----
+            const greens = [0x17362b, 0x102a22, 0x1d4234];
+            const pine = (x, z, h, solid) => {
+                if (solid) s(x, z, 0.9, h * 0.5, 0.9, 0x3b2a1c); else d(x, z, 0.9, h * 0.5, 0.9, 0x2e2117);
+                const c = greens[Math.floor(rnd() * 3)];
+                for (let i = 0; i < 6; i++) { const w = 5.4 - i * 0.85; d(x, z, w, h * 0.1, w, i % 2 ? c : greens[0], h * 0.3 + i * h * 0.125); d(x, z, w * 0.62, h * 0.05, w * 0.62, c, h * 0.4 + i * h * 0.125); }
+            };
+            for (let i = 0, t = 0; i < 44 && t < 800; t++) { const x = (rnd() - 0.5) * 68, z = (rnd() - 0.5) * 68; if (Math.max(Math.abs(x), Math.abs(z)) < 31.5 || Math.hypot(Math.abs(x) - 28, Math.abs(z) - 28) < 6 || Math.min(Math.abs(x), Math.abs(z)) < 4.5) continue; pine(x, z, 9 + rnd() * 5, true); i++; }
+            [[-23, 3], [23, 22], [-23, 0], [4, -16]].forEach(([x, z]) => pine(x, z, 9 + rnd() * 2, true));
+            for (let i = 0; i < 130; i++) { const a = rnd() * 6.283, r = 41 + rnd() * 34; pine(Math.cos(a) * r, Math.sin(a) * r, 11 + rnd() * 8, false); }
+            for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * 68, z = (rnd() - 0.5) * 68; if (Math.max(Math.abs(x), Math.abs(z)) < 23) continue; d(x, z, 1.6, 0.8, 1.6, 0x1c4a2e); d(x + 0.3, z - 0.2, 1, 0.6, 1, 0x245c38, 0.7); }
+            // pairs of eyes watching from the dark
+            [[-40, 2.6, 14], [39, 3.4, -17], [13, 2.2, -41], [-18, 3.8, -40], [40, 2, 25]].forEach(([x, y, z]) => { const side = Math.abs(x) > 36; [-0.3, 0.3].forEach(o => d(x + (side ? 0 : o), z + (side ? o : 0), 0.18, 0.14, 0.18, 0xff3b30, y, true)); });
+            for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + rnd() * 0.3, r = 92 + rnd() * 14, h = 16 + rnd() * 20, w = 24 + rnd() * 14; d(Math.cos(a) * r, Math.sin(a) * r, w, h, w, 0x0c1424, -6); d(Math.cos(a) * r, Math.sin(a) * r, w * 0.6, h * 0.35, w * 0.6, 0x0c1424, h - 6); }
+            const moon = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 1), new THREE.MeshBasicMaterial({ color: 0xe6f0ff, fog: false })); moon.position.set(-48, 52, -100); arenaGroup.add(moon);
+            moon.frustumCulled = false;
+            moon.onBeforeRender = () => {   // failing power: the lamps stutter and cut out, the embers breathe
+                const t = performance.now() * 0.001, stutter = (p, k) => Math.sin(t * p) + Math.sin(t * p * 2.7) > k ? 0.12 : 1;
+                lampA.intensity = 1.5 * stutter(3.1, 1.2); lampB.intensity = 1.5 * stutter(1.3, 0.7); porch.intensity = 1.2 * stutter(5.3, 1.45);
+                fire.intensity = 1.2 + Math.sin(t * 6) * 0.2 + Math.sin(t * 11) * 0.12;
+            };
+            [[-2, 2, 2.4, 1.8], [2.4, -1.6, 1.6, 1.6]].forEach(([dx, dy, w, h]) => { const c = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.2), new THREE.MeshBasicMaterial({ color: 0xb9cbe6, fog: false })); c.position.set(-48 + dx, 52 + dy, -99.3); arenaGroup.add(c); });
+
+            batch.forEach(({ hex, lit, list }) => {
+                const mesh = new THREE.InstancedMesh(unit, lit ? new THREE.MeshBasicMaterial({ color: hex }) : new THREE.MeshLambertMaterial({ color: hex }), list.length), o = new THREE.Object3D();
+                list.forEach((a, i) => { o.position.set(a[0], a[1], a[2]); o.scale.set(a[3], a[4], a[5]); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
+                mesh.frustumCulled = false; arenaGroup.add(mesh);
+            });
+            pad(-31, 8); pad(31, -8);
+            NAV_EXTRA = () => { NAV.blocked[5 * 38 + 5] = 0; };   // keeps the north-west monster spawn corner usable
         };
         L.forest_old = () => {
             scene.background = new THREE.Color(0x070d0a); scene.fog = new THREE.Fog(0x08120d, 6, 52);
@@ -5060,7 +5197,7 @@
                 pad(-20, 22); pad(20, -22);
             };
         }
-        const CLASSIC_MAPS = ['hospital', 'area52', 'code'];   // indoor maps keep their original indoor builds; 'code' uses the neon matrix-rain build (L.code) instead of the older MAPS3.code server-tower version
+        const CLASSIC_MAPS = ['hospital', 'area52', 'code', 'forest'];   // indoor maps keep their original indoor builds; 'code' uses the neon matrix-rain build (L.code) instead of the older MAPS3.code server-tower version
         const useNew = !!MAPS2[layout] && !CLASSIC_MAPS.includes(layout);
         if (useNew) L[layout] = MAPS2[layout];
 
@@ -5068,7 +5205,6 @@
         const plight = (x, y, z, hex, int, dist) => { const l = new THREE.PointLight(hex, int, dist); l.position.set(x, y, z); arenaGroup.add(l); };
         const lantern = (x, z, hex) => { b(x, z, 0.3, 3.4, 0.3, K(0x3e2723)); deco(x, z, 0.7, 0.8, 0.7, glow(hex), 3.4); plight(x, 3.6, z, hex, 1.6, 22); };
         const EXTRA = {
-            forest: () => { [[-5, 26], [5, 26], [-5, -26], [5, -26], [26, 5], [-26, -5], [-20, 0], [10, 5]].forEach(([x, z]) => lantern(x, z, 0xffa040)); [[-6, 4], [8, -8]].forEach(([x, z]) => { b(x, z, 0.4, 7, 0.4, K(0x37474f)); deco(x, z, 1.4, 0.4, 1.4, glow(0xcfe8ff), 7); plight(x, 7.2, z, 0xbfdfff, 1.6, 34); }); },
             cemetery: () => {
                 scene.fog = new THREE.Fog(0x2a3538, 6, 62);
                 scatter(12, (x, z) => deco(x, z, 0.5, 0.5, 0.5, glow(0x69f0ae), 1 + rnd() * 2.5));
@@ -5109,11 +5245,11 @@
         buildNav();
         buildSpawnGates(p);
         MapFX.build(layout);
-        const DARK = { bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.2, cemetery: 0.42, hospital: 0.6, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
+        const DARK = { bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.34, cemetery: 0.42, hospital: 0.6, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
         const dk = DARK[layout] !== undefined ? DARK[layout] : 0.8;
         scene.background.multiplyScalar(dk); scene.fog.color.multiplyScalar(dk);
         hemiLight.intensity = 0.85 * dk; dirLight.intensity = 0.95 * dk;
-        playerLight.intensity = layout === 'forest' ? 0.5 : (dk < 0.6 ? 0.9 : 0);
+        playerLight.intensity = layout === 'forest' ? 0.75 : (dk < 0.6 ? 0.9 : 0);
         Music.play(theme);
     }
 
