@@ -2256,7 +2256,7 @@
             stages: [
                 { name: '4-1: Cyber Grid', theme: 'code', waves: 3, boss: null, desc: 'Breach the outer virtual perimeter.' },
                 { name: '4-2: Firewall Core', theme: 'hell', waves: 3, boss: null, desc: 'Survive high-intensity security countermeasures.' },
-                { name: '4-3: Glitch Maze', theme: 'parallel', waves: 3, boss: null, desc: 'Outmaneuver fast cyber-skeletons.' },
+                { name: '4-3: Glitch Maze', theme: 'glitch', waves: 3, boss: null, desc: 'Outmaneuver fast cyber-skeletons.' },
                 { name: '4-4: Citadel', theme: 'citadel', waves: 4, boss: null, desc: 'Defend the neon pagoda under the aurora.' },
                 { name: '4-5: Kernel Panic', theme: 'code', waves: 4, boss: null, desc: 'Hold out during system-wide corruption.' },
                 { name: '4-6: Root Admin (BOSS)', theme: 'virtual_boss', waves: 3, boss: { name: 'OMEGA CUBIC CORE', hp: 1550, color: 0x00e5ff, scale: 2.2, type: 'core' }, desc: 'Defeat the Root Admin to earn the Cubic Hat!' }
@@ -2789,6 +2789,7 @@
         winter: [[0x4fc3f7, 0x0288d1, 0xb3e5fc, 'scarf', 0xd32f2f], [0xeceff1, 0xb0bec5, 0xffffff, 'hat', 0x37474f]],
         hell: [[0xb71c1c, 0x4e0000, 0xff8a65, 'horns', 0x212121], [0x212121, 0x4e0000, 0xff5252, 'horns', 0xff6d00]],
         parallel: [[0x4a148c, 0x1a0033, 0xce93d8, 'antenna', 0xea80fc], [0x120024, 0x000000, 0xea80fc, 'horns', 0x00e5ff]],
+        glitch: [[0x4a148c, 0x1a0033, 0xce93d8, 'antenna', 0xea80fc], [0x120024, 0x000000, 0xea80fc, 'horns', 0x00e5ff]],
         swamp: [[0x558b2f, 0x33691e, 0xaed581, 'hood', 0x33691e], [0x6d4c41, 0x3e2723, 0xa5d6a7, 'hat', 0x4e342e]],
         castle: [[0x78909c, 0x455a64, 0xffffff, 'helmet', 0x90a4ae], [0x6a1b9a, 0x4a148c, 0xffffff, 'crown', 0xffd740]],
         space: [[0x37474f, 0x263238, 0x90a4ae, 'antenna', 0x00e5ff], [0x4a148c, 0x1a0033, 0x80d8ff, 'horns', 0x00e5ff]],
@@ -3228,7 +3229,7 @@
     // ---- map systems: animated liquids, spinning props, hazards, ambient particles, spawn gates ----
     const ANIM_TEX = [], SpinFX = [], HAZARDS = [], SPAWN_GATES = [], TEMP_HAZ = [];
     const AMBIENT = {
-        hell: { c: 0xff6d00, n: 260, m: 'rise', s: 0.22 }, beyond: { c: 0xffd740, n: 220, m: 'twinkle', s: 0.2 }, parallel: { c: 0xea80fc, n: 220, m: 'twinkle', s: 0.2 },
+        hell: { c: 0xff6d00, n: 260, m: 'rise', s: 0.22 }, beyond: { c: 0xffd740, n: 220, m: 'twinkle', s: 0.2 }, parallel: { c: 0xea80fc, n: 220, m: 'twinkle', s: 0.2 }, glitch: { c: 0x8affff, n: 200, m: 'rise', s: 0.16 },
         forest: { c: 0x8fa3b0, n: 420, m: 'drift', s: 0.1 }, swamp: { c: 0xc6ff00, n: 160, m: 'firefly', s: 0.22 }, farm: { c: 0xffee58, n: 90, m: 'firefly', s: 0.18 }, cemetery: { c: 0x69f0ae, n: 140, m: 'firefly', s: 0.2 },
         desert: { c: 0xffe0a0, n: 200, m: 'drift', s: 0.12 }, city: { c: 0xffccbc, n: 160, m: 'drift', s: 0.1 }, bridge: { c: 0xffccbc, n: 140, m: 'drift', s: 0.1 }, prison: { c: 0xcfd8dc, n: 140, m: 'drift', s: 0.1 },
         school: { c: 0xfff8e1, n: 120, m: 'drift', s: 0.08 }, hospital: { c: 0xe0f2f1, n: 120, m: 'drift', s: 0.08 }, village: { c: 0xa5d6a7, n: 90, m: 'drift', s: 0.14 }, sky: { c: 0xffffff, n: 120, m: 'drift', s: 0.14 },
@@ -3313,6 +3314,7 @@
             sky: { sky: 0x6bb8ff, fog: 0xcfe9ff, cloud: 0xffffff, floor: Textures.solidNoise('#3fa536', 18, 18, 22), wall: Textures.solidNoise('#8a4b2f', 16, 4, 14), fortA: Textures.solidNoise('#a8a79a', 6, 6, 26), fortB: Textures.solidNoise('#8f8e82', 6, 6, 26), center: Textures.solidNoise('#8a4b2f', 4, 4, 20), trim: 0xb0b0a0, layout: 'sky' },
             winter: { sky: 0xb3e5fc, fog: 0xe1f5fe, cloud: 0xffffff, floor: Textures.solidNoise('#e1f5fe', 18, 18, 10), wall: Textures.brick(16, 4, '#81d4fa', '#ffffff'), fortA: Textures.stoneTile(6, 3, '#4fc3f7', '#e1f5fe'), fortB: Textures.stoneTile(6, 3, '#b3e5fc', '#ffffff'), center: Textures.liquid(4, 4, '#00e5ff', '#e0f7fa'), trim: 0xffffff, layout: 'winter' },
             hell: { sky: 0x3e0000, fog: 0x4a0000, cloud: 0xff3d00, floor: Textures.stoneTile(18, 18, '#212121', '#ff3d00'), wall: Textures.brick(16, 4, '#4e0000', '#ff6d00'), fortA: Textures.brick(6, 3, '#b71c1c', '#ffab00'), fortB: Textures.stoneTile(6, 3, '#1a1a1a', '#d50000'), center: Textures.liquid(4, 4, '#ff3d00', '#ffea00'), trim: 0xff6d00, layout: 'hell' },
+            glitch: { sky: 0x120024, fog: 0x1a0033, cloud: 0xaa00ff, floor: Textures.stoneTile(18, 18, '#311b92', '#ea80fc'), wall: Textures.brick(16, 4, '#4a148c', '#00e5ff'), fortA: Textures.cyberGrid(6, 3, '#1a0033', '#ea80fc'), fortB: Textures.cyberGrid(6, 3, '#0d001a', '#00e5ff'), center: Textures.liquid(4, 4, '#aa00ff', '#ea80fc'), trim: 0xea80fc, layout: 'glitch' },
             parallel: { sky: 0x120024, fog: 0x1a0033, cloud: 0xaa00ff, floor: Textures.stoneTile(18, 18, '#311b92', '#ea80fc'), wall: Textures.brick(16, 4, '#4a148c', '#00e5ff'), fortA: Textures.cyberGrid(6, 3, '#1a0033', '#ea80fc'), fortB: Textures.cyberGrid(6, 3, '#0d001a', '#00e5ff'), center: Textures.liquid(4, 4, '#aa00ff', '#ea80fc'), trim: 0xea80fc, layout: 'parallel' },
             swamp: { sky: 0x33691e, fog: 0x33691e, cloud: 0x689f38, floor: Textures.solidNoise('#558b2f', 18, 18), wall: Textures.woodPlank(16, 4, '#4e342e'), fortA: Textures.woodPlank(6, 3, '#6d4c41'), fortB: Textures.solidNoise('#33691e', 6, 3), center: Textures.liquid(4, 4, '#76ff03', '#c6ff00'), trim: 0x8bc34a, layout: 'swamp' },
             castle: { sky: 0x64b5f6, fog: 0x90caf9, cloud: 0xffffff, floor: Textures.stoneTile(18, 18, '#90a4ae', '#455a64'), wall: Textures.brick(16, 4, '#78909c'), fortA: Textures.brick(6, 3, '#8e24aa'), fortB: Textures.brick(6, 3, '#ffb300'), center: Textures.liquid(4, 4, '#00b0ff', '#80d8ff'), trim: 0xffd740, layout: 'castle' },
@@ -3575,6 +3577,111 @@
             });
             pad(-31, 8); pad(31, -8);
             NAV_EXTRA = () => { NAV.blocked[5 * 38 + 5] = 0; };   // keeps the north-west monster spawn corner usable
+        };
+        // ===== GLITCH MAZE (4-3): a corrupted system. Real maze with loops; each quarter has its own colour so you can find your way =====
+        L.glitch = () => {
+            clouds.forEach(c => { c.visible = false; });
+            scene.background = new THREE.Color(0x0b0716); scene.fog = new THREE.Fog(0x170d2b, 22, 95);
+            arenaMeshes[0].material = new THREE.MeshLambertMaterial({ map: Textures.cyberGrid(18, 18, '#0d0b16', '#3a2f63') });
+            for (let i = 1; i <= 4; i++) arenaMeshes[i].material = K(0x0d0a18);
+            const batch = new Map(), unit = new THREE.BoxGeometry(1, 1, 1);
+            const d = (x, z, w, h, dp, hex, y = 0, lit = true) => { const k = hex + (lit ? 'L' : ''); if (!batch.has(k)) batch.set(k, { hex, lit, list: [] }); batch.get(k).list.push([x, y + h / 2, z, w, h, dp]); };
+            const plight = (x, y, z, hex, int, dist) => { const l = new THREE.PointLight(hex, int, dist); l.position.set(x, y, z); arenaGroup.add(l); return l; };
+            const wallM = K(0x2a2540), H = 5;
+            const zone = (x, z) => x < -1 ? (z < -1 ? 0x00e5ff : 0xc6ff00) : (z < -1 ? 0xff2bd6 : 0xffd000);
+
+            // ---- the maze: 6 x 6 cells, carved from a fixed seed so co-op players get the same one ----
+            const N = 6, S = 8, O = -25, V = [], Hz = [], seen = new Set();
+            for (let i = 0; i <= N; i++) { V.push(new Array(N).fill(true)); Hz.push(new Array(N).fill(true)); }   // V[line][row], Hz[line][column]
+            const carve = (cx, cz) => {
+                seen.add(cx + ',' + cz);
+                [[1, 0], [-1, 0], [0, 1], [0, -1]].map(v => [rnd(), v]).sort((p, q0) => p[0] - q0[0]).forEach(([, [dx, dz]]) => {
+                    const nx = cx + dx, nz = cz + dz; if (nx < 0 || nz < 0 || nx >= N || nz >= N || seen.has(nx + ',' + nz)) return;
+                    if (dx) V[Math.max(cx, nx)][cz] = false; else Hz[Math.max(cz, nz)][cx] = false;
+                    carve(nx, nz);
+                });
+            };
+            carve(0, 0);
+            for (let i = 1; i < N; i++) for (let j = 0; j < N; j++) { if (rnd() < 0.34) V[i][j] = false; if (rnd() < 0.34) Hz[i][j] = false; }   // extra openings: loops, so you can't be cornered
+            V[3][2] = V[3][3] = Hz[3][2] = Hz[3][3] = false;                 // central plaza
+            V[3][4] = V[3][5] = false;                                        // room to move where you start
+            Hz[5][3] = Hz[4][3] = false;                                      // a clear first look from the start toward the beacon
+            [1, 4].forEach(j => { V[0][j] = V[N][j] = false; Hz[0][j] = Hz[N][j] = false; });   // two ways in on every side
+
+            const wall = (x, z, alongX, boundary) => {
+                const w = alongX ? S + 0.8 : 0.8, dp = alongX ? 0.8 : S + 0.8, c = zone(x, z);
+                b(x, z, w, H, dp, wallM);
+                d(x, z, w + 0.06, 0.18, dp + 0.06, c, H); d(x, z, w + 0.1, 0.14, dp + 0.1, c, 0.02);
+                [-1, 1].forEach(sd => {
+                    const fx = (u, v) => alongX ? [x + u, z + sd * (0.4 + v)] : [x + sd * (0.4 + v), z + u];
+                    const face = (u, y, len, h, col, v = 0.03) => { const [px, pz] = fx(u, v); d(px, pz, alongX ? len : 0.06, h, alongX ? 0.06 : len, col, y); };
+                    for (let k = 0; k < 3; k++) { const u = (rnd() - 0.5) * 6, y = 0.6 + rnd() * 3.4, len = 0.8 + rnd() * 2.2; face(u, y, len, 0.12, c); face(u + 0.35, y + 0.14, len * 0.7, 0.07, rnd() < 0.5 ? 0xff1f5a : 0x1fe0ff); }
+                    if (rnd() < 0.22) { const u0 = -2.4 + Math.floor(rnd() * 5), y0 = 0.6 + Math.floor(rnd() * 3) * 0.7; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) face(u0 + i * 0.5, y0 + j * 0.5, 0.5, 0.5, (i + j) % 2 ? 0xff00dc : 0x050505, 0.025); }   // missing-texture patch
+                });
+            };
+            for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) {
+                if (V[i][j]) wall(O + i * S, O + j * S + S / 2, false);
+                if (Hz[i][j]) wall(O + j * S + S / 2, O + i * S, true);
+            }
+
+            // ---- error windows stuck to some walls ----
+            const popup = (title, body, x, y, z, rot) => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 160; const g = c.getContext('2d');
+                g.fillStyle = '#d7d9e0'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#1c2b9c'; g.fillRect(4, 4, 248, 34); g.fillStyle = '#c62828'; g.fillRect(216, 8, 30, 26);
+                g.fillStyle = '#fff'; g.font = 'bold 20px monospace'; g.textBaseline = 'middle'; g.fillText(title, 12, 22); g.fillText('X', 225, 22);
+                g.fillStyle = '#111'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; body.split('|').forEach((t, i) => g.fillText(t, 128, 66 + i * 28)); g.strokeStyle = '#111'; g.lineWidth = 3; g.strokeRect(92, 122, 72, 28); g.fillText('OK', 128, 137);
+                const tx = new THREE.CanvasTexture(c); tx.magFilter = THREE.NearestFilter;
+                const me = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.25), new THREE.MeshBasicMaterial({ map: tx })); me.position.set(x, y, z); me.rotation.y = rot; arenaGroup.add(me); return me;
+            };
+            const msgs = [['ERROR 404', 'EXIT NOT|FOUND'], ['WARNING', 'MAZE.EXE HAS|STOPPED'], ['SYSTEM', 'YOU HAVE BEEN|HERE BEFORE'], ['VIRUS', 'DELETE|NEWBIE?']];
+            const spots = [];
+            for (let i = 1; i < N; i++) for (let j = 0; j < N; j++) { if (Hz[i][j]) spots.push([O + j * S + S / 2, O + i * S + 0.5, 0]); if (V[i][j]) spots.push([O + i * S + 0.5, O + j * S + S / 2, Math.PI / 2]); }
+            const popups = [];
+            for (let k = 0; k < 8 && spots.length; k++) { const [x, z, rot] = spots.splice(Math.floor(rnd() * spots.length), 1)[0]; popups.push(popup(...msgs[k % 4], x, 2.7, z, rot)); }
+
+            // ---- landmark: a broken data beacon in the plaza, tall enough to see from anywhere ----
+            const cx = -1, cz = -1;
+            b(cx, cz, 3, 2.2, 3, wallM); d(cx, cz, 3.1, 0.2, 3.1, 0xffffff, 2.2);
+            for (let i = 0; i < 11; i++) { const w = 2.2 - i * 0.12, ox = (rnd() - 0.5) * 0.9, oz = (rnd() - 0.5) * 0.9, c = [0xff2bd6, 0x00e5ff, 0xffffff, 0x7c4dff][i % 4]; d(cx + ox, cz + oz, w, 0.55 + rnd() * 0.4, w, c, 3 + i * 1.15); }
+            const cube = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.4, 3.4), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })); cube.position.set(cx, 18, cz); arenaGroup.add(cube);
+            const core = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), new THREE.MeshBasicMaterial({ color: 0xff2bd6 })); cube.add(core);
+            for (let r = 4; r <= 7; r += 1.5) [[0, -r, 2 * r, 0.14], [0, r, 2 * r, 0.14], [-r, 0, 0.14, 2 * r], [r, 0, 0.14, 2 * r]].forEach(([x, z, w, dp]) => d(cx + x, cz + z, w, 0.04, dp, 0x7c4dff, 0.02));
+
+            // ---- arrows and stray pixels on the floor ----
+            for (let i = 0; i < 260; i++) { const x = (rnd() - 0.5) * 68, z = (rnd() - 0.5) * 68, s0 = 0.15 + rnd() * 0.6; d(x, z, s0, 0.03 + rnd() * 0.03, s0 * (0.4 + rnd()), rnd() < 0.7 ? zone(x, z) : 0xffffff, 0.02); }
+            [[3, 19], [-13, 3], [11, -13], [-13, -13], [11, 11]].forEach(([x, z]) => { const c = zone(x, z); for (let k = 0; k < 4; k++) d(x, z - 0.9 + k * 0.28, 1.6 - k * 0.45, 0.04, 0.28, c, 0.03); d(x, z + 0.7, 0.45, 0.04, 1.8, c, 0.03); });
+
+            // ---- outer ring: half-loaded scenery ----
+            [[-31, -16], [-31, 12], [31, -14], [31, 14], [-14, -31], [12, -31], [-12, 31], [14, 31]].forEach(([x, z], i) => {
+                const c = zone(x, z), h = 2.4 + (i % 3);
+                b(x, z, 2.4, h, 2.4, wallM); d(x, z, 2.5, 0.16, 2.5, c, h);
+                for (let k = 0; k < 4; k++) d(x + (rnd() - 0.5) * 1.6, z + (rnd() - 0.5) * 1.6, 1.6 - k * 0.3, 0.5, 1.6 - k * 0.3, k % 2 ? 0x2a2540 : c, h + 0.9 + k * 0.9);
+            });
+            // sky: torn scanline bars and dead blocks far away
+            for (let i = 0; i < 90; i++) { const a = rnd() * 6.283, r = 55 + rnd() * 45, y = 4 + rnd() * 40, len = 6 + rnd() * 22; d(Math.cos(a) * r, Math.sin(a) * r, len, 0.25 + rnd() * 0.5, 0.6, [0xff2bd6, 0x00e5ff, 0x7c4dff, 0x39306a][i % 4], y); }
+            for (let i = 0; i < 26; i++) { const a = rnd() * 6.283, r = 60 + rnd() * 35, w = 4 + rnd() * 10; d(Math.cos(a) * r, Math.sin(a) * r, w, w, w, i % 3 ? 0x1d1636 : 0x2b2150, 2 + rnd() * 30); }
+
+            batch.forEach(({ hex, lit, list }) => {
+                const mesh = new THREE.InstancedMesh(unit, lit ? new THREE.MeshBasicMaterial({ color: hex }) : new THREE.MeshLambertMaterial({ color: hex }), list.length), o = new THREE.Object3D();
+                list.forEach((a, i) => { o.position.set(a[0], a[1], a[2]); o.scale.set(a[3], a[4], a[5]); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
+                mesh.frustumCulled = false; arenaGroup.add(mesh);
+            });
+
+            // ---- loose chunks above the walls that snap around ----
+            const bits = [];
+            for (let i = 0; i < 36; i++) {
+                const x = O + rnd() * N * S, z = O + rnd() * N * S, s0 = 0.4 + rnd() * 1.1;
+                const me = new THREE.Mesh(unit, new THREE.MeshBasicMaterial({ color: zone(x, z) })); me.scale.set(s0, s0 * (0.3 + rnd()), s0); me.position.set(x, 7 + rnd() * 6, z); me.userData = { x, y: me.position.y, z, p: rnd() * 6 }; arenaGroup.add(me); bits.push(me);
+            }
+            cube.frustumCulled = false;
+            cube.onBeforeRender = () => {
+                const t = performance.now() * 0.001;
+                cube.rotation.y = t * 0.5; cube.rotation.x = t * 0.3;
+                bits.forEach(m => { const u = m.userData, snap = Math.sin(t * 2.3 + u.p * 7) > 0.93; m.position.set(u.x + (snap ? 0.9 : 0), u.y + Math.sin(t + u.p) * 0.4, u.z - (snap ? 0.6 : 0)); });
+                popups.forEach((m, i) => { m.visible = Math.sin(t * 1.7 + i * 2.1) + Math.sin(t * 9 + i) > -1.5; });
+            };
+            plight(cx, 7, cz, 0xffffff, 1.0, 30);
+            [[-17, -17], [15, -17], [-17, 15], [15, 15]].forEach(([x, z]) => plight(x, 6, z, zone(x, z), 1.3, 24));
         };
         L.forest_old = () => {
             scene.background = new THREE.Color(0x070d0a); scene.fog = new THREE.Fog(0x08120d, 6, 52);
@@ -5245,7 +5352,7 @@
         buildNav();
         buildSpawnGates(p);
         MapFX.build(layout);
-        const DARK = { bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.34, cemetery: 0.42, hospital: 0.6, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
+        const DARK = { glitch: 0.9, bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.34, cemetery: 0.42, hospital: 0.6, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
         const dk = DARK[layout] !== undefined ? DARK[layout] : 0.8;
         scene.background.multiplyScalar(dk); scene.fog.color.multiplyScalar(dk);
         hemiLight.intensity = 0.85 * dk; dirLight.intensity = 0.95 * dk;
@@ -7948,7 +8055,7 @@
     // ================= 3D WORLD MAP (mission select) =================
     const worldMapGroup = new THREE.Group(); worldMapGroup.visible = false; scene.add(worldMapGroup);
     let mapBuiltFor = -1, mapNodes = [], mapPts = [], selNode = -1, mapWas = false;
-    const MAP_TINT = { farm: 0x6bb04a, village: 0x58a845, cemetery: 0x5d6b5a, city: 0x6d7378, hospital: 0x7a8a7a, bridge: 0x8a8a7a, prison: 0x8d8d8d, forest: 0x1f5a2c, area52: 0xc9b878, school: 0x5fae52, desert: 0xe6c36a, sky: 0xdff3ff, winter: 0xeaf6ff, hell: 0x4a2020, parallel: 0x5a3a7a, swamp: 0x4f6b2a, castle: 0x8a8f99, space: 0x3a3f5a, code: 0x103a2a, virtual_boss: 0x153f4a, beyond: 0xcfa94a };
+    const MAP_TINT = { glitch: 0x6a3fb5, farm: 0x6bb04a, village: 0x58a845, cemetery: 0x5d6b5a, city: 0x6d7378, hospital: 0x7a8a7a, bridge: 0x8a8a7a, prison: 0x8d8d8d, forest: 0x1f5a2c, area52: 0xc9b878, school: 0x5fae52, desert: 0xe6c36a, sky: 0xdff3ff, winter: 0xeaf6ff, hell: 0x4a2020, parallel: 0x5a3a7a, swamp: 0x4f6b2a, castle: 0x8a8f99, space: 0x3a3f5a, code: 0x103a2a, virtual_boss: 0x153f4a, beyond: 0xcfa94a };
     function buildWorldMap(wIdx) {
         while (worldMapGroup.children.length) { const c = worldMapGroup.children[0]; worldMapGroup.remove(c); if (c.geometry) c.geometry.dispose(); }
         mapBuiltFor = wIdx;
@@ -8013,6 +8120,7 @@
             sky: (x, z) => { bx(x, 6, z, 9, 1.4, 9, 0xffffff); bx(x, 7.4, z, 5, 3, 5, 0x81d4fa); bx(x, 3, z, 3, 3, 3, 0xeceff1); },
             winter: (x, z) => { bx(x, 2, z, 6, 3, 6, 0xffffff); bx(x, 5, z, 4, 2, 4, 0xe3f2fd); pineW(x + 7, z, 0xdfeef5); pineW(x - 7, z + 2, 0xdfeef5); },
             hell: (x, z) => { bx(x, 2, z, 9, 6, 7, 0x3e1010); [-3, 3].forEach(d => bx(x + d, 8, z, 1.6, 4, 1.6, 0x212121)); bx(x, 2.1, z + 5, 7, 0.3, 4, 0xff3d00); },
+            glitch: (x, z) => { for (let k = 0; k < 4; k++) { bx(x - 4 + k * 2.6, 2, z + (k % 2 ? 2 : -2), 0.8, 3, 4, 0x2a2540); bx(x - 4 + k * 2.6, 5, z + (k % 2 ? 2 : -2), 0.9, 0.5, 4.1, [0xff2bd6, 0x00e5ff][k % 2]); } },
             parallel: (x, z) => { for (let k = 0; k < 5; k++) bx(x + Math.cos(k * 1.256) * 5, 2, z + Math.sin(k * 1.256) * 5, 1.4, 4 + k, 1.4, 0xab47bc); },
             swamp: (x, z) => { for (let k = 0; k < 6; k++) bx(x - 5 + k * 2, 2, z + (k % 3) * 2 - 2, 1.2, 1 + k % 3, 1.2, 0x4e342e); bx(x, 2.2, z, 3, 0.3, 3, 0x76ff03); },
             castle: (x, z) => { bx(x, 2, z, 10, 6, 8, 0x8a8f99); [[-6, -5], [6, -5], [-6, 5], [6, 5]].forEach(([dx, dz]) => { bx(x + dx, 2, z + dz, 2.6, 10, 2.6, 0x78909c); bx(x + dx, 12, z + dz, 3, 0.8, 3, 0x6a1b9a); }); },
@@ -8699,10 +8807,10 @@
         if (!skipComic) {
             showOnlyMenu(null);
             const comicEl = document.getElementById('comic-overlay');
-            const ART = { farm: ['🚜🌾🏚️', '#a5d6a7'], village: ['🏡🌳🧟', '#a5d6a7'], cemetery: ['🪦🧟🌙', '#78909c'], city: ['🏙️🚓🧟', '#90a4ae'], hospital: ['🏥💉🧟‍♀️', '#b2dfdb'], bridge: ['🌉🚗🔥', '#ffab91'], prison: ['⛓️🔒🧟', '#b0bec5'], forest: ['🌲👁️🔦', '#2e4d3a'], area52: ['👽🛸🔬', '#9fa8da'], school: ['🏫📚🧟', '#ef9a9a'], desert: ['🏜️💀🔺', '#ffe082'], sky: ['☁️🏝️🪂', '#81d4fa'], winter: ['❄️⛄🏰', '#b3e5fc'], hell: ['🔥👹🌋', '#ff8a65'], parallel: ['🌀🟣👾', '#b39ddb'], swamp: ['🐸🌿💚', '#aed581'], castle: ['🏰🐉👸', '#ce93d8'], space: ['🚀🌌🛰️', '#7986cb'], code: ['💻01🟢', '#80cbc4'], virtual_boss: ['🧊⚡💻', '#4dd0e1'], beyond: ['✨🌠🌀', '#ffe082'] };
+            const ART = { glitch: ['🧩👾⚠️', '#b39ddb'], farm: ['🚜🌾🏚️', '#a5d6a7'], village: ['🏡🌳🧟', '#a5d6a7'], cemetery: ['🪦🧟🌙', '#78909c'], city: ['🏙️🚓🧟', '#90a4ae'], hospital: ['🏥💉🧟‍♀️', '#b2dfdb'], bridge: ['🌉🚗🔥', '#ffab91'], prison: ['⛓️🔒🧟', '#b0bec5'], forest: ['🌲👁️🔦', '#2e4d3a'], area52: ['👽🛸🔬', '#9fa8da'], school: ['🏫📚🧟', '#ef9a9a'], desert: ['🏜️💀🔺', '#ffe082'], sky: ['☁️🏝️🪂', '#81d4fa'], winter: ['❄️⛄🏰', '#b3e5fc'], hell: ['🔥👹🌋', '#ff8a65'], parallel: ['🌀🟣👾', '#b39ddb'], swamp: ['🐸🌿💚', '#aed581'], castle: ['🏰🐉👸', '#ce93d8'], space: ['🚀🌌🛰️', '#7986cb'], code: ['💻01🟢', '#80cbc4'], virtual_boss: ['🧊⚡💻', '#4dd0e1'], beyond: ['✨🌠🌀', '#ffe082'] };
             const art = ART[stage.theme] || ['🧟🔫💥', '#bdbdbd'];
             const nm = stage.name.replace(/^[\d-]+:\s*/, '').replace(/\s*\(BOSS\)/, '');
-            const LINES = { farm: ['Zombies in the barn?!', 'Grrraaain...'], village: ["I'll protect the villagers!", 'Brainsss...'], cemetery: ['I hate graveyards...', 'Rise... rise...'], city: ['The whole city is infected!', 'RAAAAH!'], hospital: ['Who turned the lights off?', 'Time for your checkup...'], bridge: ["That bridge is the only way out!", 'You shall not pass!'], prison: ['Nobody escapes from here?', 'FREEDOM!'], forest: ['Is something watching me?', '...'], area52: ['Aliens too?! Seriously?', 'Take me to your leader.'], school: ['I never liked homework.', 'DETENTION!'], desert: ['So hot... and mummies?!', 'Dust to dust...'], sky: ['Zombies up here too?!', 'Welcome to heaven.'], winter: ['Brrr! Even zombies freeze.', 'Cooold...'], hell: ['Okay, this is bad.', 'Welcome to my kingdom!'], parallel: ['Where am I?!', 'Wrong dimension, kid.'], swamp: ['Ugh, my boots!', 'Glub glub...'], castle: ['Time to storm the castle!', 'Halt, intruder!'], space: ['No gravity? No problem.', 'Beep boop. Eliminate.'], code: ['Am I inside the computer?', 'SYNTAX ERROR.'], virtual_boss: ['Final boss. Let us go.', 'Kill the bug, become the bug!'], beyond: ['What lies beyond?', 'Turn back...'] };
+            const LINES = { glitch: ['Which way was out?!', '01000010 01010101 01000111'], farm: ['Zombies in the barn?!', 'Grrraaain...'], village: ["I'll protect the villagers!", 'Brainsss...'], cemetery: ['I hate graveyards...', 'Rise... rise...'], city: ['The whole city is infected!', 'RAAAAH!'], hospital: ['Who turned the lights off?', 'Time for your checkup...'], bridge: ["That bridge is the only way out!", 'You shall not pass!'], prison: ['Nobody escapes from here?', 'FREEDOM!'], forest: ['Is something watching me?', '...'], area52: ['Aliens too?! Seriously?', 'Take me to your leader.'], school: ['I never liked homework.', 'DETENTION!'], desert: ['So hot... and mummies?!', 'Dust to dust...'], sky: ['Zombies up here too?!', 'Welcome to heaven.'], winter: ['Brrr! Even zombies freeze.', 'Cooold...'], hell: ['Okay, this is bad.', 'Welcome to my kingdom!'], parallel: ['Where am I?!', 'Wrong dimension, kid.'], swamp: ['Ugh, my boots!', 'Glub glub...'], castle: ['Time to storm the castle!', 'Halt, intruder!'], space: ['No gravity? No problem.', 'Beep boop. Eliminate.'], code: ['Am I inside the computer?', 'SYNTAX ERROR.'], virtual_boss: ['Final boss. Let us go.', 'Kill the bug, become the bug!'], beyond: ['What lies beyond?', 'Turn back...'] };
             const ln = LINES[stage.theme] || ["Let's do this!", 'BRAAAINS!'];
             const sc = c => { if (!/^#[0-9a-f]{6}$/i.test(c)) return c; const d = new THREE.Color(c); d.multiplyScalar(0.55); return `linear-gradient(165deg, ${c}, #${d.getHexString()})`; };
             const stagePanels = [
@@ -9140,6 +9248,7 @@
         winter:       [['ice_fiend', 'skeleton', 'zombie'], ['runner', 'spitter'], ['brute', 'soldier']],
         hellcastle:   [['zombie', 'skeleton', 'lava_slime'], ['runner', 'spitter', 'nether_brute'], ['nether_brute', 'brute', 'soldier']],
         parallel:     [['skeleton', 'runner', 'glitch_soldier'], ['cyber_ninja', 'astral_beast', 'spitter'], ['void_wraith', 'virus_drone', 'astral_beast']],
+        glitch:       [['skeleton', 'runner', 'glitch_soldier'], ['cyber_ninja', 'astral_beast', 'spitter'], ['void_wraith', 'virus_drone', 'astral_beast']],
         swamp:        [['swamp_crawler', 'zombie', 'skeleton'], ['swamp_witch', 'runner', 'spitter'], ['brute', 'swamp_witch']],
         castle:       [['zombie', 'skeleton', 'soldier'], ['runner', 'spitter'], ['brute', 'bomber']],
         space:        [['space_droid', 'zombie', 'runner'], ['soldier', 'spitter'], ['brute', 'space_droid', 'void_wraith']],
