@@ -63,6 +63,14 @@
     window.GAME_CHANGELOG = [
         // >>> ADD THE NEW (NEWEST) ENTRY RIGHT BELOW THIS LINE <<<
         {
+            version: 25,
+            date: '2026-12-21',
+            title: 'Bloom Sanctuary',
+            changes: [
+                "New: Bloom Sanctuary, a PvP garden map with a domed rotunda and giant flowers."
+            ]
+        },
+        {
             version: 24,
             date: '2026-12-21',
             title: 'Faster on weaker devices',
@@ -2209,6 +2217,7 @@
         { id: 'hell', name: 'HELL CASTLE', theme: 'hellcastle', desc: 'Obsidian fortress bridges surrounded by glowing lava pools.' },
         { id: 'poolroom', name: 'THE POOL', theme: 'poolroom', pvp: true, desc: 'Classic tiled swimming-pool hall. Blue side vs red side around the pool. PvP only.' },
         { id: 'cay', name: 'BREAKWATER CAY', theme: 'cay', pvp: true, desc: 'Crescent moon island with rolling hills, a beach hotel and a lighthouse on its own rock. PvP only.' },
+        { id: 'bloom', name: 'BLOOM SANCTUARY', theme: 'bloom', pvp: true, desc: 'Sunset garden with a domed marble rotunda, giant flowers and hedge cover. PvP only.' },
         { id: 'code', name: 'INSIDE THE CODE', theme: 'code', desc: 'High-tech neon matrix arena with cyber jump pads.' }
     ];
 
@@ -3221,6 +3230,7 @@
             prison: { sky: 0x546e7a, fog: 0x455a64, cloud: 0xb0bec5, floor: Textures.stoneTile(18, 18, '#78909c', '#37474f'), wall: Textures.brick(16, 4, '#455a64'), fortA: Textures.stoneTile(6, 3, '#546e7a', '#263238'), fortB: Textures.stoneTile(6, 3, '#607d8b', '#263238'), center: Textures.stoneTile(4, 4, '#37474f', '#ff9100'), trim: 0xff9100, layout: 'prison' },
             forest: { sky: 0x1b3b2b, fog: 0x1b3b2b, cloud: 0x2e5a44, floor: Textures.solidNoise('#2e7d32', 18, 18), wall: Textures.woodPlank(16, 4, '#3e2723'), fortA: Textures.woodPlank(6, 3, '#4e342e'), fortB: Textures.solidNoise('#1b5e20', 6, 3), center: Textures.liquid(4, 4, '#1b5e20', '#4caf50'), trim: 0x5d4037, layout: 'forest' },
             area52: { sky: 0x1c2a33, fog: 0x3a4a54, cloud: 0x37474f, floor: Textures.stoneTile(18, 18, '#cfd8dc', '#8fa0a8'), wall: Textures.stoneTile(16, 4, '#90a4ae', '#607d8b'), fortA: Textures.cyberGrid(6, 3, '#263238', '#00e5ff'), fortB: Textures.cyberGrid(6, 3, '#3b4b54', '#26c6da'), center: Textures.liquid(4, 4, '#00e5ff', '#e0f7fa'), trim: 0x546e7a, layout: 'area52' },
+            bloom: { sky: 0xffc4a8, fog: 0xffd9c4, cloud: 0xffffff, floor: Textures.stoneTile(16, 16, '#4caf3a', '#3c9430'), wall: Textures.stoneTile(16, 4, '#efe0b8', '#c9b47e'), fortA: Textures.stoneTile(6, 3, '#efe0b8', '#c9b47e'), fortB: Textures.stoneTile(6, 3, '#efe0b8', '#c9b47e'), center: Textures.liquid(4, 4, '#1e9fe0', '#7fd4ff'), trim: 0xffffff, layout: 'bloom' },
             poolroom: { sky: 0xdde8f0, fog: 0xdde8f0, cloud: 0xffffff, floor: Textures.stoneTile(18, 18, '#e8ecee', '#9ca3a8'), wall: Textures.stoneTile(16, 4, '#e8ecee', '#9ca3a8'), fortA: Textures.stoneTile(6, 3, '#2a4cc0', '#112a80'), fortB: Textures.stoneTile(6, 3, '#8e3a40', '#4d1d22'), center: Textures.liquid(4, 4, '#00b0ff', '#80d8ff'), trim: 0xffffff, layout: 'poolroom' },
             cay: { layout: 'cay', sky: 0x7cc8f5, fog: 0xcdeeff, cloud: 0xffffff, floor: Textures.solidNoise('#e8d18a', 18, 18, 18), wall: Textures.woodPlank(16, 4, '#6d4c41'), fortA: Textures.woodPlank(6, 3, '#8d6e63'), fortB: Textures.woodPlank(6, 3, '#6d4c41'), center: Textures.woodPlank(4, 4, '#795548'), trim: 0x5d4037 },
             hellcastle: { sky: 0x2a0503, fog: 0x3a0a05, cloud: 0x7a1a08, floor: Textures.solidNoise('#8c2a28', 18, 18), wall: Textures.brick(16, 4, '#8c2f14', '#35100a'), fortA: Textures.brick(6, 3, '#b8431f'), fortB: Textures.brick(6, 3, '#8c2f14'), center: Textures.liquid(4, 4, '#ff3d00', '#ffea00'), trim: 0xe0a020, layout: 'hellcastle' },
@@ -4708,6 +4718,51 @@
             };
 
             // ---------------- THE POOL (PvP only): compact open-air pool deck with a blue changing room and a red changing room (mirrored) ----------------
+            // ---------------- BLOOM SANCTUARY (sunset garden, domed rotunda) ----------------
+            MAPS2.bloom = function () {
+                scene.background = new THREE.Color(0xffc4a8); scene.fog = new THREE.Fog(0xffd9c4, 70, 200);
+                const marble = K(0xf2e6c4), trim = K(0xd9c28a), path = K(0xe3b877), gold = K(0xffc93c), hedge = K(0x2e7d32), hedge2 = K(0x3f9142), stem = K(0x35b24a);
+                const water = liquid('#1e9fe0', '#7fd4ff', 4, 4, 0x0d78b8), E = 33;
+                hideWalls();
+                [[0, -E, 2 * E, 1], [0, E, 2 * E, 1], [-E, 0, 1, 2 * E], [E, 0, 1, 2 * E]].forEach(([x, z, w, d]) => {
+                    b(x, z, w, 3, d, marble); b(x, z, w + 0.4, 0.4, d + 0.4, trim, 3);
+                    colliders.push({ minX: x - w / 2, maxX: x + w / 2, minY: 3, maxY: 120, minZ: z - d / 2, maxZ: z + d / 2 });
+                });
+                // paths
+                deco(0, 0, 6, 0.04, 64, path, 0.01); deco(0, 0, 64, 0.04, 6, path, 0.015);
+                // raised terrace with a ramp on every side
+                b(0, 0, 14, 1.5, 14, marble);
+                [[0, 11, 0, -1], [0, -11, 0, 1], [11, 0, -1, 0], [-11, 0, 1, 0]].forEach(([x, z, dx, dz]) => R(x, z, dx, dz, 5, 4, 1.5, 5, trim));
+                // domed rotunda
+                for (let i = 0; i < 8; i++) {
+                    const a = (i + 0.5) * Math.PI / 4, x = Math.cos(a) * 5.6, z = Math.sin(a) * 5.6;
+                    b(x, z, 1.4, 0.4, 1.4, trim, 1.5); b(x, z, 0.9, 4.6, 0.9, marble, 1.9); b(x, z, 1.5, 0.4, 1.5, trim, 6.5);
+                }
+                [[13, 0.6], [11, 0.8], [8.5, 0.8], [6, 0.8], [3.5, 0.7]].reduce((y, [w, h], i) => { b(0, 0, w, h, w, i ? marble : trim, y); return y + h; }, 6.9);
+                deco(0, 0, 1.2, 1.2, 1.2, gold, 10.6); deco(0, 0, 0.3, 1.4, 0.3, gold, 11.8);
+                b(0, 0, 2, 1.1, 2, trim, 1.5); deco(0, 0, 1.4, 0.3, 1.4, water, 2.6);
+                q((a, c) => {
+                    // lily pond with a low rim
+                    deco(a * 13, c * 13, 7, 0.08, 7, water, 0.03);
+                    [[0, 3.7, 8, 0.6], [0, -3.7, 8, 0.6], [3.7, 0, 0.6, 6.8], [-3.7, 0, 0.6, 6.8]].forEach(([x, z, w, d]) => b(a * 13 + x, c * 13 + z, w, 0.4, d, marble));
+                    // hedges: low ones to hop, tall ones to hide behind
+                    b(a * 8, c * 21, 7, 1.1, 1.4, hedge); b(a * 21, c * 8, 1.4, 1.1, 7, hedge);
+                    b(a * 21, c * 21, 6, 2.6, 1.4, hedge2); b(a * 23.3, c * 18.6, 1.4, 2.6, 3.4, hedge2);
+                    // corner arches
+                    [[27, 22], [22, 27]].forEach(([x, z]) => { b(a * x, c * z, 1.2, 4, 1.2, marble); b(a * x, c * z, 1.8, 0.5, 1.8, trim, 4); });
+                    // cypress bushes
+                    [[5, 17], [17, 5], [5, 28], [28, 5]].forEach(([x, z]) => { b(a * x, c * z, 1.3, 2.2, 1.3, hedge); deco(a * x, c * z, 0.9, 1.2, 0.9, hedge2, 2.2); });
+                });
+                // giant flowers: the stems are cover
+                [[-13, -26, 0xe53935, 7], [14, -27, 0xff9100, 9], [27, -13, 0xe040fb, 7], [26, 14, 0xffeb3b, 6], [12, 27, 0xe53935, 8], [-15, 26, 0xffeb3b, 7], [-27, 13, 0xff9100, 8], [-26, -14, 0xe040fb, 6], [-28, -28, 0x40c4ff, 10], [28, 28, 0x40c4ff, 10]].forEach(([x, z, col, h]) => {
+                    const m = K(col);
+                    b(x, z, 0.9, h, 0.9, stem);
+                    deco(x + 0.9, z, 1.6, 0.4, 0.8, stem, h * 0.45); deco(x - 0.9, z, 1.6, 0.4, 0.8, stem, h * 0.3);
+                    deco(x, z, 3, 0.8, 3, m, h);
+                    [[1.7, 0], [-1.7, 0], [0, 1.7], [0, -1.7]].forEach(([u, v]) => deco(x + u, z + v, u ? 0.8 : 2.4, 2, v ? 0.8 : 2.4, m, h + 0.6));
+                    deco(x, z, 1, 0.8, 1, gold, h + 0.8);
+                });
+            };
             MAPS2.poolroom = function () {
                 scene.background = new THREE.Color(0x6fb2f2); scene.fog = new THREE.Fog(0xcfe4f6, 60, 190);
                 const tile = (base, grout, n = 6) => LAMt(tx(c => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = ((x * 7 + y * 13) % 11) / 11 * n; const m = base.match(/\w\w/g).map(h => Math.max(0, Math.min(255, parseInt(h, 16) + v - n / 2))); dot(c, 'rgb(' + m.join(',') + ')', x, y); } dot(c, grout, 0, 0, 16, 1); dot(c, grout, 0, 8, 16, 1); dot(c, grout, 0, 0, 1, 16); dot(c, grout, 8, 0, 1, 16); }));
@@ -4948,7 +5003,7 @@
         buildNav();
         buildSpawnGates(p);
         MapFX.build(layout);
-        const DARK = { poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.2, cemetery: 0.42, hospital: 0.6, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
+        const DARK = { bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.2, cemetery: 0.42, hospital: 0.6, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
         const dk = DARK[layout] !== undefined ? DARK[layout] : 0.8;
         scene.background.multiplyScalar(dk); scene.fog.color.multiplyScalar(dk);
         hemiLight.intensity = 0.85 * dk; dirLight.intensity = 0.95 * dk;
