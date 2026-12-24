@@ -60,6 +60,11 @@
     */
     window.GAME_CHANGELOG = [
         // >>> ADD THE NEW (NEWEST) ENTRY RIGHT BELOW THIS LINE <<<
+        { version: 34, date: "2026-12-24", title: "The hunt for Biscuit", changes: ["New: Worlds 2 to 5 continue the Biscuit story, with new comic scenes for every level."] },
+        { version: 33, date: "2026-12-24", title: "Where is Biscuit?", changes: ["New: World 1 has a new story, with its own comic scenes for every level."] },
+        { version: 32, date: "2026-12-24", title: "Hospital rebuilt", changes: ["Change: New Hospital layout with two crossing corridors, a ward, surgery, morgue and reception.", "Fix: Hospital furniture is scaled consistently and nothing floats.", "Fix: Hospital enemies path around furniture."] },
+        { version: 31, date: "2026-12-24", title: "Abandoned hospital", changes: ["Change: The Hospital is now a dark, wrecked ward with flickering lights, an operating room, a morgue, blood trails and warning graffiti.", "Change: Hospital enemies are all dressed as zombie nurses."] },
+            { version: 30, date: "2026-12-24", title: "Real comic art", changes: ["New: Level intros are now illustrated comic panels with scenery, characters and comic lettering."] },
         {
             version: 29,
             date: '2026-12-22',
@@ -1431,6 +1436,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+<style>.comic-panel.art { min-height: 0 !important; overflow: hidden; } .comic-panel.art::before { display: none; } .comic-panel.art canvas { display: block; width: 100%; height: auto; }</style>
 </head>
 <body>
 
@@ -2186,7 +2193,7 @@
                 { name: '1-1: Farm', theme: 'farm', waves: 2, boss: null, desc: 'Defend Newbie\'s infected barn & hayfields.' },
                 { name: '1-2: Cemetery', theme: 'cemetery', waves: 2, boss: null, desc: 'Survive the rising dead among stone crypts.' },
                 { name: '1-3: City', theme: 'city', waves: 2, boss: null, desc: 'Clear the overrun downtown streets.' },
-                { name: '1-4: Hospital', theme: 'hospital', waves: 2, boss: null, desc: 'Search the quarantine ward for survivors.' },
+                { name: '1-4: Hospital', theme: 'hospital', waves: 2, boss: null, desc: 'The ward went dark. The night nurses never left.' },
                 { name: '1-5: Bridge', theme: 'bridge', waves: 2, boss: null, desc: 'Fight across the wrecked red suspension bridge.' },
                 { name: '1-6: Prison', theme: 'prison', waves: 3, boss: null, desc: 'Fight through the high-security cell blocks.' },
                 { name: '1-7: Slender Forest (BOSS)', theme: 'forest', waves: 3, boss: { name: 'MINI SLENDERMAN', hp: 700, color: 0x0b0b0b, scale: 1.5, type: 'slender' }, desc: 'A fenced trailer camp deep in the dark woods... something is watching from the trees.' },
@@ -2778,7 +2785,7 @@
         farm: [[0x4f7a38, 0x3b5e8c, 0xffffff, 'hat', 0xe0c060], [0xb71c1c, 0x4e342e, 0xd7ccc8, 'hat', 0x8d6e63]],
         cemetery: [[0x37474f, 0x263238, 0xcfd8dc, 'hood', 0x1c262b], [0x8d9ca5, 0x546e7a, 0xb0bec5, 'bandage', 0xcfd8dc]],
         city: [[0x1a237e, 0x0d1442, 0xffffff, 'cap', 0x1a237e], [0xff8f00, 0x37474f, 0xffffff, 'hardhat', 0xffeb3b], [0x6a1b9a, 0x212121, 0xffffff, 'backpack', 0x424242]],
-        hospital: [[0xfafafa, 0xe0f2f1, 0xffffff, 'nurse', 0xffffff], [0x26a69a, 0x00796b, 0xffffff, 'mask', 0xb2dfdb], [0xe3f2fd, 0xffffff, 0xc5e1a5, 'cap', 0x66bb6a]],
+        hospital: [[0xe8e4da, 0xc9c4b8, 0x9fbf8f, 'nurse', 0xffffff], [0xd99aa0, 0xb9777f, 0xb7c9a0, 'nurse', 0xf2d0d4], [0x7fb3a8, 0x5a8a80, 0x8fae86, 'nurse', 0xe8fff8]],
         bridge: [[0xff6d00, 0x37474f, 0xffffff, 'hardhat', 0xffeb3b], [0x1a237e, 0x0d1442, 0xffffff, 'cap', 0x1a237e]],
         prison: [[0xff6f00, 0xff6f00, 0xffffff, 'none', 0], [0x263238, 0x1c262b, 0xffffff, 'cap', 0x111111]],
         forest: [[0x1b2e20, 0x0e1a12, 0x9e9e9e, 'hood', 0x0e1a12], [0x6d4c41, 0x37474f, 0xffffff, 'scarf', 0xb71c1c]],
@@ -3276,7 +3283,7 @@
             const add = (w, h, d, m, px, py, pz) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(px, py, pz); g.add(me); return me; };
             add(0.8, 5, 0.6, frame, -2.2, 2.5, 0); add(0.8, 5, 0.6, frame, 2.2, 2.5, 0); add(5.2, 0.8, 0.6, frame, 0, 5.2, 0);
             add(3.6, 4.6, 0.1, dark, 0, 2.3, 0); const glowE = add(3.9, 0.2, 0.12, col, 0, 4.7, 0); add(0.2, 4.7, 0.12, col, -1.9, 2.35, 0); add(0.2, 4.7, 0.12, col, 1.9, 2.35, 0);
-            add(1, 1, 0.3, new THREE.MeshBasicMaterial({ color: 0xff1744 }), 0, 6.2, 0);
+            add(1, 1, 0.3, new THREE.MeshBasicMaterial({ color: 0xff1744 }), 0, 6.1, 0);
             arenaGroup.add(g);
             SPAWN_GATES.push(new THREE.Vector3(ix, 1, iz));
         });
@@ -3298,7 +3305,7 @@
             village: { sky: 0x81d4fa, fog: 0xb3e0ff, cloud: 0xffffff, floor: Textures.solidNoise('#4a9a3a', 18, 18), wall: Textures.solidNoise('#8a4b38', 16, 4, 14), fortA: Textures.brick(6, 3, '#9c6b56'), fortB: Textures.woodPlank(6, 3, '#a1887f'), center: Textures.solidNoise('#8e9399', 4, 4, 20), trim: 0x8d6e63, layout: 'village' },
             cemetery: { sky: 0x263238, fog: 0x1c2529, cloud: 0x455a64, floor: Textures.solidNoise('#37474f', 18, 18), wall: Textures.brick(16, 4, '#455a64', '#263238'), fortA: Textures.stoneTile(6, 3, '#607d8b', '#263238'), fortB: Textures.stoneTile(6, 3, '#546e7a', '#1c2529'), center: Textures.liquid(4, 4, '#2e7d32', '#66bb6a'), trim: 0x90a4ae, layout: 'cemetery' },
             city: { sky: 0xe8552a, fog: 0x7a5648, cloud: 0xffb199, floor: Textures.solidNoise('#2a2a2d', 18, 18, 18), wall: Textures.brick(16, 4, '#3a3a3c', '#222224'), fortA: Textures.brick(6, 3, '#4a4a4c', '#2e2e30'), fortB: Textures.brick(6, 3, '#8f4b3b', '#4e2a22'), center: Textures.stoneTile(4, 4, '#616161', '#ffffff'), trim: 0xb0a090, layout: 'city' },
-            hospital: { sky: 0xb2dfdb, fog: 0x80cbc4, cloud: 0xffffff, floor: Textures.stoneTile(18, 18, '#eceff1', '#80cbc4'), wall: Textures.brick(16, 4, '#cfd8dc', '#90a4ae'), fortA: Textures.stoneTile(6, 3, '#e0f2f1', '#26a69a'), fortB: Textures.stoneTile(6, 3, '#ffebee', '#ef5350'), center: Textures.liquid(4, 4, '#00e676', '#b9f6ca'), trim: 0xff5252, layout: 'hospital' },
+            hospital: { sky: 0x07100f, fog: 0x07100f, cloud: 0x1a2422, floor: Textures.stoneTile(18, 18, '#7d8a80', '#3f4f48'), wall: Textures.brick(16, 4, '#8b9a90', '#4a5850'), fortA: Textures.stoneTile(6, 3, '#e0f2f1', '#26a69a'), fortB: Textures.stoneTile(6, 3, '#ffebee', '#ef5350'), center: Textures.liquid(4, 4, '#00e676', '#b9f6ca'), trim: 0xff5252, layout: 'hospital' },
             bridge: { sky: 0xff6a2b, fog: 0xffa24a, cloud: 0xffccbc, floor: Textures.stoneTile(18, 18, '#37474f', '#4a5a63'), wall: Textures.solidNoise('#b71c1c', 4, 2), fortA: Textures.brick(6, 3, '#5d4037'), fortB: Textures.brick(6, 3, '#4e342e'), center: Textures.liquid(4, 4, '#0288d1', '#4fc3f7'), trim: 0xd7ccc8, layout: 'bridge' },
             prison: { sky: 0x546e7a, fog: 0x455a64, cloud: 0xb0bec5, floor: Textures.stoneTile(18, 18, '#78909c', '#37474f'), wall: Textures.brick(16, 4, '#455a64'), fortA: Textures.stoneTile(6, 3, '#546e7a', '#263238'), fortB: Textures.stoneTile(6, 3, '#607d8b', '#263238'), center: Textures.stoneTile(4, 4, '#37474f', '#ff9100'), trim: 0xff9100, layout: 'prison' },
             forest: { sky: 0x1b3b2b, fog: 0x1b3b2b, cloud: 0x2e5a44, floor: Textures.solidNoise('#2e7d32', 18, 18), wall: Textures.woodPlank(16, 4, '#3e2723'), fortA: Textures.woodPlank(6, 3, '#4e342e'), fortB: Textures.solidNoise('#1b5e20', 6, 3), center: Textures.liquid(4, 4, '#1b5e20', '#4caf50'), trim: 0x5d4037, layout: 'forest' },
@@ -3726,15 +3733,100 @@
             },
             extra: (bb, dd) => { bb(0, 30, 6, 1.2, 2, M.crate); dd(0, -35.4, 10, 3, 0.3, glow(0xffd54f), 3); }
         });
-        L.hospital = () => indoor(true, {
-            bg: 0x1d2a2e, ceil: 0xeceff1, hw: 6, divs: [-12, 12], hallH: 3, hallM: K(0xb0bec5),
-            room: (sd, c, bb, dd) => {
-                [-1, 1].forEach(k => { bb(sd * 14, c + k * 5, 4.4, 1, 2, K(0xffffff)); bb(sd * 16.3, c + k * 5, 1, 2, 2, K(0x26a69a)); bb(sd * 11.5, c + k * 5 + 1.6, 0.3, 4, 0.3, K(0xcfd8dc)); dd(sd * 11.5, c + k * 5 + 1.6, 0.5, 0.5, 0.5, glow(0x00e676), 4); });
-                bb(sd * 24, c, 4.4, 1, 2, K(0xffffff)); dd(sd * 35.4, c, 0.3, 1.2, 4, glow(0xff1744), 4);
-                bb(sd * 33, c - 4, 1.2, 2, 3, K(0x80cbc4));
-            },
-            extra: (bb, dd) => { bb(0, -14, 3, 1.2, 8, K(0x26a69a)); dd(0, -17.5, 0.5, 2, 3, glow(0xff1744), 3); bb(0, 14, 5, 1, 2, K(0xffffff)); }
-        });
+        L.hospital = () => {
+            const BG = 0x07100f;
+            const grime = K(0x6f7f76), dirty = K(0xb9b7a4), rust = K(0x6b4a35), steel = K(0x5d6a70), teal = K(0x2f5f58), dark = K(0x1a2022), paper = K(0xcfc9b0);
+            const blood = new THREE.MeshLambertMaterial({ color: 0x6e0b0b, emissive: 0x240202 });
+            const sign = (text, x, y, z, ry, w, color, bg) => {
+                const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+                if (bg) { g.fillStyle = bg; g.fillRect(0, 0, 512, 128); }
+                g.font = 'bold 62px Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, 256, 60, 490);
+                if (!bg) for (let i = 0; i < 9; i++) g.fillRect(60 + rnd() * 390, 80, 5, 14 + rnd() * 34);
+                const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+                m.position.set(x, y, z); m.rotation.y = ry; arenaGroup.add(m);
+            };
+            const flicker = (x, y, z, hex, power, dist, phase) => {
+                const l = new THREE.PointLight(hex, power, dist); l.position.set(x, y - 0.6, z); arenaGroup.add(l);
+                const tube = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.2, 0.8), new THREE.MeshBasicMaterial({ color: hex })); tube.position.set(x, y + 0.15, z); tube.frustumCulled = false; arenaGroup.add(tube);
+                tube.onBeforeRender = () => { const t = performance.now() / 1000 + phase; l.intensity = Math.sin(t * 2.3) + Math.sin(t * 17) * Math.sin(t * 5.1) > -0.35 ? power : power * 0.08; };
+            };
+            const tile = K(0x3f6b62), wood = K(0x4a3728), sheet = K(0xc9c6b4), black = K(0x101314);
+            const solids = [];
+            // q(sx, sz) builds one quadrant: u = distance from centre along x, v = along z
+            const quad = (sx, sz) => ({
+                s: (u, v, w, h, d, m, y = 0) => { b(sx * u, sz * v, w, h, d, m, y); if (y < 1) solids.push([sx * u, sz * v, w, d]); },
+                d: (u, v, w, h, d, m, y = 0) => deco(sx * u, sz * v, w, h, d, m, y), sx, sz
+            });
+            const splat = (x, z, s) => { deco(x, z, s, 0.02, s * 0.7, blood, 0.02); for (let i = 0; i < 4; i++) deco(x + (rnd() - 0.5) * s * 2, z + (rnd() - 0.5) * s * 2, 0.3, 0.02, 0.3, blood, 0.03); };
+            // every piece of furniture is built to the same scale: player eye 1.55, door 5, ceiling 8
+            const bed = (q, u, v) => {
+                q.s(u, v, 3.2, 0.25, 1.5, steel, 0.45);
+                [-1.5, 1.5].forEach(a => [-0.65, 0.65].forEach(c => q.d(u + a, v + c, 0.14, 0.45, 0.14, steel)));
+                q.d(u, v, 3, 0.25, 1.4, sheet, 0.7); q.d(u + 1.15, v, 0.6, 0.16, 1, paper, 0.95);
+                q.d(u + 1.6, v, 0.14, 1.5, 1.5, rust); q.d(u - 1.6, v, 0.14, 1.1, 1.5, rust);
+                q.d(u - 0.5, v, 1.6, 0.06, 1.46, teal, 0.95); if (rnd() < 0.6) q.d(u - 0.3, v + 0.1, 0.8, 0.03, 0.7, blood, 1.01);
+                solids.push([q.sx * u, q.sz * v, 3.2, 1.5]);
+            };
+            const drip = (q, u, v) => { q.d(u, v, 0.6, 0.08, 0.6, steel); q.d(u, v, 0.08, 2.1, 0.08, steel); q.d(u, v, 0.6, 0.08, 0.08, steel, 2.1); q.d(u + 0.2, v, 0.25, 0.4, 0.14, glow(0x5a1010), 1.7); };
+            const screen = (q, u, v) => { [-1.6, 1.6].forEach(c => { q.d(u, v + c, 0.12, 2.5, 0.12, steel); q.d(u, v + c, 0.8, 0.08, 0.12, steel); }); q.d(u, v, 0.1, 0.1, 3.3, steel, 2.45); for (let i = 0; i < 5; i++) q.d(u + (i % 2) * 0.08, v - 1.28 + i * 0.64, 0.08, 2.15 - (i === 3 ? 0.7 : 0), 0.6, teal, i === 3 ? 1.0 : 0.3); };
+            const cabinet = (q, u, v) => { q.s(u, v, 2.4, 2.8, 0.9, dirty); [0.9, 1.7, 2.5].forEach(y => { q.d(u, v - 0.47, 2.1, 0.06, 0.06, dark, y - 0.1); for (let i = 0; i < 4; i++) if (rnd() < 0.7) q.d(u - 0.75 + i * 0.5, v - 0.5, 0.22, 0.4, 0.12, glow([0x1d6b44, 0x7a2020, 0x2a4f7a][i % 3]), y); }); };
+            const chair = (q, u, v) => { q.d(u, v, 0.9, 0.12, 0.9, teal, 0.55); q.d(u, v + 0.4, 0.9, 0.9, 0.12, teal, 0.65); [-0.35, 0.35].forEach(a => [-0.35, 0.35].forEach(c => q.d(u + a, v + c, 0.1, 0.55, 0.1, steel))); };
+            const ward = q => { [11, 18, 25, 32].forEach((u, i) => { bed(q, u, 33); drip(q, u + 2.2, 34); if (i < 3) screen(q, u + 3.5, 32.5); bed(q, u, 12); cabinet(q, u + 1, 35); }); };
+            const surgery = q => {
+                q.s(21, 21, 3.4, 1.0, 1.6, steel); q.d(21, 21, 3, 0.15, 1.3, blood, 1.0); splat(q.sx * 21, q.sz * 21, 3);
+                q.d(21, 21, 0.2, 3.2, 0.2, steel, 4.8); q.d(21, 21, 2.2, 0.35, 2.2, steel, 4.5); q.d(21, 21, 1.8, 0.08, 1.8, glow(0xff3a2a), 4.42);
+                [[17, 19], [25, 23]].forEach(([u, v]) => { q.s(u, v, 1.4, 0.95, 1, dirty); for (let i = 0; i < 4; i++) q.d(u - 0.45 + i * 0.3, v, 0.1, 0.06, 0.6, steel, 0.95); drip(q, u, v + 4); });
+                [11, 15, 27, 31].forEach(u => cabinet(q, u, 35)); q.s(34, 16, 1.4, 1.3, 4, teal); q.d(33.25, 16, 0.08, 0.6, 1.8, glow(0x39ff88), 0.55); bed(q, 30, 29); screen(q, 26, 29);
+            };
+            const morgue = q => {
+                for (let v = 9; v <= 33; v += 2.4) for (let j = 0; j < 3; j++) { const open = rnd() < 0.18; q.d(34.9, v, 1.2, 1.2, 2.2, steel, j * 1.3); q.d(34.25, v, 0.12, 1, 1.9, dark, 0.1 + j * 1.3); q.d(34.15, v, 0.1, 0.12, 0.6, paper, 0.55 + j * 1.3); if (open) { q.d(32.9, v, 2.7, 0.14, 1.6, grime, 0.3 + j * 1.3); q.d(32.9, v, 2.2, 0.3, 0.9, sheet, 0.44 + j * 1.3); } }
+                solids.push([q.sx * 34.6, q.sz * 21, 1.8, 26]);
+                [13, 21, 29].forEach(v => [15, 24].forEach(u => { bed(q, u, v); q.d(u, v, 3.05, 0.3, 1.2, sheet, 0.95); splat(q.sx * (u + 2), q.sz * (v + 1.5), 1); }));
+            };
+            const lobby = q => {
+                q.s(20, 24, 9, 1.2, 1.2, wood); q.d(20, 24, 9.4, 0.14, 1.5, dirty, 1.2); q.s(15, 27, 1.2, 1.2, 5, wood); q.d(15, 27, 1.5, 0.14, 5.2, dirty, 1.2);
+                q.d(21, 24, 1, 0.7, 0.15, black, 1.34); q.d(21, 23.9, 0.8, 0.5, 0.05, glow(0x2c7a5a), 1.44);
+                [11, 14, 24, 27, 30].forEach(u => { chair(q, u, 10); chair(q, u, 14); });
+                [12, 18, 24, 30].forEach(u => cabinet(q, u, 35)); q.s(32, 22, 2, 3, 1.6, K(0x7a2a2a)); q.d(32, 21.15, 1.5, 1.8, 0.1, glow(0xbfe0d8), 0.8);
+            };
+
+            const BGm = new THREE.MeshLambertMaterial({ color: 0x232b29 });
+            scene.background = new THREE.Color(BG);
+            addVoxelBox(0, 8, 0, 76, 1, 76, BGm, { castShadow: false });
+            [-30, -18, -6, 6, 18, 30].forEach(z => deco(0, z, 72, 0.4, 0.8, dark, 7.6));
+            [quad(-1, -1), quad(1, -1), quad(-1, 1), quad(1, 1)].forEach((q, n) => {
+                // walls with one framed doorway onto each corridor (tiled lower half, skirting)
+                [[6.5, 17], [23, 36]].forEach(([a, z]) => {
+                    const mid = (a + z) / 2, len = z - a;
+                    q.s(6, mid, 1, 8, len, M.W); q.d(6, mid, 1.16, 1.8, len, tile); q.d(6, mid, 1.3, 0.3, len, dark);
+                    q.s(mid, 6, len, 8, 1, M.W); q.d(mid, 6, len, 1.8, 1.16, tile); q.d(mid, 6, len, 0.3, 1.3, dark);
+                });
+                q.s(6, 6.25, 1.4, 8, 1.4, grime);
+                b(q.sx * 6, q.sz * 20, 1, 3, 6, M.W, 5); b(q.sx * 20, q.sz * 6, 6, 3, 1, M.W, 5);
+                [17, 23].forEach(p => { q.d(6, p, 1.4, 5, 0.4, wood); q.d(p, 6, 0.4, 5, 1.4, wood); });
+                q.d(6, 20, 1.4, 0.4, 6.4, wood, 5); q.d(20, 6, 6.4, 0.4, 1.4, wood, 5);
+                [ward, surgery, morgue, lobby][n](q);
+                for (let i = 0; i < 40; i++) q.d(8 + rnd() * 25, 8 + rnd() * 25, 0.3 + rnd() * 0.5, 0.02, 0.2 + rnd() * 0.5, i % 3 ? paper : dark, 0.02);
+                // ceiling lamps, fixed flush; cold boarded windows on the outer wall
+                q.d(21, 21 - 7, 3, 0.2, 0.8, glow(0xbfe8d8), 7.8);
+                [12, 27].forEach(u => { q.d(u, 35.85, 4, 2.4, 0.15, glow(0x35557f), 3.6); q.d(u, 35.75, 4.3, 0.15, 0.1, wood, 3.5); q.d(u, 35.75, 0.15, 2.5, 0.12, wood, 3.55); [4.2, 5.2].forEach(y => q.d(u, 35.65, 4.6, 0.4, 0.1, rust, y)); });
+                const l = new THREE.PointLight([0xa8d8c8, 0xff5a48, 0x58e8a0, 0xffd8a0][n], 1.0, 32); l.position.set(q.sx * 21, 5.5, q.sz * 21); arenaGroup.add(l);
+            });
+            // corridors: tipped gurney, wheelchair, drag trail
+            [[-4, -26], [4, 27], [26, -4], [-24, 4]].forEach(([x, z], i) => { const lx = i < 2 ? 1.4 : 3.2, lz = i < 2 ? 3.2 : 1.4; deco(x, z, lx, 0.25, lz, steel, 0.55); deco(x, z, lx - 0.1, 0.2, lz - 0.1, sheet, 0.8); [-1, 1].forEach(p => [-1, 1].forEach(r => deco(x + p * (lx / 2 - 0.15), z + r * (lz / 2 - 0.15), 0.15, 0.55, 0.15, dark))); });
+            deco(3.8, -14, 1, 0.15, 1, dark, 0.6); deco(4.25, -14, 0.15, 1.1, 1, dark, 0.7); [-0.6, 0.6].forEach(k => deco(3.8, -14 + k, 0.9, 0.9, 0.14, steel));
+            for (let z = -33; z <= 33; z += 1.4) deco(Math.sin(z * 0.2) * 1.5 - 1, z, 0.4 + rnd() * 0.6, 0.02, 1, blood, 0.025);
+            // signs sit flat on the walls
+            const R = Math.PI / 2;
+            sign('DON’T LET THEM IN', -5.45, 3.6, -12, R, 7, '#c4150f'); sign('THE NURSES LIE', 5.45, 3.6, 12, -R, 7, '#c4150f');
+            sign('WARD A', -5.45, 5.8, -20, R, 4, '#e8e8e0', '#24463f'); sign('SURGERY', 5.45, 5.8, -20, -R, 4, '#e8e8e0', '#24463f');
+            sign('MORGUE', -5.45, 5.8, 20, R, 4, '#e8e8e0', '#24463f'); sign('RECEPTION', 5.45, 5.8, 20, -R, 4, '#e8e8e0', '#24463f');
+            sign('QUARANTINE', 12, 3.6, -5.45, 0, 5, '#111', '#d8b02a'); sign('RUN', -12, 3.6, 5.45, Math.PI, 5, '#c4150f');
+            flicker(0, 7.75, -18, 0xcfffe8, 1.3, 26, 0); flicker(0, 7.75, 18, 0xcfffe8, 1.3, 26, 2.7); flicker(-18, 7.75, 0, 0xffb0a0, 1.1, 24, 5.1); flicker(18, 7.75, 0, 0xcfffe8, 1.1, 24, 1.3);
+            // let the nurses path around the furniture instead of walking into it
+            NAV_EXTRA = () => solids.forEach(([x, z, w, d]) => { for (let i = Math.floor((x - w / 2 + 38) / 2); i <= Math.floor((x + w / 2 + 38) / 2); i++) for (let j = Math.floor((z - d / 2 + 38) / 2); j <= Math.floor((z + d / 2 + 38) / 2); j++) if (i >= 0 && i < 38 && j >= 0 && j < 38) NAV.blocked[j * 38 + i] = 1; });
+            scene.fog = new THREE.Fog(BG, 14, 68);
+        };
         L.bridge = () => {
             scene.background = new THREE.Color(0xff6a2b); scene.fog = new THREE.Fog(0xffa24a, 40, 175);
             wallMat.visible = false;
@@ -4950,6 +5042,7 @@
                     b(s * 3.3, -31.6, 0.9, 1.2, 0.9, obs, 1.5); deco(s * 3.3, -31.6, 1.7, 0.35, 1.7, gold, 2.7); [[0, 1.2, 0.8], [0.3, 0.7, 1.3], [-0.3, 0.7, 1.1]].forEach(([o, w, h]) => deco(s * 3.3 + o, -31.6, w * 0.7, h, w * 0.7, o ? hot : flame, 3.05));
                 });
                 pl2(0, 5, -29.5, 0xffb060, 1.8, 16);
+                ThroneKing.sit(); // always watching; only becomes fightable in the boss wave
                 // ---- side rooms: ceiling beams, forge tools in the west, candle altars and tombstones in the east ----
                 [-27, -9, 9, 27].forEach(z => [-1, 1].forEach(s => deco(s * 26.5, z, 18, 0.6, 0.9, vault, 8.4)));
                 [-20, 0, 20].forEach(z => {
@@ -5352,7 +5445,7 @@
         buildNav();
         buildSpawnGates(p);
         MapFX.build(layout);
-        const DARK = { glitch: 0.9, bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.34, cemetery: 0.42, hospital: 0.6, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
+        const DARK = { glitch: 0.9, bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.34, cemetery: 0.42, hospital: 0.38, school: 0.85, prison: 0.5, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
         const dk = DARK[layout] !== undefined ? DARK[layout] : 0.8;
         scene.background.multiplyScalar(dk); scene.fog.color.multiplyScalar(dk);
         hemiLight.intensity = 0.85 * dk; dirLight.intensity = 0.95 * dk;
@@ -8780,6 +8873,225 @@
         canvas.requestPointerLock();
     }
 
+    // ---- hand-drawn comic panels (canvas, no image files) ----
+    const ComicArt = (() => {
+        const W = 420, H = 290, INK = '#140f1c';
+        // theme: [sky top, horizon, ground, backdrop, zombie skin, zombie shirt]
+        const T = {
+            farm: ['#173a5e','#f0a35a','#5d8a3a','barn','#63b36b','#d8d2b0'], village: ['#2b5d8c','#ffd08a','#6a9a45','houses','#63b36b','#8a5a3a'],
+            cemetery: ['#0d1030','#4a5a86','#38503f','graves','#8fae9a','#4b4b5c'], city: ['#141a3a','#c2607a','#3d4250','towers','#7fae6a','#3f5f9a'],
+            hospital: ['#123a3c','#8fd0c4','#9fbdb6','windows','#a5c99a','#f2f2ee'], bridge: ['#3a1530','#ff8a4a','#4a3a44','bridge','#63b36b','#c96a2a'],
+            prison: ['#1b1f2b','#7b8596','#565c66','bars','#8aa86a','#f08a24'], forest: ['#04080d','#1d3a3a','#101c16','trees','#101014','#101014'],
+            area52: ['#140c38','#4fd1a5','#4a4660','towers','#8ee05a','#aeb6c8'], school: ['#3b1d24','#e79a6a','#8a6a50','windows','#63b36b','#b83a3a'],
+            desert: ['#4a2a6a','#ffc05a','#d9a45a','pyramids','#e8e0c8','#8a7a5a'], sky: ['#2a78c8','#bfe8ff','#6fbf55','islands','#63b36b','#ffffff'],
+            winter: ['#14305a','#a8d8f0','#e8f4fa','trees','#8fd0e0','#3a6aa0'], hellcastle: ['#1a0308','#e0481c','#3a1a18','castle','#c0402a','#3a1a1a'],
+            hell: ['#1a0308','#e0481c','#3a1a18','castle','#c0402a','#3a1a1a'], glitch: ['#000803','#0d5a2a','#07140c','towers','#15151c','#15151c'],
+            castle: ['#27407a','#f2b8a0','#5a6a4a','castle','#63b36b','#8a8f9a'], space: ['#000008','#1a1450','#5a5f70','islands','#8ee05a','#aeb6c8'],
+            megalopolis: ['#0a0428','#e03a9a','#1c1c34','towers','#7fae6a','#2aa0b8'], code: ['#000803','#0d5a2a','#07140c','towers','#15151c','#1c8a3a'],
+            citadel: ['#06102a','#2ad0a0','#2a2038','houses','#8a6ad0','#c0306a'], virtual_boss: ['#00141c','#00a0c8','#08242c','bars','#15151c','#0a6a80'],
+            beyond: ['#05001a','#5a3ab0','#1a1038','islands','#c0b0ff','#4a3a90'],
+            parallel: ['#10002a','#8a3ad0','#24123c','islands','#2a2038','#4a2a7a'], swamp: ['#0c2018','#8aa84a','#2f4a30','trees','#7a9a3a','#5a4a2a']
+        };
+        const get = t => T[t] || T.glitch;
+        const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.min(255, v * k | 0)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+        function poly(g, pts, fill, line = 3) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = INK; g.stroke(); } }
+        const rect = (g, x, y, w, h, c, l) => poly(g, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c, l);
+        function box(g, x, y, w, h, c, d = w * .2, l = 3) {
+            poly(g, [[x, y], [x + d, y - d * .6], [x + w + d, y - d * .6], [x + w, y]], shade(c, 1.25), l);
+            poly(g, [[x + w, y], [x + w + d, y - d * .6], [x + w + d, y + h - d * .6], [x + w, y + h]], shade(c, .65), l);
+            rect(g, x, y, w, h, c, l);
+        }
+        function backdrop(g, t, horizon, noSun) {
+            const [top, low, ground, kind] = get(t), far = shade(low, .42);
+            const sky = g.createLinearGradient(0, 0, 0, horizon); sky.addColorStop(0, top); sky.addColorStop(1, low);
+            g.fillStyle = sky; g.fillRect(0, 0, W, H);
+            if (!noSun) rect(g, 318, 30, 46, 46, '#fff1a8', 0);
+            for (let i = 0; i < 22; i++) { g.fillStyle = '#fff6'; g.fillRect((i * 97) % W, (i * 41) % (horizon * .5), 3, 3); }
+            for (let i = -1; i < 9; i++) {
+                const x = i * 54 + 6, h = 34 + (i * i * 37) % 55, y = horizon - h;
+                if (kind === 'trees') { rect(g, x + 14, y, 8, h, far, 0); for (let k = 0; k < 3; k++) rect(g, x + k * 5, y - 36 + k * 16, 36 - k * 10, 18, far, 0); }
+                else if (kind === 'graves') { rect(g, x + 8, horizon - 26, 22, 26, far, 2); rect(g, x + 16, horizon - 40, 6, 16, far, 0); }
+                else if (kind === 'pyramids') { if (i % 2) poly(g, [[x - 40, horizon], [x + 25, y - 20], [x + 90, horizon]], far, 2); }
+                else if (kind === 'islands') { box(g, x, y - 25 + (i % 3) * 14, 34, 14, far, 8, 2); }
+                else if (kind === 'bridge') { rect(g, x, horizon - 30, 56, 7, '#a52a22', 2); if (i % 3 === 0) box(g, x + 10, horizon - 120, 12, 120, '#c0392b', 6, 2); }
+                else if (kind === 'bars') { rect(g, x, horizon - 90, 9, 90, far, 2); rect(g, x + 27, horizon - 90, 9, 90, far, 2); rect(g, x - 5, horizon - 70, 56, 7, far, 2); }
+                else {
+                    box(g, x, y, 42, h, far, 8, 2);
+                    if (kind === 'barn' || kind === 'houses') poly(g, [[x - 4, y], [x + 24, y - 24], [x + 52, y]], shade(low, .3), 2);
+                    if (kind === 'castle') for (let k = 0; k < 3; k++) rect(g, x + k * 16, y - 12, 10, 12, far, 2);
+                    for (let k = 0; k < 2; k++) rect(g, x + 8 + k * 18, y + 12, 8, 10, (i + k) % 3 ? '#ffd86a' : shade(low, .25), 0);
+                }
+            }
+            rect(g, -5, horizon, W + 10, H - horizon + 5, ground);
+        }
+        // blocky person, feet at (x, y); s = scale
+        function person(g, x, y, s, o) {
+            const skin = o.skin, shirt = o.shirt;
+            g.save(); g.translate(x, y); g.scale(s, s); g.rotate(o.lean || 0);
+            const l = 3 / Math.max(1, s * .7);
+            box(g, -26, -52, 22, 52, o.pants || '#2e3c6e', 8, l); box(g, 3, -52, 22, 52, o.pants || '#2e3c6e', 8, l);
+            box(g, -30, -118, 58, 68, shirt, 14, l);
+            if (o.arms) { box(g, -52, -108, 24, 24, skin, 18, l); box(g, 32, -108, 24, 24, skin, 18, l); }
+            else { box(g, -46, -116, 16, 62, shirt, 8, l); box(g, 30, -116, 16, 62, shirt, 8, l); }
+            box(g, -33, -184, 64, 62, skin, 18, l);
+            if (!o.back) {
+                const eye = o.zombie ? '#ff2a1a' : '#fff';
+                rect(g, -23, -160, 17, 12, eye, l); rect(g, 6, -160, 17, 12, eye, l);
+                if (!o.zombie) { rect(g, -13, -158, 7, 10, INK, 0); rect(g, 16, -158, 7, 10, INK, 0); poly(g, [[-25, -169], [-4, -162], [-4, -167], [-25, -174]], INK, 0); poly(g, [[25, -169], [4, -162], [4, -167], [25, -174]], INK, 0); }
+                rect(g, -16, -138, 32, o.zombie ? 12 : 5, INK, 0);
+                if (o.zombie) for (let i = 0; i < 4; i++) rect(g, -14 + i * 8, -138, 4, 4 + (i % 2) * 3, '#fff', 0);
+            }
+            if (!o.zombie) { box(g, -35, -188, 68, o.back ? 40 : 14, '#7a4a22', 18, l); if (!o.back) rect(g, -33, -176, 8, 28, '#7a4a22', l); }
+            if (o.gun) { box(g, 14, -96, 52, 18, '#c9d2dc', 10, l); box(g, 24, -80, 12, 22, '#3a4050', 5, l); rect(g, 52, -92, 14, 8, '#35c8ff', l); box(g, 26, -94, 18, 22, skin, 6, l); }
+            g.restore();
+        }
+        function words(g, text, x, y, size, maxW, fill = '#fff', tilt = -.05) {
+            g.save(); g.translate(x, y); g.rotate(tilt); g.font = `${size}px Bangers, "Comic Sans MS", Impact, sans-serif`; g.textAlign = 'center';
+            const lines = ['']; String(text).split(' ').forEach(w => { const i = lines.length - 1, n = (lines[i] + ' ' + w).trim(); if (g.measureText(n).width > maxW && lines[i]) lines.push(w); else lines[i] = n; });
+            g.lineJoin = 'round'; g.lineWidth = size / 4; g.strokeStyle = INK; g.fillStyle = fill;
+            lines.forEach((ln, i) => { g.strokeText(ln, 0, i * size * 1.05); g.fillText(ln, 0, i * size * 1.05); });
+            g.restore();
+        }
+        const hero = o => Object.assign({ skin: '#e6a46a', shirt: '#d9402c' }, o);
+        // ---- story props ----
+        const oval = (g, x, y, rx, ry, c, l = 3) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.3); g.fillStyle = c; g.fill(); if (l) { g.lineWidth = l; g.strokeStyle = INK; g.stroke(); } };
+        const label = (g, t, x, y, size = 18, c = INK) => { g.font = `${size}px Bangers, Impact, sans-serif`; g.textAlign = 'center'; g.fillStyle = c; g.fillText(t, x, y); };
+        const PROP = {
+            h: (g, x, y, s, o) => person(g, x, y, s, hero(o || {})),
+            z: (g, x, y, s, o, t) => person(g, x, y, s, Object.assign({ skin: t[4], shirt: t[5], zombie: true, arms: true }, o)),
+            dog(g, x, y, s, o = {}) {
+                g.save(); g.translate(x, y); g.scale(o.flip ? -s : s, s); g.rotate(o.lean || 0);
+                const c = '#e8a23c';
+                [-34, -16, 14, 30].forEach(a => box(g, a, -24, 10, 24, c, 4));
+                box(g, -40, -56, 76, 34, c, 12); box(g, -52, -76, 12, 30, c, 5); box(g, 20, -86, 40, 36, c, 12);
+                box(g, 56, -68, 18, 16, '#f6d08a', 6); box(g, 22, -96, 12, 22, '#8a5220', 5);
+                rect(g, 44, -76, 7, 8, INK, 0); rect(g, 70, -68, 8, 7, INK, 0); rect(g, 20, -52, 40, 7, '#e02424', 2); g.restore();
+            },
+            fog(g, x, y, s) { for (let i = 0; i < 9; i++) oval(g, x + Math.cos(i * 2.4) * 55 * s, y + Math.sin(i * 1.7) * 30 * s, 46 * s, 30 * s, '#59ff6a66', 0); },
+            grave(g, x, y, s) { box(g, x - 30 * s, y - 90 * s, 60 * s, 90 * s, '#8d93a6', 14 * s); label(g, 'R.I.P.', x, y - 58 * s, 20 * s); },
+            collar(g, x, y, s) { g.lineWidth = 11 * s; g.strokeStyle = '#e02424'; g.beginPath(); g.arc(x, y, 26 * s, 0, 6.3); g.stroke(); oval(g, x, y + 33 * s, 13 * s, 13 * s, '#ffd23c'); label(g, 'B', x, y + 39 * s, 17 * s); },
+            paper(g, x, y, s, o) { g.save(); g.translate(x, y); g.rotate(-.06); g.scale(s, s); rect(g, -75, -95, 150, 170, '#fffbe6'); o.forEach((t, i) => label(g, t, 0, -65 + i * 32, i ? 18 : 26, i > 1 ? '#c81e1e' : INK)); g.restore(); },
+            van(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); box(g, -90, -90, 120, 70, '#f08a24', 24); box(g, 30, -70, 55, 50, '#f08a24', 20); rect(g, 44, -62, 30, 20, '#bfe8ff'); label(g, 'PRISON', -30, -48, 24); [-55, 50].forEach(a => oval(g, a, -16, 18, 18, '#222')); for (let i = 0; i < 3; i++) rect(g, -150 - i * 14, -75 + i * 22, 45, 5, '#fff', 0); g.restore(); },
+            gap(g, x, y) { poly(g, [[x - 60, y - 45], [x - 20, y - 20], [x - 5, y - 48], [x + 30, y - 18], [x + 65, y - 45], [x + 90, 300], [x - 85, 300]], '#12081c'); box(g, x - 25, y + 5, 30, 18, '#c0392b', 8); },
+            bars(g) { for (let x = 20; x < 420; x += 62) rect(g, x, -5, 13, 300, '#3a4050'); rect(g, -5, 70, 430, 14, '#3a4050'); },
+            sandwich(g, x, y, s) { [['#e6b468', 0], ['#59b83c', 11], ['#e05050', 19], ['#e6b468', 27]].forEach(([c, d]) => box(g, x - 25 * s, y + d * s, 50 * s, 10 * s, c, 14 * s, 2)); },
+            paws(g, x, y, s) { for (let i = 0; i < 6; i++) { const a = x + i * 38 * s, b = y - i * 17 * s + (i % 2) * 16, k = s * (1 - i * .1); oval(g, a, b, 10 * k, 8 * k, '#e8f4e0', 0); for (let t = -1; t < 2; t++) oval(g, a + t * 9 * k, b - 12 * k, 4 * k, 5 * k, '#e8f4e0', 0); } },
+            tall(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); rect(g, -16, -110, 10, 110, '#050507', 0); rect(g, 6, -110, 10, 110, '#050507', 0); rect(g, -22, -200, 44, 95, '#050507', 0); rect(g, -44, -195, 9, 140, '#050507', 0); rect(g, 35, -195, 9, 140, '#050507', 0); oval(g, 0, -222, 20, 25, '#f2f2f2'); rect(g, -3, -198, 6, 40, '#c81e1e', 0); g.restore(); },
+            trunk(g, x, y, s) { rect(g, x - 22 * s, -5, 44 * s, y + 5, '#0b1410'); },
+            tube(g, x, y, s) { box(g, x - 55, y - 22, 110, 26, '#7a8090', 18); g.fillStyle = '#7cffd055'; g.fillRect(x - 45, y - 190, 90, 168); [[-45, -1], [8, 1]].forEach(([a, d]) => poly(g, [[x + a, y - 190], [x + a + 37, y - 190], [x + a + 20 + d * 8, y - 130], [x + a + 34, y - 100], [x + a, y - 22]], '#bfffee44')); box(g, x - 55, y - 208, 110, 20, '#7a8090', 18); rect(g, x - 36, y - 56, 72, 22, '#fff'); label(g, 'BISCUIT', x, y - 39, 18); },
+            portal(g, x, y, s) { ['#4b1d8f', '#8a3ad0', '#d27bff', '#fff'].forEach((c, i) => oval(g, x, y, (70 - i * 17) * s, (100 - i * 24) * s, c, i ? 0 : 4)); },
+            girl(g, x, y, s, o = {}) { g.save(); g.translate(x, y); g.scale(s, s); box(g, -58, -176, 22, 80, '#3a1f10', 8); g.restore(); person(g, x, y, s, hero(Object.assign({ shirt: '#9a3ad0', pants: '#40206a' }, o))); },
+            dragon(g, x, y, s, o = {}) { const c = o.c || '#e8481c'; g.save(); g.translate(x, y); g.scale(o.flip ? -s : s, s);
+                poly(g, [[-20, -60], [-110, -150], [-85, -90], [-105, -70], [-55, -55]], shade(c, .7)); box(g, -60, -65, 100, 45, c, 16); box(g, -100, -40, 40, 14, c, 6); box(g, -45, -22, 16, 22, c, 5); box(g, 15, -22, 16, 22, c, 5);
+                box(g, 25, -108, 24, 55, c, 8); box(g, 25, -140, 66, 40, c, 14); rect(g, 58, -130, 14, 10, '#ffef5a'); poly(g, [[32, -143], [38, -172], [50, -143]], '#fff'); poly(g, [[0, -65], [20, -135], [-55, -105]], c); g.restore(); },
+            crown(g, x, y, s) { poly(g, [[x - 40 * s, y], [x - 45 * s, y - 45 * s], [x - 20 * s, y - 20 * s], [x, y - 55 * s], [x + 20 * s, y - 20 * s], [x + 45 * s, y - 45 * s], [x + 40 * s, y]], '#ffd23c'); },
+            core(g, x, y, s) { box(g, x - 55 * s, y - 55 * s, 100 * s, 100 * s, '#0a6a80', 30 * s); oval(g, x - 5 * s, y - 5 * s, 32 * s, 32 * s, '#00e5ff'); oval(g, x - 5 * s, y - 5 * s, 10 * s, 26 * s, '#e02424'); },
+            cage(g, x, y, s) { PROP.dog(g, x, y - 8, s * .75); for (let i = -3; i < 4; i++) rect(g, x + i * 25 * s - 3, y - 110 * s, 6, 110 * s, '#c9d2dc', 2); rect(g, x - 85 * s, y - 118 * s, 170 * s, 12, '#c9d2dc'); rect(g, x - 85 * s, y - 6, 170 * s, 12, '#c9d2dc'); },
+            ball(g, x, y, s) { oval(g, x, y, 34 * s, 34 * s, '#d8f53a'); g.strokeStyle = '#fff'; g.lineWidth = 5; [-1, 1].forEach(d => { g.beginPath(); g.arc(x + d * 42 * s, y, 30 * s, d < 0 ? -.8 : 2.35, d < 0 ? .8 : 3.95); g.stroke(); }); },
+            fire(g, x, y, s) { for (let i = -3; i < 4; i++) [['#e8381c', 1], ['#ffc02a', .55]].forEach(([c, k]) => poly(g, [[x + i * 32 * s - 22 * k * s, y], [x + i * 32 * s + (i % 2) * 8, y - (110 - Math.abs(i) * 16) * k * s], [x + i * 32 * s + 22 * k * s, y]], c, 2)); },
+            dark(g, x, y) { const d = g.createRadialGradient(x, y, 30, x, y, 190); d.addColorStop(0, '#0000'); d.addColorStop(1, '#000e'); g.fillStyle = d; g.fillRect(0, 0, 900, 300); }
+        };
+
+        function draw(cv, p) {
+            const g = cv.getContext('2d'), t = get(p.theme), CW = p.wide ? W * 2 : W; cv.width = CW * 2; cv.height = H * 2; g.scale(2, 2);
+            if (p.items) {
+                backdrop(g, p.theme, 180);
+                if (p.wide) { g.save(); g.translate(W * 2, 0); g.scale(-1, 1); backdrop(g, p.theme, 180, true); g.restore(); rect(g, W - 9, 182, 18, H, get(p.theme)[2], 0); }
+                p.items.forEach(([k, x, y, s, o]) => PROP[k](g, x, y, s, o, t));
+                if (p.sfx) words(g, p.sfx, p.at || CW / 2, 42, 34, p.wide ? 600 : 370);
+                if (p.cap) { rect(g, 12, H - 40, CW - 24, 30, '#fff6d8'); g.font = '17px Bangers, Impact, sans-serif'; g.textAlign = 'left'; g.fillStyle = INK; g.fillText(p.cap, 22, H - 19, CW - 44); }
+                return;
+            }
+            const foe = o => Object.assign({ skin: t[4], shirt: t[5], zombie: true, arms: true }, o);
+            const horizon = p.shot === 'attack' ? 170 : 180;
+            backdrop(g, p.theme, p.shot === 'close' ? 215 : horizon);
+            if (p.shot === 'wide') {
+                [[55, .34], [112, .28], [300, .3], [372, .4]].forEach(([x, s]) => person(g, x, 190 + s * 80, s, foe()));
+                person(g, 205, 275, .82, hero({ gun: true }));
+            } else if (p.shot === 'close') {
+                for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; poly(g, [[230, 130], [230 + Math.cos(a) * 420, 130 + Math.sin(a) * 420], [230 + Math.cos(a + .1) * 420, 130 + Math.sin(a + .1) * 420]], '#ffffff14', 0); }
+                person(g, 250, 450, 2, hero({ gun: true, lean: -.03 }));
+            } else if (p.shot === 'back') {
+                [[130, .45], [215, .55], [285, .4]].forEach(([x, s]) => person(g, x, 225, s, foe({ skin: '#101828', shirt: '#101828', pants: '#101828' })));
+                person(g, 362, 385, 1.45, hero({ back: true }));
+                rect(g, -5, -5, 36, H + 10, '#2a1a14'); rect(g, -5, -5, W + 10, 20, '#2a1a14');
+            } else {
+                [[40, .5], [95, .42], [330, .46], [385, .55]].forEach(([x, s]) => person(g, x, 230, s, foe()));
+                if (p.boss) person(g, 210, 330, 1.55, foe({ skin: p.boss, shirt: shade(p.boss, .7) }));
+                else person(g, 210, 340, 1.4, foe({ lean: .07 }));
+            }
+            // halftone dots + vignette
+            g.fillStyle = 'rgba(10,5,30,.17)';
+            for (let y = 0, r = 0; y < H; y += 5, r++) for (let x = r % 2 * 2.5; x < W; x += 5) { const k = Math.max(0, (x / W + y / H) - .7); if (k) { g.beginPath(); g.arc(x, y, Math.min(2, k * 2), 0, 6.3); g.fill(); } }
+            if (p.sfx) words(g, p.sfx, p.shot === 'close' ? 80 : 215, p.shot === 'close' ? 62 : 48, p.shot === 'back' ? 44 : 36, p.shot === 'close' ? 140 : 370, p.shot === 'attack' ? '#ffef5a' : '#fff');
+            if (p.cap) {
+                g.font = '17px Bangers, "Comic Sans MS", Impact, sans-serif';
+                const lines = ['']; p.cap.split(' ').forEach(w => { const i = lines.length - 1, n = (lines[i] + ' ' + w).trim(); if (g.measureText(n).width > 370 && lines[i]) lines.push(w); else lines[i] = n; });
+                const h = lines.length * 20 + 10; rect(g, 12, H - h - 10, 396, h, '#fff6d8');
+                g.fillStyle = INK; g.textAlign = 'left'; lines.forEach((ln, i) => g.fillText(ln, 22, H - h + 9 + i * 20));
+            }
+        }
+        return { draw };
+    })();
+
+    // World 1 story: Newbie chases his dog Biscuit. One row per level: [wide panel, panel, panel]
+    const P = (cap, sfx, items, at) => ({ cap, sfx, items, at });
+    const BISCUIT_STORY = [
+        [P('A quiet morning on the farm... until the green fog rolled in.', 'WOOF! WOOF!', [['fog', 660, 180, 2], ['h', 200, 245, .75], ['dog', 400, 245, 1.1]]),
+         P('The fog grabbed her!', 'BISCUIT!!', [['fog', 290, 150, 1.6], ['dog', 290, 170, 1, { lean: -.6 }], ['h', 90, 265, 1, { arms: true, lean: .2 }]], 120),
+         P('And the neighbors came out of it... wrong.', 'Grrraaain...', [['fog', 210, 190, 2], ['z', 90, 250, .8], ['z', 215, 270, 1.05], ['z', 340, 245, .75]])],
+        [P('The trail led to the old cemetery.', 'Biscuit? Here, girl!', [['grave', 130, 235, .9], ['h', 320, 245, .8], ['grave', 520, 225, .7], ['grave', 700, 245, 1.1]]),
+         P('Her collar. Still warm.', '', [['grave', 210, 260, 2], ['collar', 210, 120, 1.3]]),
+         P('Something did not like visitors.', 'CRACK!', [['grave', 80, 245, 1], ['z', 230, 290, 1.1], ['grave', 340, 250, 1.2]])],
+        [P('Downtown. Somebody had been putting up posters.', '', [['z', 120, 245, .6], ['h', 420, 250, .8, { back: true }], ['paper', 600, 140, 1, ['LOST DOG', 'answers to Biscuit']]]),
+         P('But these were not HIS posters...', '', [['paper', 210, 135, 1.35, ['LOST DOG', 'answers to Biscuit', 'TAKEN TO THE', 'HOSPITAL']]]),
+         P('No time to read it twice.', 'RUN!', [['z', 60, 235, .65], ['z', 130, 245, .75], ['z', 195, 260, .85], ['h', 330, 270, 1.05, { lean: .25 }]], 310)],
+        [P('The hospital had no power. Newbie had one flashlight.', 'Hello...?', [['h', 330, 245, .8, { gun: true }], ['z', 640, 245, .75], ['dark', 440, 170]]),
+         P('A file, left on the desk.', '', [['paper', 210, 135, 1.35, ['PATIENT: DOG', 'Status: healthy', 'MOVE HER OVER', 'THE BRIDGE']], ['dark', 210, 130]]),
+         P('He was not alone on the night shift.', 'Time for your checkup!', [['z', 210, 330, 1.6], ['dark', 210, 130]])],
+        [P('On the bridge: a prison van, and a very familiar bark.', 'WOOF!', [['h', 150, 245, .75], ['van', 620, 240, 1]]),
+         P('Hang on, Biscuit!', 'VROOOM!', [['van', 250, 230, 1.3]]),
+         P('The bridge did not survive the van.', 'KRRAK!', [['gap', 260, 250], ['h', 80, 240, .95, { arms: true, lean: -.25 }]])],
+        [P('The van was parked at the prison. Empty.', '', [['van', 180, 240, .9], ['h', 520, 245, .8], ['z', 700, 245, .75, { arms: false }]]),
+         P('One guard was willing to talk. For a price.', 'Got any snacks?', [['z', 290, 320, 1.5, { arms: false }], ['bars'], ['sandwich', 90, 180, 1.4]]),
+         P('"The forest. Whatever you do, don\'t look at him."', 'Look at WHO?', [['h', 210, 420, 1.9]])],
+        [P('Little paw prints, heading into the trees.', '', [['trunk', 60, 230, 1], ['paws', 300, 250, 1.3], ['trunk', 560, 240, 1.3], ['tall', 730, 215, .7], ['trunk', 780, 250, 1], ['h', 190, 245, .75]]),
+         P('The prints just... stop.', '', [['paws', 100, 245, 1], ['tall', 320, 230, .55], ['trunk', 390, 240, 1]]),
+         P('Don\'t. Look.', '...', [['tall', 250, 390, 1.55], ['h', 70, 330, 1.2, { back: true }]], 90)],
+        [P('Past the forest fence: Area 52.', 'Aliens too?!', [['h', 160, 245, .75], ['z', 520, 245, .8], ['tube', 690, 235, 1]]),
+         P('The tube had her name on it.', '', [['tube', 210, 245, 1]]),
+         P('Signed by... the school principal?', 'No way...', [['paper', 290, 140, 1.15, ['NEW PET', 'deliver to', 'THE PRINCIPAL']], ['h', 90, 340, 1.3]])],
+        [P('School was never this scary.', 'DETENTION!', [['h', 150, 245, .75], ['z', 640, 260, 1.2, { skin: '#6a1b9a', shirt: '#3a1050' }], ['dog', 750, 245, .8, { flip: true }]]),
+         P('The Principal threw her into a portal!', 'BISCUIT!', [['portal', 300, 150, 1.2], ['dog', 295, 175, .8, { lean: .7 }], ['z', 90, 300, 1.2, { skin: '#6a1b9a', shirt: '#3a1050' }]], 110),
+         P('Only one thing to do. After he deals with the Principal.', 'Hold on, girl!', [['portal', 320, 150, 1.3], ['h', 180, 230, 1, { back: true, lean: .45 }]], 130)]
+    ];
+
+    // Worlds 2-5: the rest of the hunt for Biscuit
+    const KING = { skin: '#d50000', shirt: '#5a0a0a' }, END = { skin: '#2a1060', shirt: '#14082a' }, BONE = { skin: '#eee8d0', shirt: '#b8b098' }, FOLK = { skin: '#d9a070', shirt: '#7a5a30', gun: false };
+    const LATER_STORIES = [[
+        [P('The portal dropped him into a world of blocks.', 'Seen a dog?', [['h', 220, 245, .8], ['h', 540, 245, .75, FOLK], ['h', 660, 250, .65, FOLK]]), P('The villagers drew what they saw.', '', [['paper', 210, 140, 1.3, ['WANTED', 'skeletons with', 'ONE HAPPY DOG']]]), P('The skeletons came back.', 'Hide!', [['z', 110, 250, .9, BONE], ['z', 300, 265, 1.05, BONE]])],
+        [P('Three days of sand.', 'So... thirsty...', [['h', 280, 250, .75, { lean: .35 }], ['paws', 480, 260, 1.2]]), P('Her tennis ball!', '', [['h', 100, 340, 1.4], ['ball', 300, 190, 1.4]]), P('The sand started moving.', 'RATTLE!', [['z', 80, 300, .9, BONE], ['z', 210, 340, 1.4, BONE], ['z', 340, 290, .8, BONE]])],
+        [P('A cage, flying between the islands.', 'WOOF!', [['h', 150, 250, .75, { arms: true }], ['dragon', 610, 190, .8, { c: '#777f95' }], ['cage', 610, 270, .8]]), P('No bridge. No problem.', 'JUMP!', [['h', 210, 190, .9, { lean: .6, arms: true }]]), P('Almost...', 'Nooo!', [['cage', 340, 110, .5], ['h', 130, 270, 1, { lean: -.5, arms: true }]], 130)],
+        [P('The trail froze over.', 'Brrr!', [['h', 240, 250, .8], ['grave', 520, 245, .7], ['z', 680, 245, .8]]), P('Frozen in the ice: a royal letter.', '', [['paper', 210, 140, 1.3, ['BRING THE DOG', 'to my castle', 'THE KING']]]), P('The King does not like mail thieves.', 'GET HIM!', [['z', 90, 255, .85], ['z', 210, 290, 1.25], ['z', 335, 250, .8]])],
+        [P('Hell Castle. The King had a new lap dog.', 'MINE!', [['h', 150, 250, .75, { back: true }], ['z', 620, 250, 1.1, KING], ['crown', 620, 45, .8], ['cage', 750, 250, .7]]), P('She did not look happy about it.', '*whimper*', [['cage', 210, 245, 1.6]]), P('"You want her? Take my crown first."', 'Gladly.', [['z', 270, 320, 1.5, KING], ['crown', 270, 90, 1], ['h', 70, 340, 1.2, { back: true, gun: true }]], 90)],
+        [P('The King fell, but a shadow took the cage.', 'NOT AGAIN!', [['h', 180, 250, .8, { arms: true }], ['portal', 650, 150, 1], ['z', 560, 260, 1, END], ['cage', 700, 250, .6]]), P('"The Admin pays well for strays."', '', [['z', 210, 320, 1.5, END]]), P('Into the wrong dimension.', 'Here I come!', [['portal', 290, 145, 1.4], ['h', 120, 240, .9, { back: true, lean: .5 }]], 120)]
+    ], [
+        [P('A girl and her dragon had lost someone too.', 'Who are YOU?', [['h', 180, 250, .8], ['girl', 540, 250, .75], ['dragon', 710, 250, .8, { flip: true }]]), P('Her little brother. Taken by the same fog.', '', [['girl', 210, 420, 1.9]]), P('Deal: find them both.', 'TEAM UP!', [['h', 80, 260, .9], ['dragon', 215, 200, .8], ['girl', 340, 260, .9]])],
+        [P('The dragon smelled dog. It pointed at the castle.', 'SNIFF!', [['h', 130, 250, .7], ['girl', 250, 250, .7], ['dragon', 620, 230, 1.2]]), P('Guards. Lots of guards.', 'HALT!', [['z', 80, 255, .9], ['z', 210, 270, 1.05], ['z', 340, 255, .9]]), P('The dragon knocked politely.', 'FWOOSH!', [['dragon', 130, 190, 1], ['fog', 320, 220, .7], ['z', 330, 250, .8, { lean: .9 }]])],
+        [P('The signal led off the planet.', 'No gravity!', [['h', 180, 160, .7, { lean: -.7 }], ['girl', 450, 210, .7, { lean: .5 }], ['dragon', 700, 150, .8, { flip: true }]]), P('A floating dog bowl.', '', [['paper', 210, 140, 1, ['BISCUIT', 'was here']]]), P('The crew was not friendly.', 'BEEP BOOP!', [['z', 100, 200, .8, { lean: -.4 }], ['z', 300, 260, 1.1, { lean: .3 }]])],
+        [P('A city of neon. Every screen showed one face.', 'DELETE THE BUGS', [['dragon', 200, 130, .7], ['core', 600, 130, 1]]), P('The Root Admin was watching.', 'I see you.', [['core', 210, 165, 1.5]]), P('His army took the rooftops.', 'RUN!', [['z', 60, 235, .65], ['z', 140, 250, .8], ['girl', 250, 265, .9, { lean: .2 }], ['h', 350, 270, 1, { lean: .25 }]], 320)],
+        [P('Inside the code, the Admin took control of the dragon.', 'NO!', [['girl', 180, 250, .8, { arms: true }], ['h', 290, 250, .8], ['dragon', 640, 260, 1.5, { flip: true, c: '#1c8a3a' }]]), P('"That is my friend in there!"', '', [['girl', 210, 420, 1.9]]), P('Beat the virus. Save the dragon.', 'ROOOAR!', [['dragon', 220, 270, 1.6, { c: '#1c8a3a' }], ['h', 50, 300, .9, { back: true, gun: true }]])]
+    ], [
+        [P('Newbie got the password: 0xBadc0de.', 'ACCESS GRANTED', [['h', 190, 250, .85], ['portal', 620, 155, 1.1]]), P('The mainframe. No map, no sky.', '', [['h', 210, 230, .5, { back: true }]]), P('Security noticed.', 'INTRUDER!', [['z', 90, 250, .9], ['z', 210, 275, 1.1], ['z', 330, 250, .9]])],
+        [P('The firewall was actual fire.', 'HOT HOT HOT!', [['fire', 500, 260, 1.6], ['h', 270, 210, .8, { lean: .3, arms: true }]]), P('A log file, a little toasted.', '', [['paper', 210, 140, 1.3, ['FILE: DOG', 'Type: BUG', 'DELETE AT DAWN']]]), P('No time to cool off.', 'Move!', [['h', 210, 420, 1.9, { gun: true }]])],
+        [P('The maze copied everything. Even him.', 'Huh?!', [['h', 250, 250, .85], ['h', 620, 250, .85, { skin: '#2ad06a', shirt: '#0a4a2a' }]]), P('Five dogs. One real.', '', [['dog', 70, 150, .7], ['dog', 210, 150, .7], ['dog', 340, 150, .7, { flip: true }], ['dog', 120, 240, .7], ['dog', 290, 240, .7]]), P('Only the real one knows "sit".', 'SIT!', [['dog', 260, 250, 1.3, { lean: -.35 }], ['h', 70, 260, .9]])],
+        [P('The Admin\'s citadel, lit up like a warning.', '', [['h', 90, 250, .55, { back: true }], ['core', 620, 110, .7]]), P('Every neighbor he ever deleted, on file.', '', [['paper', 210, 140, 1.3, ['RECYCLE BIN', 'farmers: 12', 'brothers: 1', 'RESTORE? Y/N']]]), P('The guards wanted that file back.', 'HALT!', [['z', 110, 265, 1], ['z', 300, 280, 1.2]])],
+        [P('The system started to crash.', 'KERNEL PANIC!', [['h', 180, 250, .8, { lean: -.3 }], ['gap', 420, 240], ['paper', 640, 130, .9, ['ERROR', 'ERROR', 'ERROR']]]), P('Biscuit barked through the static.', 'WOOF!', [['dog', 210, 230, 1.5], ['dark', 210, 170]]), P('Hold on until it reboots.', 'Not leaving!', [['z', 60, 250, .8], ['h', 210, 285, 1.1, { gun: true }], ['z', 360, 250, .8]])],
+        [P('The Root Admin, face to face.', 'YOU ARE A BUG.', [['h', 150, 250, .8, { gun: true }], ['core', 620, 140, 1.4], ['cage', 770, 260, .6]]), P('"Good dogs get deleted too."', '', [['core', 210, 130, 1], ['cage', 210, 260, .9]]), P('Wrong thing to say.', 'GIVE HER BACK!', [['h', 210, 430, 2, { gun: true }]])]
+    ], [
+        [P('The cage is open. Everyone is coming home.', 'BISCUIT!!!', [['h', 300, 250, .9, { arms: true }], ['dog', 430, 210, 1.1, { flip: true, lean: .4 }], ['girl', 600, 250, .7], ['h', 700, 250, .5, FOLK]]), P('Best. Lick. Ever.', 'Good girl.', [['dog', 210, 250, 2]]), P('Then the sky cracked open...', 'WOOF?', [['portal', 320, 100, .9], ['z', 320, 250, .9, { skin: '#ffd740', shirt: '#8a6a10' }], ['dog', 100, 260, 1]], 120)]
+    ]];
+
     function launchCampaignStage(wIdx, sIdx, skipComic = false) {
         if (Coop.room && !Coop.isHost && !Coop.deploying) { Coop.denyPick(); return; }
         if (Coop.room) { skipComic = true; if (Coop.isHost) Coop.hostBegin({ m: 'c', w: wIdx, s: sIdx }); }
@@ -8813,22 +9125,26 @@
             const LINES = { glitch: ['Which way was out?!', '01000010 01010101 01000111'], farm: ['Zombies in the barn?!', 'Grrraaain...'], village: ["I'll protect the villagers!", 'Brainsss...'], cemetery: ['I hate graveyards...', 'Rise... rise...'], city: ['The whole city is infected!', 'RAAAAH!'], hospital: ['Who turned the lights off?', 'Time for your checkup...'], bridge: ["That bridge is the only way out!", 'You shall not pass!'], prison: ['Nobody escapes from here?', 'FREEDOM!'], forest: ['Is something watching me?', '...'], area52: ['Aliens too?! Seriously?', 'Take me to your leader.'], school: ['I never liked homework.', 'DETENTION!'], desert: ['So hot... and mummies?!', 'Dust to dust...'], sky: ['Zombies up here too?!', 'Welcome to heaven.'], winter: ['Brrr! Even zombies freeze.', 'Cooold...'], hell: ['Okay, this is bad.', 'Welcome to my kingdom!'], parallel: ['Where am I?!', 'Wrong dimension, kid.'], swamp: ['Ugh, my boots!', 'Glub glub...'], castle: ['Time to storm the castle!', 'Halt, intruder!'], space: ['No gravity? No problem.', 'Beep boop. Eliminate.'], code: ['Am I inside the computer?', 'SYNTAX ERROR.'], virtual_boss: ['Final boss. Let us go.', 'Kill the bug, become the bug!'], beyond: ['What lies beyond?', 'Turn back...'] };
             const ln = LINES[stage.theme] || ["Let's do this!", 'BRAAAINS!'];
             const sc = c => { if (!/^#[0-9a-f]{6}$/i.test(c)) return c; const d = new THREE.Color(c); d.multiplyScalar(0.55); return `linear-gradient(165deg, ${c}, #${d.getHexString()})`; };
+            const th = stage.theme, hex = n => '#' + n.toString(16).padStart(6, '0');
             const stagePanels = [
-                { bg: sc(art[1]), art: art[0], say: ln[0], cap: nm },
-                { bg: sc('#26a69a'), doc: true, title: stage.boss ? 'WANTED: ' + stage.boss.name : 'MISSION: ' + nm.toUpperCase(), text: stage.desc },
-                { bg: sc('#c62828'), art: '🧟‍♂️🧟🧟‍♀️', say: ln[1] },
-                stage.boss ? { bg: sc('#6a1b9a'), art: '👹💢', say: 'You dare enter MY domain?!', cap: stage.boss.name }
-                           : { bg: sc('#3949ab'), art: '🌀🔫', say: `Clear ${stage.waves} waves, then take the portal!`, cap: 'OBJECTIVE' }
+                { theme: th, shot: 'wide', cap: nm + '. ' + stage.desc },
+                { theme: th, shot: 'close', sfx: ln[0] },
+                { theme: th, shot: 'back', sfx: '?', cap: stage.boss ? 'Wanted: ' + stage.boss.name : `Clear ${stage.waves} waves, then take the portal.` },
+                { theme: th, shot: 'attack', sfx: stage.boss ? 'You dare enter my domain?!' : ln[1], boss: stage.boss && hex(stage.boss.color), cap: stage.boss ? stage.boss.name : '' }
             ];
-            const panels = (sIdx === 0 && world.comic ? world.comic.panels : []).concat(stagePanels);
+            const intro = (sIdx === 0 && world.comic ? world.comic.panels : []).map((pn, i) => ({ theme: th, shot: i ? 'attack' : 'wide', cap: pn.text }));
+            const row = [BISCUIT_STORY, ...LATER_STORIES][CAMPAIGN_WORLDS.indexOf(world)]?.[sIdx];
+            const panels = row
+                ? row.map((pn, i) => Object.assign({ theme: th, wide: !i }, pn))
+                : intro.concat(stagePanels);
             document.getElementById('comic-chapter-title').textContent = stage.name;
             comicEl.className = 'cw' + Math.max(0, CAMPAIGN_WORLDS.indexOf(world));
             const tilts = [-1.8, 1.4, 1.1, -1.5];
-            document.getElementById('comic-panels').innerHTML = panels.map((pn, i) => {
-                const inner = pn.doc ? `<div class="comic-doc"><b>${pn.title}</b>${pn.text}</div>` : `<div class="comic-art">${pn.art}</div>`;
-                const cap = pn.cap || (pn.doc ? '' : pn.text);
-                return `<div class="comic-panel" style="background:${sc(pn.bg)};--tilt:${tilts[i % 4]}deg;animation-delay:${i * 0.55}s">${pn.say ? `<div class="cb ${i % 2 ? 'r' : ''}">${pn.say}</div>` : ''}${inner}${cap ? `<div class="comic-caption">${cap}</div>` : ''}</div>`;
-            }).join('');
+            const holder = document.getElementById('comic-panels');
+            holder.innerHTML = panels.map((pn, i) => `<div class="comic-panel art" style="${pn.wide ? 'grid-column:1/-1;' : ''}--tilt:${pn.wide ? -.6 : tilts[i % 4]}deg;animation-delay:${i * 0.55}s"><canvas></canvas></div>`).join('');
+            const paint = () => holder.querySelectorAll('canvas').forEach((c, i) => panels[i] && ComicArt.draw(c, panels[i]));
+            paint();
+            if (document.fonts) document.fonts.load('20px Bangers').then(paint).catch(() => { });
             if (window.COMIC_MUSIC && Music.on) { if (!comicAudio.src) { comicAudio.src = window.COMIC_MUSIC; comicAudio.loop = true; comicAudio.volume = Math.min(1, Music.VOL * 2.6); } Music.stop(); comicAudio.currentTime = 0; comicAudio.play().catch(() => { }); }
             comicEl.style.display = 'flex';
             document.getElementById('comic-continue-btn').onclick = () => {
@@ -9784,28 +10100,58 @@
     // ---- Throne King: Hell Castle's final boss. Sits on the throne; dodge the staff beams, jump the shockwave ----
     const ThroneKing = {
         fx: [], cd: 3, n: 0,
+        idle: null, castAt: -9, slamAt: 1.1,
+        sit() { const g = this.model(); g.position.set(0, 3.1, -32.8); g.scale.setScalar(1.55); arenaGroup.add(g); this.idle = g; },
+        // seated dark knight: leaning forward, head low, knees wide, one fist on a greatsword, the other on his staff
+        model() {
+            const g = new THREE.Group(), up = new THREE.Group(), head = new THREE.Group(), G = c => new THREE.MeshBasicMaterial({ color: c });
+            const steel = G(0x8b8d94), plate = G(0x4c4e55), dark = G(0x131316), red = G(0xd90f12), deep = G(0x6d0507), glow = G(0xff2a2a), orb = G(0xff00e6);
+            const bx = (p, w, h, d, m, x, y, z, rz = 0, rx = 0) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z); me.rotation.set(rx, 0, rz); p.add(me); return me; };
+            // torso leans toward whoever walks in
+            up.position.set(0, 0.55, -0.1); up.rotation.x = 0.2; g.add(up); up.add(head);
+            bx(up, 1.6, 1.5, 0.8, plate, 0, 0.75, 0); [-1, 1].forEach(s => [0, 1, 2, 3].forEach(i => bx(up, 0.2, 0.24, 0.05, red, s * (0.66 - i * 0.18), 1.35 - i * 0.23, 0.42)));
+            // head sunk low between the shoulders, eyes burning under the brow
+            head.position.set(0, 1.9, 0.35); head.rotation.x = 0.12;
+            bx(head, 1.05, 1, 0.95, plate, 0, 0, 0); bx(head, 1.16, 0.24, 1.06, steel, 0, 0.32, 0.02); bx(head, 0.86, 0.22, 0.06, dark, 0, 0.08, 0.49);
+            [-1, 1].forEach(s => { bx(head, 0.27, 0.09, 0.05, glow, s * 0.23, 0.08, 0.53, s * 0.28); bx(head, 0.22, 0.55, 0.25, steel, s * 0.66, 0.5, 0, -s * 0.5); bx(head, 0.14, 0.45, 0.16, dark, s * 0.86, 0.92, 0, -s * 0.2); });
+            bx(head, 0.12, 0.55, 0.07, dark, 0, -0.22, 0.49); bx(head, 0.2, 0.34, 0.95, red, 0, 0.62, -0.05);
+            // huge spiked pauldrons
+            const arm = new THREE.Group(), staff = new THREE.Group(); arm.position.set(1.3, 1.05, 0.2); staff.position.set(0.04, 0, 1.15); g.add(arm); arm.add(staff);
+            [-1, 1].forEach(s => {
+                bx(up, 0.95, 0.36, 1.1, steel, s * 1.2, 1.6, 0, -s * 0.18); bx(up, 0.97, 0.16, 1.12, red, s * 1.22, 1.34, 0, -s * 0.18);
+                [-0.3, 0.3].forEach(z => { bx(up, 0.22, 0.5, 0.22, steel, s * 1.4, 1.98, z, -s * 0.35); bx(up, 0.12, 0.28, 0.12, dark, s * 1.54, 2.3, z, -s * 0.35); });
+                bx(up, 0.42, 0.9, 0.45, plate, s * 1.22, 0.8, 0.05); const p = s > 0 ? arm : g, ox = s > 0 ? 1.3 : 0, oy = s > 0 ? 1.05 : 0, oz = s > 0 ? 0.2 : 0;
+                bx(p, 0.42, 0.4, 1.1, plate, s * 1.25 - ox, 1.05 - oy, 0.65 - oz); bx(p, 0.5, 0.5, 0.5, steel, s * 1.33 - ox, 1.05 - oy, 1.3 - oz); bx(p, 0.52, 0.12, 0.52, red, s * 1.33 - ox, 1.05 - oy, 1.02 - oz);
+                bx(g, 0.58, 0.48, 1.3, plate, s * 0.68, 0.35, 0.65); bx(g, 0.66, 0.4, 0.34, steel, s * 0.74, 0.4, 1.32); bx(g, 0.5, 1.1, 0.48, dark, s * 0.76, -0.35, 1.3); bx(g, 0.62, 0.35, 0.75, steel, s * 0.78, -0.92, 1.45);
+                bx(g, 0.8, 3.2, 0.1, red, s * 1.35, 0.7, -0.45, s * 0.22); // cape flaring out
+            });
+            bx(g, 1.9, 2.9, 0.08, deep, 0, 0.7, -0.52); bx(g, 1.62, 0.22, 0.86, dark, 0, 0.55, 0); bx(g, 0.55, 0.12, 1.3, red, 0, 0.64, 0.68); bx(g, 0.55, 1.4, 0.07, red, 0, -0.1, 1.33);
+            // greatsword planted point down
+            bx(g, 0.34, 2, 0.1, steel, -1.36, -0.15, 1.42); bx(g, 0.07, 1.9, 0.12, red, -1.36, -0.15, 1.42); bx(g, 1, 0.18, 0.22, dark, -1.36, 0.82, 1.42); bx(g, 0.24, 0.24, 0.24, red, -1.36, 1.36, 1.36);
+            // staff (pivots in his fist)
+            bx(staff, 0.18, 4, 0.18, dark, 0, 0.05, 0.02); [-0.3, 0.3].forEach(x => bx(staff, 0.14, 0.7, 0.14, steel, x, 2.25, 0.02));
+            const gem = bx(staff, 0.5, 0.5, 0.5, orb, 0, 2.45, 0.02); g.userData.orb = gem;
+            // idle breathing, plus raise-and-slam while casting (runs whenever he is drawn: statue, host or guest)
+            const ramp = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+            gem.frustumCulled = false;
+            gem.onBeforeRender = () => {
+                const now = performance.now() / 1000, br = Math.sin(now * 1.9), t = now - this.castAt, hit = this.slamAt;
+                const raise = ramp(t / 0.6) * (1 - ramp((t - hit) / 0.15)), slam = ramp((t - hit) / 0.15) * (1 - ramp((t - hit - 0.45) / 0.6));
+                up.position.y = 0.55 + br * 0.035; up.scale.set(1 + br * 0.012, 1 + br * 0.018, 1 + br * 0.03);
+                up.rotation.x = 0.2 + br * 0.018 - raise * 0.18 + slam * 0.14;
+                head.rotation.x = 0.12 - br * 0.02 - raise * 0.16 + slam * 0.1; head.rotation.y = Math.sin(now * 0.45) * 0.16 * (1 - raise - slam);
+                arm.rotation.x = br * 0.015 - raise * 0.62 + slam * 0.12; staff.rotation.x = -arm.rotation.x + raise * 0.35 + slam * 0.75;
+                gem.scale.setScalar(1 + br * 0.06 + raise * 0.6 + slam * 0.3); gem.rotation.y = now * (1 + raise * 8);
+            };
+            return g;
+        },
         dress(e) {
             e.group.children.forEach(c => { if (c !== e.hitbox) c.visible = false; });
-            const g = new THREE.Group(), L = c => new THREE.MeshLambertMaterial({ color: c }), G = c => new THREE.MeshBasicMaterial({ color: c });
-            const robe = G(0x5a0008), dark = L(0x0d0608), skin = G(0xe31b1b), gold = G(0xffb300), eye = G(0xfff200), orb = G(0xff3300);
-            const bx = (w, h, d, m, x, y, z) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z); g.add(me); return me; };
-            bx(1.5, 1.5, 0.8, robe, 0, 1.15, 0); bx(1.55, 0.2, 0.85, gold, 0, 0.55, 0); bx(2.3, 0.45, 0.9, dark, 0, 1.95, 0);
-            bx(0.95, 0.9, 0.85, skin, 0, 2.6, 0); [-0.23, 0.23].forEach(x => bx(0.2, 0.12, 0.05, eye, x, 2.7, 0.45)); bx(0.5, 0.1, 0.05, dark, 0, 2.35, 0.45);
-            bx(1.05, 0.2, 0.95, gold, 0, 3.12, 0); [-0.4, 0, 0.4].forEach(x => bx(0.18, 0.4, 0.18, gold, x, 3.4, 0.35)); [-0.7, 0.7].forEach(x => { bx(0.35, 0.2, 0.2, dark, x, 2.95, 0); bx(0.2, 0.6, 0.2, dark, x * 1.25, 3.25, 0); });
-            [-0.45, 0.45].forEach(x => { bx(0.55, 0.45, 1.3, robe, x, 0.35, 0.65); bx(0.5, 1.1, 0.45, dark, x, -0.35, 1.25); });
-            [-1.05, 1.05].forEach(x => { bx(0.4, 0.4, 1.1, robe, x, 1.55, 0.5); bx(0.35, 0.35, 0.35, skin, x, 1.55, 1.2); });
-            bx(0.18, 4, 0.18, dark, 1.3, 1.6, 1.25); [[-0.3, 0], [0.3, 0]].forEach(([x]) => bx(0.14, 0.7, 0.14, gold, 1.3 + x, 3.8, 1.25));
-            e.orb = bx(0.5, 0.5, 0.5, orb, 1.3, 4, 1.25);
-            const horn = G(0xf1e3c6), wing = G(0x8c0712);
-            [-1, 1].forEach(s => {
-                bx(0.45, 0.28, 0.28, horn, s * 0.65, 3.05, 0.1); bx(0.28, 0.55, 0.26, horn, s * 0.95, 3.4, 0.1); bx(0.18, 0.5, 0.18, horn, s * 0.82, 3.85, 0.1);
-                bx(0.09, 0.2, 0.06, horn, s * 0.17, 2.24, 0.47);
-                bx(2.6, 0.16, 0.16, dark, s * 2, 3.3, -0.3);
-                [[1.35, 2.2], [1.95, 1.7], [2.55, 2], [3.15, 1.2]].forEach(([x, h]) => { bx(0.58, h, 0.08, wing, s * x, 3.25 - h / 2, -0.35); bx(0.1, h, 0.12, dark, s * (x + 0.28), 3.25 - h / 2, -0.33); });
-            });
-            bx(0.4, 0.4, 0.06, orb, 0, 1.3, 0.43);
-            e.group.add(g); g.scale.setScalar(1.3 / (e.group.scale.x || 1));
-            Object.assign(e, { king: true, height: 3.4, radius: 1.3 }); this.cd = 3; this.n = 0;
+            const g = this.model(); e.orb = g.userData.orb;
+            if (this.idle) this.idle.visible = false; // he was watching from the throne; now he is a real target
+            flashScreen('rgba(255, 0, 0, 0.45)', 0.5);
+            e.group.add(g); g.scale.setScalar(1.55 / (e.group.scale.x || 1));
+            Object.assign(e, { king: true, height: 4, radius: 1.6 }); this.cd = 3; this.n = 0;
         },
         // host side: sit still and pick attacks
         think(e, dt, tgt) {
@@ -9825,6 +10171,7 @@
             const box = (g, w, h, d, m) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.add(me); return me; };
             const add = (g, o) => { arenaGroup.add(g); this.fx.push(Object.assign({ m: g, t: 0, hit: false }, o)); };
             sfx.bossRoar();
+            this.castAt = performance.now() / 1000; this.slamAt = a === 'ring' ? 0.8 : 1.1;
             if (a === 'ring') {
                 const g = new THREE.Group(), core = solid(0xffffff), glow = mat(0xff00e6, 0.85), bits = [];
                 for (let i = 0; i < 120; i++) { const q = new THREE.Group(); q.rotation.y = i / 120 * Math.PI * 2; box(q, 1, 0.3, 0.5, core); box(q, 1, 1, 0.9, glow).position.y = 0.35; g.add(q); bits.push(q); }
@@ -9841,7 +10188,7 @@
                     box(f, 0.6, 2.4, 1.02, edge).position.y = 1.2; box(f, 1.7, 3.2, 1.02, mat(0xc400ff, 0.55)).position.y = 1.6;
                 }
                 // the blast from the staff down to the floor
-                const from = new THREE.Vector3(1.7, 8.3, -31.2), to = tiles[Math.min(8, tiles.length - 1)].position, ray = new THREE.Group();
+                const from = new THREE.Vector3(2.1, 9.2, -29.8), to = tiles[Math.min(8, tiles.length - 1)].position, ray = new THREE.Group();
                 ray.position.copy(from).add(to).multiplyScalar(0.5); ray.lookAt(to); ray.visible = false; g.add(ray);
                 const len = from.distanceTo(to); box(ray, 0.45, 0.45, len, edge); box(ray, 1.4, 1.4, len, mat(0xff00e6, 0.7));
                 const ball = box(g, 1, 1, 1, mat(0xff00e6, 0.9)); ball.position.copy(from);
