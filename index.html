@@ -60,6 +60,10 @@
     */
     window.GAME_CHANGELOG = [
         // >>> ADD THE NEW (NEWEST) ENTRY RIGHT BELOW THIS LINE <<<
+        { version: 63, date: "2026-12-25", title: "Rockstar makeover", changes: ["Change: The Rockstar now has slicked-back hair, a leather vest, tattooed arms, black gloves and chains."] },
+        { version: 62, date: "2026-12-24", title: "Rockstar", changes: ["New: Rockstar skin with an electric guitar on the back."] },
+        { version: 61, date: "2026-12-24", title: "Eight more skins", changes: ["New: Frog Prince, Snowman, Shark Guy, Santa, Vampire Lord, Arch Wizard, Red Samurai and Lava Golem skins."] },
+        { version: 60, date: "2026-12-24", title: "Skin flicker fix", changes: ["Fix: The Dark Knight eyes no longer flicker, and other skin details are layered cleanly."] },
         { version: 59, date: "2026-12-24", title: "New skins and phone menus", changes: ["New: Dark Knight, Pirate Captain, Alien, Robot, Pumpkin King, Astronaut and Banana Guy skins.", "Change: Every skin except Newbie now has its own character model.", "Change: New main menu layout on phones.", "Fix: The Armory now fits on phone screens."] },
         { version: 58, date: "2026-12-24", title: "Faster maps", changes: ["Change: Maps are drawn much more efficiently.", "Change: Low graphics now also turns off tiny decorations and map lamps."] },
         { version: 57, date: "2026-12-24", title: "Graveyard details", changes: ["Fix: Stretched textures in Grave Hollow and Broken Span.", "New: Pumpkins, crows, ivy, flowers, candles, a well and more in Grave Hollow."] },
@@ -8773,7 +8777,7 @@
         const bar = document.getElementById('hotbar');
         bar.innerHTML = weapons.map((w, i) => `<div class="slot" id="slot-${i}"><img class="slot-img" src="${weaponIcon(w.def)}" alt=""><div class="slot-key">[${CAT_KEY[w.cat]}] ${CAT_LABEL[w.cat]}</div><div class="slot-name">${w.name}</div><div class="slot-ammo" id="ammo-${i}">-</div></div>`).join('');
         const sc = wearSkinColors();
-        armSleeve.color.setHex(sc.skin); armShirt.color.setHex(sc.look ? sc.shirt : 0xffffff); armShirt.map = sc.look ? null : plaidTex(sc.shirt, sc.shirtD || shadeHex(sc.shirt, 0.6)); armShirt.needsUpdate = true; armSkin.color.setHex(sc.glove); armCuff.color.setHex(sc.glove);
+        armSleeve.color.setHex(sc.skin); armShirt.color.setHex(sc.look ? sc.shirt : 0xffffff); armShirt.map = sc.look ? null : plaidTex(sc.shirt, sc.shirtD || shadeHex(sc.shirt, 0.6)); armSleeve.map = null; if (sc.look === 'rockstar') { armShirt.map = armSleeve.map = inkTex(sc.skin); armShirt.color.setHex(0xffffff); armSleeve.color.setHex(0xffffff); } armShirt.needsUpdate = armSleeve.needsUpdate = true; armSkin.color.setHex(sc.glove); armCuff.color.setHex(sc.glove);
         player.currentWeapon = 0;
     }
 
@@ -9604,6 +9608,15 @@
     wdef({ id: 'astronaut', slot: 'skin', name: 'ASTRONAUT', rar: 3, price: { g: 35 }, c: { look: 'astronaut', shirt: 0xeceff1, shirtD: 0x1565c0, pants: 0xeceff1, pantsD: 0xeceff1, skin: 0xeceff1, glove: 0x78909c }, desc: 'One small step for pixel kind.' });
     wdef({ id: 'banana', slot: 'skin', name: 'BANANA GUY', rar: 3, price: { g: 50 }, c: { look: 'banana', shirt: 0xffe135, shirtD: 0xd4ac0d, pants: 0xffd000, pantsD: 0xffd000, skin: 0xffe135, glove: 0xffffff }, desc: 'He is a banana. No further questions.' });
 
+    wdef({ id: 'frog', slot: 'skin', name: 'FROG PRINCE', rar: 1, price: { c: 900 }, c: { look: 'frog', shirt: 0x43a047, shirtD: 0xdce775, pants: 0x43a047, pantsD: 0x43a047, skin: 0x43a047, glove: 0x2e7d32 }, desc: 'Still waiting on that kiss.' });
+    wdef({ id: 'snowman', slot: 'skin', name: 'SNOWMAN', rar: 1, price: { c: 1100 }, c: { look: 'snowman', shirt: 0xfafafa, shirtD: 0xd32f2f, pants: 0xfafafa, pantsD: 0xfafafa, skin: 0x6d4c41, glove: 0x6d4c41 }, desc: 'Stays frosty under pressure.' });
+    wdef({ id: 'shark', slot: 'skin', name: 'SHARK GUY', rar: 2, price: { c: 1400 }, c: { look: 'shark', shirt: 0x607d8b, shirtD: 0xeceff1, pants: 0x455a64, pantsD: 0x455a64, skin: 0x607d8b, glove: 0x546e7a }, desc: 'All teeth, no chill.' });
+    wdef({ id: 'santa', slot: 'skin', name: 'SANTA', rar: 2, price: { c: 1600 }, c: { look: 'santa', shirt: 0xd32f2f, shirtD: 0xffffff, pants: 0xd32f2f, pantsD: 0xd32f2f, skin: 0xd32f2f, glove: 0x212121 }, desc: 'Checking the list. Twice.' });
+    wdef({ id: 'vampire', slot: 'skin', name: 'VAMPIRE LORD', rar: 3, price: { g: 45 }, c: { look: 'vampire', shirt: 0x17151f, shirtD: 0xb00020, pants: 0x17151f, pantsD: 0x17151f, skin: 0x17151f, glove: 0xd7d2e0 }, desc: 'Only fights night levels. Allegedly.' });
+    wdef({ id: 'wizard', slot: 'skin', name: 'ARCH WIZARD', rar: 3, price: { g: 55 }, c: { look: 'wizard', shirt: 0x283593, shirtD: 0xffd740, pants: 0x1a237e, pantsD: 0x1a237e, skin: 0x283593, glove: 0xe0ac80 }, desc: 'Long beard, longer spell list.' });
+    wdef({ id: 'samurai', slot: 'skin', name: 'RED SAMURAI', rar: 4, price: { g: 70 }, c: { look: 'samurai', shirt: 0x8e1b1b, shirtD: 0xffc107, pants: 0x2b2b33, pantsD: 0x2b2b33, skin: 0x2b2b33, glove: 0x1a1a1a }, desc: 'Lacquered armor and a gold crest.' });
+    wdef({ id: 'lava', slot: 'skin', name: 'LAVA GOLEM', rar: 4, price: { g: 90 }, c: { look: 'lava', shirt: 0x2a2220, shirtD: 0xff6d00, pants: 0x2a2220, pantsD: 0x2a2220, skin: 0x3a302c, glove: 0x4e342e }, desc: 'Walking volcano. Do not hug.' });
+    wdef({ id: 'rockstar', slot: 'skin', name: 'ROCKSTAR', rar: 4, price: { g: 75 }, c: { look: 'rockstar', shirt: 0xe0b49a, shirtD: 0x0e0e11, pants: 0x141417, pantsD: 0x141417, skin: 0xe0b49a, glove: 0x141417 }, desc: 'Leather vest, full ink and a red electric guitar.' });
     function wearOwns(id) { return id === 'newbie' || (id === 'cubic' ? !!saveData.hasCubicHat : saveData.wearOwned.indexOf(id) !== -1); }
     function wearEquippedId(slot) {
         const id = saveData.wearEq && saveData.wearEq[slot];
@@ -9919,8 +9932,75 @@
         const legs = (c, boot, extra = []) => [B(0.32, 0.64, 0.32, c, 0, -0.33, 0), B(0.36, 0.22, 0.4, boot, 0, -0.69, 0.04), ...extra];
         const eyes = (c, glow, y = 0.02, w = 0.11, h = 0.08) => pair(w, h, 0.02, c, 0.14, y, 0.32, glow);
         return {
+            rockstar: {
+                ink: true,   // tattooed arms
+                head: [head(0xe0b49a), ...pair(0.15, 0.04, 0.02, 0x1a1214, 0.14, 0.11, 0.32), ...pair(0.11, 0.06, 0.02, 0xe8f4fa, 0.14, 0.04, 0.32), ...pair(0.05, 0.06, 0.02, 0x6fa8c0, 0.13, 0.04, 0.335),
+                    B(0.06, 0.1, 0.04, 0xcf9f86, 0, -0.04, 0.33), B(0.2, 0.05, 0.02, 0x9c5a52, 0, -0.16, 0.32),
+                    B(0.66, 0.14, 0.66, 0x14100f, 0, 0.32, -0.02), B(0.6, 0.14, 0.4, 0x14100f, 0.03, 0.44, 0.08), B(0.36, 0.1, 0.3, 0x14100f, 0.1, 0.53, 0.12), B(0.07, 0.12, 0.2, 0x8a8a90, -0.18, 0.44, 0.19),
+                    B(0.68, 0.56, 0.1, 0x14100f, 0, 0.04, -0.33), ...pair(0.08, 0.4, 0.46, 0x14100f, 0.33, 0.1, -0.1), ...pair(0.05, 0.1, 0.1, 0xcfd8dc, 0.35, -0.12, 0.04)],
+                body: [torso(0x0e0e11, 0.66), ...pair(0.22, 0.82, 0.46, 0x242428, 0.27, 1.24, 0), B(0.76, 0.82, 0.08, 0x242428, 0, 1.24, -0.21), ...pair(0.04, 0.78, 0.02, 0x3a3a40, 0.17, 1.24, 0.24),
+                    ...[1.3, 1.12, 0.96].map(y => B(0.05, 0.05, 0.02, 0xcfd8dc, 0.23, y, 0.245)), B(0.14, 0.05, 0.02, 0xb0bec5, -0.27, 1.45, 0.245), B(0.05, 0.11, 0.02, 0xb0bec5, -0.27, 1.45, 0.25),
+                    B(0.16, 0.08, 0.14, 0x5a6b70, 0.08, 1.66, 0.14), ...pair(0.04, 0.16, 0.02, 0xcfd8dc, 0.12, 1.57, 0.22), B(0.22, 0.04, 0.02, 0xcfd8dc, 0, 1.49, 0.22),
+                    B(0.76, 0.1, 0.46, 0x08080a, 0, 0.84, 0), B(0.16, 0.12, 0.03, 0xcfd8dc, 0, 0.84, 0.245)],
+                // electric guitar slung across the back: body low, neck up over the shoulder
+                back: [B(0.6, 0.34, 0.1, 0xd50000, 0, -0.42, 0), B(0.46, 0.2, 0.1, 0xd50000, 0, -0.17, 0), B(0.16, 0.22, 0.1, 0xd50000, -0.23, -0.03, 0), B(0.14, 0.14, 0.1, 0xd50000, 0.2, -0.07, 0), B(0.3, 0.3, 0.02, 0xfafafa, 0, -0.38, -0.06),
+                    B(0.2, 0.05, 0.02, 0x222222, 0, -0.3, -0.08), B(0.2, 0.05, 0.02, 0x222222, 0, -0.45, -0.08), B(0.11, 0.86, 0.07, 0x8d5524, 0, 0.34, 0), ...[0.05, 0.22, 0.39, 0.56].map(y => B(0.11, 0.02, 0.02, 0xcfd8dc, 0, y, -0.045)),
+                    B(0.2, 0.26, 0.08, 0xd50000, 0.02, 0.89, 0), ...[0.82, 0.9, 0.98].map(y => B(0.07, 0.05, 0.05, 0xeceff1, -0.11, y, 0)), B(0.03, 1.2, 0.02, 0xeceff1, 0, 0.22, -0.09)],
+                leg: legs(0x141417, 0x08080a, [B(0.03, 0.3, 0.03, 0xcfd8dc, 0.17, -0.14, 0.1), B(0.38, 0.06, 0.42, 0x3a3a40, 0, -0.57, 0.04)])
+            },
+            santa: {
+                head: [head(0xf0b896), ...eyes(0x222222, 0, 0.05, 0.08, 0.07), B(0.12, 0.1, 0.06, 0xe57373, 0, -0.06, 0.33), B(0.66, 0.26, 0.14, 0xffffff, 0, -0.23, 0.3), B(0.44, 0.22, 0.12, 0xffffff, 0, -0.44, 0.27), B(0.3, 0.07, 0.04, 0xffffff, 0, -0.11, 0.36),
+                    B(0.7, 0.13, 0.7, 0xffffff, 0, 0.29, 0), B(0.56, 0.2, 0.56, 0xd32f2f, 0.02, 0.44, 0), B(0.36, 0.18, 0.36, 0xd32f2f, 0.14, 0.6, 0), B(0.18, 0.18, 0.18, 0xffffff, 0.32, 0.66, 0)],
+                body: [torso(0xd32f2f, 0.86), B(0.14, 0.85, 0.03, 0xffffff, 0, 1.22, 0.215), B(0.9, 0.14, 0.46, 0x212121, 0, 0.92, 0), B(0.18, 0.16, 0.03, 0xffd740, 0, 0.92, 0.245), B(0.92, 0.1, 0.48, 0xffffff, 0, 0.78, 0),
+                    B(0.6, 0.64, 0.34, 0x6d4c41, -0.08, 1.34, -0.4), B(0.2, 0.18, 0.2, 0x43a047, -0.2, 1.75, -0.4)],
+                leg: legs(0xd32f2f, 0x212121, [B(0.36, 0.09, 0.36, 0xffffff, 0, -0.55, 0)])
+            },
+            snowman: {
+                head: [B(0.6, 0.56, 0.56, 0xfafafa, 0, -0.01, 0), ...eyes(0x111111, 0, 0.08, 0.09, 0.09), B(0.11, 0.1, 0.34, 0xff8f00, 0, -0.04, 0.44), ...[-0.14, -0.05, 0.05, 0.14].map((x, i) => B(0.06, 0.05, 0.02, 0x222222, x, i % 3 ? -0.2 : -0.17, 0.285)),
+                    B(0.72, 0.07, 0.72, 0x1a1a1a, 0, 0.29, 0), B(0.46, 0.38, 0.46, 0x1a1a1a, 0, 0.5, 0), B(0.48, 0.09, 0.48, 0xd32f2f, 0, 0.37, 0)],
+                body: [B(0.72, 0.42, 0.46, 0xfafafa, 0, 1.45, 0), B(0.9, 0.52, 0.56, 0xeeeeee, 0, 1.0, 0), B(0.66, 0.13, 0.54, 0xd32f2f, 0, 1.66, 0), B(0.15, 0.46, 0.06, 0xd32f2f, 0.2, 1.4, 0.3),
+                    B(0.09, 0.09, 0.03, 0x222222, 0, 1.44, 0.245), B(0.09, 0.09, 0.03, 0x222222, 0, 1.13, 0.29), B(0.09, 0.09, 0.03, 0x222222, 0, 0.93, 0.29)],
+                leg: [B(0.34, 0.6, 0.34, 0xfafafa, 0, -0.34, 0), B(0.38, 0.18, 0.44, 0x37474f, 0, -0.71, 0.05)]
+            },
+            samurai: {
+                head: [head(0xe8b890), ...eyes(0x222222, 0, 0.04, 0.1, 0.05), B(0.64, 0.24, 0.06, 0x8e1b1b, 0, -0.2, 0.32), B(0.3, 0.04, 0.02, 0xfafafa, 0, -0.19, 0.355), B(0.74, 0.22, 0.74, 0x8e1b1b, 0, 0.3, 0), B(0.9, 0.06, 0.86, 0x1a1a1a, 0, 0.19, -0.02),
+                    ...pair(0.08, 0.34, 0.06, 0xffc107, 0.19, 0.55, 0.3), ...pair(0.08, 0.12, 0.06, 0xffc107, 0.27, 0.74, 0.3), B(0.14, 0.14, 0.04, 0xffc107, 0, 0.34, 0.38), ...pair(0.1, 0.4, 0.5, 0x8e1b1b, 0.38, -0.02, -0.06)],
+                body: [torso(0x2b2b33, 0.76), ...[1.5, 1.34, 1.18, 1.02].map(y => B(0.8, 0.11, 0.46, 0x8e1b1b, 0, y, 0)), ...pair(0.34, 0.36, 0.5, 0x8e1b1b, 0.54, 1.5, 0), ...pair(0.36, 0.05, 0.52, 0xffc107, 0.54, 1.5, 0), B(0.84, 0.12, 0.5, 0xffc107, 0, 0.86, 0),
+                    B(0.08, 0.08, 1.0, 0x1a1a1a, -0.46, 0.86, -0.2), B(0.09, 0.09, 0.24, 0xeceff1, -0.46, 0.86, 0.4)],
+                leg: legs(0x2b2b33, 0x1a1a1a, [B(0.38, 0.22, 0.38, 0x8e1b1b, 0, -0.14, 0), B(0.36, 0.2, 0.36, 0x8e1b1b, 0, -0.5, 0.01)])
+            },
+            wizard: {
+                head: [head(0xe0ac80), ...eyes(0x40c4ff, 1, 0.04, 0.09, 0.06), B(0.56, 0.24, 0.12, 0xcfd8dc, 0, -0.22, 0.3), B(0.4, 0.28, 0.1, 0xcfd8dc, 0, -0.46, 0.27), B(0.22, 0.2, 0.08, 0xcfd8dc, 0, -0.68, 0.25),
+                    B(0.98, 0.07, 0.94, 0x1a237e, 0, 0.3, 0), B(0.62, 0.24, 0.6, 0x283593, 0, 0.45, 0), B(0.42, 0.24, 0.42, 0x283593, 0, 0.68, -0.03), B(0.22, 0.24, 0.22, 0x283593, 0.04, 0.9, -0.08), B(0.64, 0.07, 0.62, 0xffd740, 0, 0.37, 0), B(0.11, 0.11, 0.02, 0xffd740, 0.08, 0.52, 0.31, 1)],
+                body: [torso(0x283593, 0.76), B(0.12, 0.85, 0.02, 0xffd740, 0, 1.22, 0.21), B(0.82, 0.12, 0.46, 0x6d4c41, 0, 0.9, 0), B(0.86, 0.3, 0.5, 0x283593, 0, 0.7, 0), ...[[-0.24, 1.45], [0.24, 1.15], [-0.2, 1.05]].map(q => B(0.08, 0.08, 0.02, 0xffd740, q[0], q[1], 0.22, 1)),
+                    B(0.07, 1.7, 0.07, 0x6d4c41, 0.22, 1.35, -0.28), B(0.2, 0.2, 0.2, 0x40c4ff, 0.22, 2.3, -0.28, 1)],
+                leg: legs(0x1a237e, 0x4e342e, [B(0.38, 0.28, 0.38, 0x283593, 0, -0.34, 0)])
+            },
+            vampire: {
+                head: [head(0xd7d2e0), ...eyes(0xff1744, 1, 0.04, 0.1, 0.06), B(0.3, 0.05, 0.02, 0x3b0a14, 0, -0.16, 0.32), ...pair(0.04, 0.08, 0.02, 0xffffff, 0.09, -0.19, 0.34), B(0.66, 0.14, 0.66, 0x111118, 0, 0.3, -0.01), B(0.16, 0.14, 0.04, 0x111118, 0, 0.22, 0.32), ...pair(0.06, 0.4, 0.66, 0x111118, 0.33, 0.1, -0.02)],
+                body: [torso(0x17151f, 0.7), B(0.26, 0.6, 0.02, 0xf5f5f5, 0, 1.3, 0.21), B(0.14, 0.12, 0.04, 0xb00020, 0, 1.55, 0.23), ...pair(0.2, 0.42, 0.08, 0xb00020, 0.36, 1.82, -0.2), B(0.9, 0.8, 0.06, 0x17151f, 0, 1.26, -0.26), B(0.84, 0.76, 0.02, 0xb00020, 0, 1.26, -0.215), B(1.02, 0.66, 0.06, 0x17151f, 0, 0.55, -0.32)],
+                leg: legs(0x17151f, 0x08080c)
+            },
+            shark: {
+                head: [B(0.72, 0.62, 0.68, 0x607d8b, 0, 0.02, -0.02), B(0.6, 0.2, 0.3, 0x607d8b, 0, 0.2, 0.42), B(0.54, 0.1, 0.24, 0xeceff1, 0, -0.24, 0.4), B(0.52, 0.2, 0.04, 0x5d1a20, 0, -0.04, 0.33), ...[-0.2, -0.07, 0.07, 0.2].map(x => B(0.07, 0.09, 0.03, 0xffffff, x, 0.06, 0.53)), ...[-0.18, -0.06, 0.06, 0.18].map(x => B(0.06, 0.08, 0.03, 0xffffff, x, -0.16, 0.5)),
+                    ...pair(0.06, 0.1, 0.1, 0x0a0a0a, 0.37, 0.18, 0.18), B(0.1, 0.3, 0.3, 0x546e7a, 0, 0.46, -0.1), B(0.09, 0.18, 0.16, 0x546e7a, 0, 0.66, -0.2)],
+                body: [torso(0x607d8b), B(0.5, 0.76, 0.03, 0xeceff1, 0, 1.2, 0.21), B(0.1, 0.5, 0.26, 0x546e7a, 0, 1.3, -0.32), B(0.16, 0.14, 0.4, 0x546e7a, 0, 0.9, -0.4), B(0.08, 0.46, 0.14, 0x546e7a, 0, 1.0, -0.62)],
+                leg: legs(0x455a64, 0x546e7a, [B(0.44, 0.07, 0.3, 0x546e7a, 0, -0.77, 0.3)])
+            },
+            frog: {
+                head: [B(0.78, 0.46, 0.64, 0x43a047, 0, -0.04, 0), ...pair(0.26, 0.26, 0.26, 0x43a047, 0.22, 0.29, 0.08), ...pair(0.18, 0.18, 0.02, 0xffffff, 0.22, 0.31, 0.22), ...pair(0.08, 0.1, 0.02, 0x111111, 0.22, 0.3, 0.24), B(0.6, 0.05, 0.02, 0x1b5e20, 0, -0.1, 0.32), ...pair(0.1, 0.06, 0.02, 0xff8a80, 0.31, -0.05, 0.32),
+                    B(0.3, 0.06, 0.3, 0xffd740, 0, 0.22, -0.1), ...pair(0.07, 0.14, 0.07, 0xffd740, 0.11, 0.3, -0.1)],
+                body: [torso(0x43a047, 0.66), B(0.46, 0.64, 0.03, 0xdce775, 0, 1.18, 0.21), B(0.7, 0.1, 0.42, 0x2e7d32, 0, 0.84, 0)],
+                leg: [B(0.24, 0.6, 0.24, 0x43a047, 0, -0.32, 0), B(0.46, 0.1, 0.56, 0x2e7d32, 0, -0.75, 0.12)]
+            },
+            lava: {
+                head: [head(0x2a2220), ...eyes(0xffea00, 1, 0.05, 0.14, 0.08), B(0.36, 0.08, 0.02, 0xff6d00, 0, -0.17, 0.32, 1), B(0.04, 0.24, 0.02, 0xff6d00, 0.2, 0.2, 0.32, 1), B(0.18, 0.04, 0.02, 0xff6d00, -0.2, -0.05, 0.32, 1), B(0.22, 0.2, 0.22, 0x3a302c, -0.18, 0.38, 0), B(0.16, 0.14, 0.16, 0x3a302c, 0.2, 0.36, -0.1), B(0.12, 0.1, 0.12, 0xff6d00, 0.02, 0.35, 0.08, 1)],
+                body: [torso(0x2a2220, 0.86), B(0.2, 0.24, 0.02, 0xffab00, 0, 1.36, 0.21, 1), B(0.05, 0.36, 0.02, 0xff6d00, 0.2, 1.1, 0.21, 1), B(0.3, 0.05, 0.02, 0xff6d00, -0.22, 1.42, 0.21, 1), B(0.05, 0.28, 0.02, 0xff6d00, -0.18, 1.02, 0.21, 1),
+                    ...pair(0.38, 0.32, 0.46, 0x3a302c, 0.56, 1.66, 0), ...pair(0.14, 0.14, 0.14, 0xff6d00, 0.58, 1.86, 0, 1), B(0.7, 0.12, 0.44, 0x4e342e, 0, 0.84, 0)],
+                leg: legs(0x2a2220, 0x3a302c, [B(0.06, 0.3, 0.02, 0xff6d00, 0.04, -0.3, 0.17, 1)])
+            },
             darkknight: {
-                head: [head(0x1c1c24), B(0.68, 0.16, 0.68, 0x2e2e3a, 0, 0.27, 0), B(0.66, 0.2, 0.06, 0x2e2e3a, 0, -0.2, 0.32), B(0.5, 0.1, 0.02, 0x050507, 0, 0.04, 0.32), ...eyes(0xff1430, 1, 0.04, 0.12, 0.05),
+                head: [head(0x1c1c24), B(0.68, 0.16, 0.68, 0x2e2e3a, 0, 0.27, 0), B(0.66, 0.2, 0.06, 0x2e2e3a, 0, -0.2, 0.32), B(0.5, 0.1, 0.02, 0x050507, 0, 0.04, 0.32), ...pair(0.12, 0.05, 0.02, 0xff1430, 0.14, 0.04, 0.335, 1),
                     B(0.07, 0.4, 0.04, 0x55556a, 0, -0.1, 0.36), ...pair(0.14, 0.14, 0.14, 0x55556a, 0.38, 0.22, 0), ...pair(0.1, 0.24, 0.1, 0x8a8a9c, 0.47, 0.37, 0), ...pair(0.06, 0.16, 0.06, 0xc9c9d6, 0.47, 0.55, 0),
                     B(0.12, 0.16, 0.5, 0x7a0012, 0, 0.42, -0.08), B(0.1, 0.34, 0.16, 0x7a0012, 0, 0.28, -0.4)],
                 body: [torso(0x1c1c24, 0.78), B(0.66, 0.46, 0.46, 0x2e2e3a, 0, 1.38, 0), B(0.08, 0.44, 0.04, 0x55556a, 0, 1.38, 0.24), B(0.16, 0.16, 0.04, 0xff1430, 0, 1.4, 0.26, 1),
@@ -10003,15 +10083,26 @@
             }
         };
     })();
+    const INK_TEX = {};
+    function inkTex(skin) {
+        if (INK_TEX[skin]) return INK_TEX[skin];
+        const cv = document.createElement('canvas'); cv.width = cv.height = 16; const x = cv.getContext('2d');
+        x.fillStyle = hexCss(skin); x.fillRect(0, 0, 16, 16);
+        for (let i = 0; i < 70; i++) { x.fillStyle = ['#2b3338', '#41505a', '#1d2226'][i % 3]; x.fillRect((i * 7 + (i >> 2)) % 16, (i * 11 + (i >> 1) * 3) % 16, 1 + i % 3, 1 + (i >> 1) % 2); }
+        const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter;
+        return (INK_TEX[skin] = t);
+    }
     function buildLookBody(char, c, castShadow) {
         const L = LOOKS[c.look], cache = {};
         const M = (col, glow) => cache[col + ':' + !!glow] || (cache[col + ':' + !!glow] = new (glow ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial)({ color: col }));
-        const add = (g, list) => list.forEach(p => { const me = new THREE.Mesh(new THREE.BoxGeometry(p[0], p[1], p[2]), M(p[3], p[7])); me.position.set(p[4], p[5], p[6]); me.castShadow = castShadow; g.add(me); });
+        const add = (g, list) => list.forEach((p, i) => { const e = i * 0.0008, me = new THREE.Mesh(new THREE.BoxGeometry(p[0] + e, p[1] + e, p[2] + e), M(p[3], p[7])); me.position.set(p[4], p[5], p[6]); me.castShadow = castShadow; g.add(me); });
         const legL = new THREE.Group(), legR = new THREE.Group(), head = new THREE.Group();
         legL.position.set(-0.18, 0.8, 0); legR.position.set(0.18, 0.8, 0); head.position.set(0, 1.98, 0); char.add(legL, legR, head);
         add(legL, L.leg); add(legR, L.leg); add(char, L.body); add(head, L.head);
+        if (L.back) { const bk = new THREE.Group(); bk.position.set(0, 1.35, -0.36); bk.rotation.z = -0.6; char.add(bk); add(bk, L.back); }
         // arm materials, read by heroLimb and the VR arms
-        return { head, legL, legR, mats: { shirt: M(c.shirt), shirtPlain: M(c.shirtD), skin: M(c.skin), glove: M(c.glove) } };
+        const inked = () => { const m = new THREE.MeshLambertMaterial({ map: inkTex(c.skin) }); m.userData.icon = 0x8a7470; return m; };
+        return { head, legL, legR, mats: { shirt: L.ink ? inked() : M(c.shirt), shirtPlain: M(c.shirtD), skin: L.ink ? inked() : M(c.skin), glove: M(c.glove) } };
     }
     // front-on picture of a character, made from its real model so the shop card matches
     function lookIcon(c) {
@@ -10021,7 +10112,7 @@
         const list = [];
         root.traverse(m => {
             if (!m.isMesh) return;
-            const q = m.geometry.parameters, b = { a: 1e9, b: -1e9, c: 1e9, d: -1e9, z: -1e9, col: m.material.color.getHex() };
+            const q = m.geometry.parameters, b = { a: 1e9, b: -1e9, c: 1e9, d: -1e9, z: -1e9, col: m.material.userData.icon || m.material.color.getHex() };
             for (let i = 0; i < 8; i++) {
                 const v = new THREE.Vector3((i & 1 ? 0.5 : -0.5) * q.width, (i & 2 ? 0.5 : -0.5) * q.height, (i & 4 ? 0.5 : -0.5) * q.depth).applyMatrix4(m.matrixWorld);
                 b.a = Math.min(b.a, v.x); b.b = Math.max(b.b, v.x); b.c = Math.min(b.c, -v.y); b.d = Math.max(b.d, -v.y); b.z = Math.max(b.z, v.z);
