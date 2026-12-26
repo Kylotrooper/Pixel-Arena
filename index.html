@@ -91,6 +91,7 @@
         { version: 61, date: "2026-12-24", title: "Eight more skins", changes: ["New: Frog Prince, Snowman, Shark Guy, Santa, Vampire Lord, Arch Wizard, Red Samurai and Lava Golem skins."] },
         { version: 60, date: "2026-12-24", title: "Skin flicker fix", changes: ["Fix: The Dark Knight eyes no longer flicker, and other skin details are layered cleanly."] },
         { version: 59, date: "2026-12-24", title: "New skins and phone menus", changes: ["New: Dark Knight, Pirate Captain, Alien, Robot, Pumpkin King, Astronaut and Banana Guy skins.", "Change: Every skin except Newbie now has its own character model.", "Change: New main menu layout on phones.", "Fix: The Armory now fits on phone screens."] },
+        { version: 59, date: "2026-12-26", title: "Hospital: lights out", changes: ["Change: The Hospital is rebuilt with a low ceiling, winding halls and blocked patient rooms.", "New: A main waiting room with a boarded and chained entrance.", "New: Sealed rooms you can look into, a flashlight beam, flickering lamps and holes where monsters break in."] },
         { version: 58, date: "2026-12-24", title: "Faster maps", changes: ["Change: Maps are drawn much more efficiently.", "Change: Low graphics now also turns off tiny decorations and map lamps."] },
         { version: 57, date: "2026-12-24", title: "Graveyard details", changes: ["Fix: Stretched textures in Grave Hollow and Broken Span.", "New: Pumpkins, crows, ivy, flowers, candles, a well and more in Grave Hollow."] },
         { version: 56, date: "2026-12-24", title: "Grave Hollow rebuilt", changes: ["Change: Grave Hollow has a new walk-through chapel with a bell tower, pews and stained glass.", "New: Detailed headstones, mausoleums, open graves, an angel statue, iron fencing and a moonlit forest."] },
@@ -2891,7 +2892,9 @@
     }
     function hasLOS(ax, az, bx, bz) {
         const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
-        for (let t = 0; t < len; t += 1) { const k = navIdx(ax + dx / len * t, az + dz / len * t); if (k >= 0 && NAV.blocked[k]) return false; }
+        // hospital: the halls are tight, so the whole width of a body has to fit, not just a thin line
+        const tight = activeTheme === 'hospital', side = tight ? 0.75 : 0, ox = len ? -dz / len * side : 0, oz = len ? dx / len * side : 0;
+        for (let t = 0; t < len; t += tight ? 0.5 : 1) for (let o = tight ? -1 : 0; o <= (tight ? 1 : 0); o++) { const k = navIdx(ax + dx / len * t + ox * o, az + dz / len * t + oz * o); if (k >= 0 && NAV.blocked[k]) return false; }
         return true;
     }
     function pathDir(e, toPlayer, tgt) {
@@ -3423,7 +3426,8 @@
     };
     // monster gates on the outer walls: enemies pour out of these (spawn points the player can read)
     function buildSpawnGates(p) {
-        SPAWN_GATES.length = 0; if (activeTheme === 'cay' || activeTheme === 'bridge' || activeTheme === 'sakura') return;
+        SPAWN_GATES.length = 0; if (activeTheme === 'hospital') { SPAWN_GATES.push(...HospitalMap.gates); return; }   // holes smashed in the walls
+        if (activeTheme === 'cay' || activeTheme === 'bridge' || activeTheme === 'sakura') return;
         const col = new THREE.MeshBasicMaterial({ color: 0x7c4dff }), dark = new THREE.MeshBasicMaterial({ color: 0x12001f }), frame = new THREE.MeshLambertMaterial({ color: 0x37474f });
         [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -0.55], [1, 0.55]].forEach(([gx, gz]) => {
             const ax = Math.abs(gx) === 1, x = ax ? gx * 35.9 : gz * 0 + gx * 0, z = ax ? gz * 30 : gz * 35.9;
@@ -3487,6 +3491,490 @@
     }
     // low graphics also skips tiny decorations and the map's own lamps
     function applyDetail() { arenaGroup.children.forEach(o => { if (o.userData.detail || o.isPointLight) o.visible = !GFX.low; }); }
+
+    // =========================================================================
+    // HOSPITAL (1-4): low-ceiling abandoned ward. 36x36 tile plan (1 tile = 2 units).
+    // Everything is merged into a few meshes, with light and shadow baked into the vertices.
+    // =========================================================================
+    const HospitalMap = (() => {
+        const H = 4.2, N = 36, T = 2, O = -36;
+        const uT = { value: 0 };
+        let grid, seed, rand, lamps, buckets, mats, texes;
+
+        // ---- floor plan ----
+        function plan() {
+            grid = Array.from({ length: N }, () => Array(N).fill('#'));
+            const C = (c0, r0, c1, r1, ch = '.') => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) grid[r][c] = ch; };
+            C(10, 24, 25, 34, 'W');                                   // main waiting room
+            // north-west winding hall
+            C(12, 18, 13, 23); C(8, 18, 13, 19); C(8, 12, 9, 19); C(8, 12, 16, 13); C(15, 6, 16, 13); C(15, 6, 22, 7); C(21, 1, 22, 7); C(10, 1, 26, 2);
+            // north-east winding hall
+            C(22, 19, 23, 23); C(22, 19, 29, 20); C(28, 13, 29, 20); C(21, 13, 29, 14); C(21, 9, 22, 14); C(21, 9, 31, 10); C(30, 2, 31, 10); C(25, 2, 31, 3);
+            // west loop
+            C(4, 28, 9, 29); C(4, 21, 5, 29); C(1, 21, 5, 22); C(1, 10, 2, 22); C(1, 10, 5, 11); C(4, 3, 5, 11); C(4, 3, 11, 4); C(10, 1, 11, 4);
+            // east loop
+            C(26, 27, 31, 28); C(30, 22, 31, 28); C(30, 22, 34, 23); C(33, 9, 34, 23); C(31, 9, 34, 10);
+            // operating theatre (between the two halls) and morgue
+            C(16, 16, 19, 21, 'O'); C(14, 18, 15, 19); C(20, 19, 21, 20);
+            C(7, 6, 12, 9, 'M'); C(8, 5, 9, 5); C(10, 10, 11, 11);
+            // sealed rooms: P = room, V = broken window you look through
+            C(18, 9, 19, 11, 'P'); C(20, 9, 20, 10, 'V');
+            C(25, 16, 26, 17, 'P'); C(27, 16, 27, 17, 'V');
+            C(4, 15, 6, 16, 'P'); C(3, 15, 3, 16, 'V');
+            C(7, 23, 8, 25, 'P'); C(6, 24, 6, 25, 'V');
+            C(27, 23, 28, 25, 'P'); C(29, 24, 29, 25, 'V');
+            C(26, 6, 28, 7, 'P'); C(26, 8, 27, 8, 'V');
+        }
+        const tile = (c, r) => (c < 0 || r < 0 || c >= N || r >= N) ? '#' : grid[r][c];
+        const solidAt = (x, z) => tile(Math.floor((x - O) / T), Math.floor((z - O) / T)) === '#';
+
+        // ---- textures ----
+        function canvasTex(w, h, draw, clamp) {
+            const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
+            const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
+            if (!clamp) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            return t;
+        }
+        const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, Math.max(1, w | 0), Math.max(1, h | 0)); };
+        function grime(g, w, h, n, col, s = 2) { for (let i = 0; i < n; i++) px(g, rand() * w, rand() * h, 1 + rand() * s, 1 + rand() * s, col); }
+        function crack(g, x, y, len) { for (let i = 0; i < len; i++) { px(g, x, y, 1, 1, '#1d211d'); x += rand() < 0.5 ? 1 : (rand() < 0.5 ? -1 : 0); y += 1; } }
+        // one wall panel = 2 units wide x 4.2 tall (64 x 134 px)
+        function wallTex(kind) {
+            return canvasTex(64, 134, (g, w, h) => {
+                px(g, 0, 0, w, h, '#a9ac97'); grime(g, w, h, 260, 'rgba(70,72,55,0.18)', 3); grime(g, w, h, 90, 'rgba(230,230,205,0.16)');
+                for (let i = 0; i < 6; i++) { const x = rand() * w, len = 15 + rand() * 60; for (let k = 0; k < 3; k++) px(g, x + k * 2, 0, 1 + rand() * 2, len * (1 - k * 0.25), 'rgba(92,70,32,0.22)'); }
+                px(g, 0, 0, w, 4, '#4b4f45');
+                const top = h - 46;
+                for (let y = top; y < h - 6; y += 10) for (let x = 0; x < w; x += 16) { px(g, x, y, 16, 10, '#2e3a36'); px(g, x + 1, y + 1, 14, 8, rand() < 0.3 ? '#54756a' : '#628578'); px(g, x + 2, y + 2, 5, 1, 'rgba(220,240,230,0.3)'); }
+                px(g, 0, top - 5, w, 5, '#46382b'); px(g, 0, top - 5, w, 1, '#8a755c');
+                px(g, 0, h - 6, w, 6, '#1f231f');
+                for (let i = 0; i < 30; i++) px(g, rand() * w, h - 6 - rand() * rand() * 24, 2 + rand() * 4, 2, 'rgba(20,28,14,0.5)');
+                if (kind === 1) for (let p = 0; p < 2; p++) { const x = 6 + rand() * 40, y = 16 + rand() * 40; for (let i = 0; i < 26; i++) px(g, x + rand() * 16, y + rand() * 20, 3 + rand() * 6, 2 + rand() * 4, '#6f6a5a'); grime(g, w, 1, 1, '#000'); crack(g, x + 8, y + 18, 22); }
+                if (kind === 2) { const x = 12 + rand() * 18, y = 34 + rand() * 20; const holes = [[x + 12, y + 8, 12], [x + 20, y + 16, 9], [x + 6, y + 18, 7]]; for (let yy = y - 8; yy < y + 30; yy += 4) for (let xx = x - 10 + ((yy / 4 | 0) % 2) * 4; xx < x + 34; xx += 8) holes.forEach(([hx, hy, hr]) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) if (Math.hypot(xx + i - hx, (yy + j - hy) * 1.3) < hr + rand() * 2) px(g, xx + i, yy + j, 1, 1, (i === 7 || j === 3) ? '#2b201a' : '#5e3a2c'); }); crack(g, x + 4, y - 26, 28); crack(g, x + 22, y + 22, 30); for (let i = 0; i < 4; i++) px(g, rand() * w, top + rand() * 26, 13, 8, '#1b1d18'); }
+                if (kind === 3) { for (let i = 0; i < 8; i++) crack(g, rand() * w, rand() * 60, 8 + rand() * 30); for (let i = 0; i < 80; i++) px(g, 40 + rand() * 24 - rand() * 20, rand() * rand() * 50, 2 + rand() * 3, 2 + rand() * 3, 'rgba(24,36,20,0.45)'); }
+            });
+        }
+        function floorTex(kind) {
+            return canvasTex(64, 64, (g, w, h) => {
+                for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { px(g, i * 16, j * 16, 16, 16, '#22271f'); px(g, i * 16 + 1, j * 16 + 1, 15, 15, (i + j) % 2 ? '#7b8272' : '#4e5b50'); }
+                grime(g, w, h, 240, 'rgba(20,18,8,0.28)', 3); grime(g, w, h, 60, 'rgba(210,210,180,0.14)');
+                for (let i = 0; i < 3; i++) crack(g, rand() * w, rand() * h, 8 + rand() * 18);
+                if (kind === 1) for (let i = 0; i < 45; i++) px(g, 20 + rand() * 24, 18 + rand() * 24, 4 + rand() * 8, 3 + rand() * 6, 'rgba(45,32,12,0.3)');
+                if (kind === 2) { px(g, 17, 33, 15, 15, '#16150f'); grime(g, w, h, 40, '#8d8a76', 4); }
+            });
+        }
+        function ceilTex(kind) {
+            return canvasTex(64, 64, (g, w, h) => {
+                for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { px(g, i * 32, j * 32, 32, 32, '#2a2d28'); px(g, i * 32 + 2, j * 32 + 2, 30, 30, '#8f8f7e'); }
+                grime(g, w, h, 320, 'rgba(50,46,30,0.3)', 1);
+                if (kind === 1) { for (let i = 0; i < 40; i++) px(g, 8 + rand() * 20, 36 + rand() * 18, 3 + rand() * 7, 3 + rand() * 5, 'rgba(96,66,24,0.28)'); }
+                if (kind === 2) { px(g, 34, 2, 30, 30, '#050606'); px(g, 34, 11, 30, 4, '#3b302a'); px(g, 47, 2, 2, 30, '#20262a'); px(g, 34, 26, 6, 8, '#77776a'); }
+            });
+        }
+        const doorTex = col => canvasTex(64, 128, (g, w, h) => {
+            px(g, 0, 0, w, h, col); for (let x = 3; x < w; x += 7) px(g, x, 0, 1, h, 'rgba(0,0,0,0.18)');
+            grime(g, w, h, 200, 'rgba(0,0,0,0.3)', 3); grime(g, w, h, 50, 'rgba(220,210,180,0.16)');
+            [[10, 58, 44, 26], [10, 90, 44, 24]].forEach(([x, y, a, b]) => { px(g, x, y, a, 2, '#15120e'); px(g, x, y, 2, b, '#15120e'); px(g, x, y + b, a, 2, 'rgba(255,240,200,0.18)'); px(g, x + a, y, 2, b, 'rgba(255,240,200,0.18)'); });
+            px(g, 16, 14, 32, 34, '#111'); px(g, 18, 16, 28, 30, '#07100f'); px(g, 20, 18, 3, 14, 'rgba(150,200,190,0.25)'); crack(g, 34, 16, 28);
+            px(g, 50, 70, 7, 3, '#b9b39a'); px(g, 0, 116, w, 12, '#2b2a26'); grime(g, w, 20, 40, '#8b6b3b');
+        });
+        const woodTex = () => canvasTex(32, 32, (g) => { px(g, 0, 0, 32, 32, '#c9b58f'); for (let i = 0; i < 60; i++) px(g, rand() * 32, rand() * 32, 3 + rand() * 12, 1, 'rgba(60,35,10,0.35)'); px(g, 0, 0, 32, 1, '#3a2a18'); px(g, 3, 3, 2, 2, '#222'); px(g, 27, 27, 2, 2, '#222'); });
+        function textTex(lines, color, bg, drips) {
+            return canvasTex(512, 160, (g) => {
+                if (bg) { px(g, 0, 0, 512, 160, bg); grime(g, 512, 160, 500, 'rgba(0,0,0,0.25)', 5); g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 8; g.strokeRect(6, 6, 500, 148); }
+                g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color;
+                const s = lines.length > 1 ? 60 : 82; g.font = `bold ${s}px Impact, sans-serif`;
+                lines.forEach((t, i) => g.fillText(t, 256, lines.length > 1 ? 44 + i * 70 : 74, 480));
+                if (drips) for (let i = 0; i < 16; i++) { const x = 60 + rand() * 390; px(g, x, 96, 4, 10 + rand() * 50, color); }
+            }, true);
+        }
+        function splatTex(kind) {
+            return canvasTex(64, 64, (g) => {
+                const dot = (x, y, r, a) => { g.fillStyle = `rgba(${74 + rand() * 40 | 0},6,4,${a})`; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); };
+                if (kind === 0) { for (let i = 0; i < 14; i++) dot(32 + (rand() - 0.5) * 24, 32 + (rand() - 0.5) * 24, 4 + rand() * 8, 0.85); for (let i = 0; i < 30; i++) dot(rand() * 60 + 2, rand() * 60 + 2, 1 + rand() * 2, 0.8); }
+                if (kind === 1) for (let y = 2; y < 62; y += 2) { dot(27 + Math.sin(y * 0.2) * 3, y, 3 + rand() * 3, 0.55); dot(39 + Math.sin(y * 0.2) * 3, y, 2 + rand() * 3, 0.45); }
+                if (kind === 2) { dot(32, 36, 10, 0.9); [[18, 18], [26, 12], [35, 11], [44, 16]].forEach(([x, y]) => { for (let k = 0; k <= 8; k++) dot(x + (32 - x) * k / 9, y + (34 - y) * k / 9, 3.2, 0.9); }); for (let k = 0; k < 14; k++) dot(52 - k, 30 + k * 0.6, 3, 0.9); for (let k = 0; k < 24; k += 2) dot(30, 40 + k, 2.4 - k * 0.06, 0.7); }
+            }, true);
+        }
+        const webTex = () => canvasTex(64, 64, (g) => { g.strokeStyle = 'rgba(215,220,215,0.55)'; g.lineWidth = 1; for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 63, Math.sin(a) * 63); g.stroke(); } for (let r = 12; r < 62; r += 10) { g.beginPath(); for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2, k = i % 1 ? r - 3 : r + rand() * 4; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k); } g.stroke(); } }, true);
+        const paperTex = () => canvasTex(32, 40, (g) => { px(g, 0, 0, 32, 40, '#c9c4a8'); for (let y = 6; y < 36; y += 4) px(g, 4, y, 12 + rand() * 12, 1, '#4a473a'); grime(g, 32, 40, 30, 'rgba(90,60,20,0.3)', 3); }, true);
+
+        // ---- materials: unlit base x baked light + flickering lamps + the player's flashlight ----
+        function litMat(map, transparent) {
+            const m = new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: !!transparent, depthWrite: !transparent, polygonOffset: !!transparent, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+            m.onBeforeCompile = s => {
+                s.uniforms.uT = uT;
+                s.vertexShader = 'attribute vec3 lit; attribute vec3 flick; attribute float ph; uniform float uT; varying vec3 vLit; varying vec3 vVP;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n float on = step(-0.35, sin(uT * 2.3 + ph) + sin(uT * 17.0 + ph * 3.0) * sin(uT * 5.1 + ph));\n vLit = lit + flick * mix(0.1, 1.0, on); vVP = mvPosition.xyz;');
+                s.fragmentShader = 'varying vec3 vLit; varying vec3 vVP;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float fd = length(vVP); float cone = smoothstep(0.82, 0.985, -vVP.z / max(fd, 0.001)); float fall = clamp(1.0 - fd / 24.0, 0.0, 1.0);\n diffuseColor.rgb *= vLit + vec3(1.0, 0.92, 0.74) * (cone * fall * 0.85 + clamp(1.0 - fd / 5.0, 0.0, 1.0) * 0.16);');
+            };
+            m.customProgramCacheKey = () => 'hospital-lit';
+            return m;
+        }
+        const bucket = (key, detail) => { const k = key + (detail ? '*' : ''); let b = buckets.get(k); if (!b) buckets.set(k, b = { key, detail, pos: [], uv: [], col: [], lit: [], flick: [], ph: [] }); return b; };
+
+        // ---- light baking ----
+        const visible = (x, z, lx, lz) => { const dx = lx - x, dz = lz - z, n = Math.ceil(Math.hypot(dx, dz) / 0.4); for (let i = 1; i < n; i++) if (solidAt(x + dx * i / n, z + dz * i / n)) return false; return true; };
+        const cache = new Map();
+        function bake(x, y, z, n) {
+            const key = [x * 20 | 0, y * 20 | 0, z * 20 | 0, n.x * 4 | 0, n.y * 4 | 0, n.z * 4 | 0].join();
+            let out = cache.get(key); if (out) return out;
+            const steady = [0.085, 0.1, 0.115], fl = [0, 0, 0]; let best = 0, ph = 0;
+            // sample point nudged off the surface so walls don't shadow themselves
+            let sx = x + n.x * 0.12, sz = z + n.z * 0.12;
+            if (solidAt(sx, sz)) { for (const [a, b] of [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15], [0.15, 0.15], [-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15]]) if (!solidAt(sx + a, sz + b)) { sx += a; sz += b; break; } }
+            for (const l of lamps) {
+                const dx = l.x - x, dy = l.y - y, dz = l.z - z, d = Math.hypot(dx, dy, dz); if (d >= l.r) continue;
+                const soft = (visible(sx, sz, l.x, l.z) ? 0.6 : 0) + (visible(sx, sz, l.x + 0.7, l.z + 0.5) ? 0.2 : 0) + (visible(sx, sz, l.x - 0.6, l.z - 0.7) ? 0.2 : 0);
+                if (!soft) continue;
+                const nd = Math.max(0, (dx * n.x + dy * n.y + dz * n.z) / (d || 1)), k = Math.pow(1 - d / l.r, 1.7) * (0.3 + 0.7 * nd) * l.p * soft;
+                const t = l.flicker !== undefined ? fl : steady; t[0] += l.c[0] * k; t[1] += l.c[1] * k; t[2] += l.c[2] * k;
+                if (l.flicker !== undefined && k > best) { best = k; ph = l.flicker; }
+            }
+            // grime darkness: corners where floor / ceiling meet the walls
+            let ao = 1;
+            if (Math.abs(n.y) > 0.5) { let near = 0; [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].forEach(([a, b]) => { if (solidAt(x + a, z + b)) near++; }); ao = 1 - Math.min(0.45, near * 0.24); }
+            else ao = (y < 0.3 ? 0.55 : y > H - 0.3 ? 0.6 : 1) * ((solidAt(sx + n.z * 0.3, sz + n.x * 0.3) || solidAt(sx - n.z * 0.3, sz - n.x * 0.3)) ? 0.72 : 1);
+            out = { s: steady.map(v => v * ao), f: fl.map(v => v * ao), ph };
+            cache.set(key, out); return out;
+        }
+        // a lit rectangle from corner p0 along u and v, cut into ~1 unit cells so the baked light has resolution
+        const V = (x, y, z) => new THREE.Vector3(x, y, z);
+        function quad(b, p0, u, v, n, col, uv = [0, 0, 1, 1], step = 1) {
+            const nu = Math.max(1, Math.ceil(u.length() / step - 0.01)), nv = Math.max(1, Math.ceil(v.length() / step - 0.01));
+            const flip = u.clone().cross(v).dot(n) < 0, c = new THREE.Color(col);
+            const vert = (i, j) => {
+                const a = i / nu, d = j / nv, p = p0.clone().addScaledVector(u, a).addScaledVector(v, d), L = bake(p.x, p.y, p.z, n);
+                b.pos.push(p.x, p.y, p.z); b.uv.push(uv[0] + (uv[2] - uv[0]) * a, uv[1] + (uv[3] - uv[1]) * d); b.col.push(c.r, c.g, c.b); b.lit.push(...L.s); b.flick.push(...L.f); b.ph.push(L.ph);
+            };
+            for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+                const t = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]];
+                if (flip) { [t[1], t[2]] = [t[2], t[1]]; [t[4], t[5]] = [t[5], t[4]]; }
+                t.forEach(q => vert(q[0], q[1]));
+            }
+        }
+        // a coloured (optionally textured / rotated) box; y is its bottom, like addVoxelBox
+        function box(x, y, z, w, h, d, col, o = {}) {
+            const b = bucket(o.tex || 'plain', o.detail !== undefined ? o.detail : Math.max(w, h, d) < 0.65);
+            const e = new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'), mid = V(x, y + h / 2, z);
+            const R = (a, b2, c) => V(a, b2, c).applyEuler(e);
+            const hw = w / 2, hh = h / 2, hd = d / 2;
+            [[[-hw, -hh, hd], [w, 0, 0], [0, h, 0], [0, 0, 1]], [[hw, -hh, -hd], [-w, 0, 0], [0, h, 0], [0, 0, -1]], [[hw, -hh, hd], [0, 0, -d], [0, h, 0], [1, 0, 0]], [[-hw, -hh, -hd], [0, 0, d], [0, h, 0], [-1, 0, 0]], [[-hw, hh, hd], [w, 0, 0], [0, 0, -d], [0, 1, 0]], [[-hw, -hh, -hd], [w, 0, 0], [0, 0, d], [0, -1, 0]]].forEach(([p, u, v, n]) => quad(b, R(...p).add(mid), R(...u), R(...v), R(...n), col, [0, 0, 1, 1], 1.1));
+        }
+        // flat picture on a wall (ry = the way it faces) or on the floor
+        function wallPic(key, x, y, z, ry, w, h, roll = 0, col = 0xffffff) {
+            const e = new THREE.Euler(0, ry, roll, 'YXZ'), R = (a, b, c) => V(a, b, c).applyEuler(e);
+            quad(bucket(key), R(-w / 2, -h / 2, 0).add(V(x, y, z)), R(w, 0, 0), R(0, h, 0), R(0, 0, 1), col, [0, 0, 1, 1], 0.8);
+        }
+        function floorPic(key, x, z, w, d, ry = 0, y = 0.02) {
+            const e = new THREE.Euler(0, ry, 0), R = (a, b, c) => V(a, b, c).applyEuler(e);
+            quad(bucket(key), R(-w / 2, 0, d / 2).add(V(x, y, z)), R(w, 0, 0), R(0, 0, -d), V(0, 1, 0), 0xffffff, [0, 0, 1, 1], 0.8);
+        }
+        const solid = (x, z, w, d, h = H, y = 0) => colliders.push({ minX: x - w / 2, maxX: x + w / 2, minY: y, maxY: y + h, minZ: z - d / 2, maxZ: z + d / 2, isJumpPad: false });
+
+        function build() {
+            seed = 1987; rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            plan(); buckets = new Map(); cache.clear(); lamps = [];
+            const pick = a => a[Math.floor(rand() * a.length)];
+            if (!texes) {
+                texes = { wall0: wallTex(0), wall1: wallTex(1), wall2: wallTex(2), wall3: wallTex(3), floor0: floorTex(0), floor1: floorTex(1), floor2: floorTex(2), ceil0: ceilTex(0), ceil1: ceilTex(1), ceil2: ceilTex(2), door0: doorTex('#5d6e62'), door1: doorTex('#6b5138'), door2: doorTex('#70756f'), wood: woodTex(), plain: canvasTex(2, 2, g => px(g, 0, 0, 2, 2, '#fff')), blood0: splatTex(0), blood1: splatTex(1), blood2: splatTex(2), web: webTex(), paper: paperTex() };
+                const txt = { dont: [['DON\u2019T LET', 'THEM IN'], '#b8140e', null, true], nurses: [['THE NURSES LIE'], '#b8140e', null, true], run: [['RUN'], '#b8140e', null, true], noway: [['NO WAY OUT'], '#b8140e', null, true], help: [['HELP US'], '#a4100c', null, true], quiet: [['THEY HEAR YOU'], '#141414', null, true],
+                    emerg: [['EMERGENCY ENTRANCE'], '#f0e6d8', '#7c1d18'], recep: [['RECEPTION'], '#dfe8df', '#24463f'], wait: [['WAITING ROOM'], '#dfe8df', '#24463f'], surg: [['SURGERY'], '#dfe8df', '#24463f'], morg: [['MORGUE'], '#dfe8df', '#24463f'], wardA: [['\u2190 WARD A'], '#dfe8df', '#24463f'], wardB: [['WARD B \u2192'], '#dfe8df', '#24463f'], quar: [['QUARANTINE', 'DO NOT ENTER'], '#141408', '#b59422'], exit: [['EXIT'], '#b9ffd0', '#0d5a2a'] };
+                for (const k in txt) texes['t_' + k] = textTex(...txt[k]);
+                for (let i = 0; i < 12; i++) texes['n' + i] = textTex([String(101 + i * 3)], '#1b1b1b', '#b9b49a');
+                const clear = /^(blood|web|t_(dont|nurses|run|noway|help|quiet))/;
+                mats = {}; for (const k in texes) mats[k] = litMat(texes[k], clear.test(k));
+            }
+
+            // ---- lamps (baked). flicker = phase ----
+            const lamp = (x, z, hex, p, r, flicker, y = H - 0.5) => { const c = new THREE.Color(hex); lamps.push({ x, y, z, c: [c.r, c.g, c.b], p, r, flicker }); };
+            const at = (c, r) => [O + c * T, O + r * T];   // tile corner -> world
+            const fixtures = [];
+            const tube = (c, r, mode, ry = 0, hex = 0xcfe8d8, p = 1.05) => { const [x, z] = at(c, r); fixtures.push({ x, z, mode, ry, hex }); if (mode !== 'dead') lamp(x, z, hex, p, 11, mode === 'flick' ? rand() * 9 : undefined, H - 0.45); };
+            // waiting room: cold moonlight leaking through the boards, one dying tube, the vending machine
+            lamp(-3, 33.6, 0x6f9cff, 1.5, 17, undefined, 2.6); lamp(3, 33.6, 0x6f9cff, 1.2, 15, undefined, 1.4);
+            tube(18, 29, 'flick', 0, 0xd8ffe8, 1.2); tube(13, 26, 'dead'); tube(23, 32, 'on', 0, 0xffc890, 0.6);
+            lamp(14.6, 21, 0x35d0c0, 0.7, 7, undefined, 1.8); lamp(0, 13.2, 0x58c890, 0.6, 7, undefined, 1.7);
+            // halls
+            tube(13, 20, 'flick', 1); tube(9, 14, 'on', 1, 0x9fc8b8, 0.8); tube(16, 9, 'flick', 1); tube(22, 4, 'on', 1, 0xcfe8d8, 0.9); tube(12, 2, 'flick'); tube(19, 2, 'dead');
+            tube(23, 21, 'on', 1, 0xc8d8a8, 0.75); tube(29, 17, 'flick', 1); tube(24, 14, 'dead'); tube(27, 10, 'on', 0, 0xff6a50, 0.9); tube(31, 5, 'flick', 1);
+            tube(7, 29, 'on', 0, 0xc8d8a8, 0.7); tube(2, 16, 'flick', 1); tube(5, 7, 'dead', 1); tube(8, 4, 'on', 0, 0x9fc8b8, 0.8); tube(3, 22, 'dead');
+            tube(29, 28, 'flick'); tube(34, 16, 'on', 1, 0x9fc8b8, 0.85); tube(33, 23, 'dead');
+            // operating theatre, morgue, peek rooms
+            const [ox, oz] = at(18, 19); lamp(ox, oz, 0xfff0d0, 1.7, 8, undefined, 2.7); lamp(ox - 3, oz - 5, 0xff3020, 0.9, 9, 2.2, 2.4);
+            const [mx, mz] = at(10, 8); lamp(mx, mz, 0x80d8ff, 1.15, 12, 6.3, 3.4);
+            const peeks = [[19, 10.5, 1, 0x9cff9c], [26, 17, 1, 0xff5540], [5.5, 16, -1, 0xd8e8ff], [8, 24.5, -1, 0xffd890], [27.5, 24.5, 1, 0x80d8ff], [27.5, 7, 0, 0xff5540]];
+            peeks.forEach(([c, r, , hex], i) => { const [x, z] = at(c, r); lamp(x, z, hex, 0.95, 6.5, i % 2 ? i * 1.7 : undefined, 3.2); });
+            const gates = [[16.0, 1, 0, 1], [1, 16.5, 1, 0], [35, 16.5, -1, 0], [32, 6, -1, 0], [7, 8, 1, 0], [2, 21.9, 1, 0]].map(([c, r, nx, nz]) => { const [x, z] = at(c, r); return { x, z, nx, nz }; });
+            gates.pop();
+            gates.forEach(g => lamp(g.x + g.nx * 0.8, g.z + g.nz * 0.8, 0xff2010, 0.8, 6, undefined, 1.6));
+
+            // ---- shell: floor, ceiling, walls ----
+            const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                const t = tile(c, r); if (t === '#') continue;
+                const [x, z] = at(c, r);
+                quad(bucket(pick(['floor0', 'floor0', 'floor0', 'floor1', 'floor2'])), V(x, 0, z + T), V(T, 0, 0), V(0, 0, -T), V(0, 1, 0), t === 'M' ? 0xa8c8d0 : t === 'O' ? 0xb8d8c8 : 0xffffff, [0, 0, 1, 1], 0.67);
+                quad(bucket(pick(['ceil0', 'ceil0', 'ceil0', 'ceil1', 'ceil2'])), V(x, H, z), V(T, 0, 0), V(0, 0, T), V(0, -1, 0), 0xffffff, [0, 0, 1, 1], 1);
+                DIRS.forEach(([dc, dr]) => {
+                    if (tile(c + dc, r + dr) !== '#') return;
+                    const n = V(-dc, 0, -dr), u = V(Math.abs(dr) * T, 0, Math.abs(dc) * T), p0 = V(x + (dc > 0 ? T : 0), 0, z + (dr > 0 ? T : 0));
+                    quad(bucket(pick(['wall0', 'wall0', 'wall0', 'wall0', 'wall1', 'wall1', 'wall3', 'wall3', 'wall2'])), p0, u, V(0, H, 0), n, 0xffffff, [0, 0, 1, 1], 0.7);
+                });
+                if (t === 'P' || t === 'V') solid(x + 1, z + 1, T, T);
+            }
+            // wall colliders, merged into long boxes
+            const used = new Set();
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                const free = (a, b) => tile(a, b) === '#' && !used.has(a + ',' + b);
+                if (!free(c, r)) continue;
+                let w = 1; while (c + w < N && free(c + w, r)) w++;
+                let h = 1; while (r + h < N && Array.from({ length: w }, (_, i) => free(c + i, r + h)).every(Boolean)) h++;
+                for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used.add((c + i) + ',' + (r + j));
+                const [x, z] = at(c, r); solid(x + w, z + h, w * T, h * T);
+            }
+            colliders.push({ minX: -38, maxX: 38, minY: H, maxY: H + 8, minZ: -38, maxZ: 38, ceil: true });
+
+            // ---- ceiling lamps, pipes, wires ----
+            const glows = [];
+            const glow = (x, y, z, w, h, d, hex, ry = 0, rz = 0, phase) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: hex })); m.position.set(x, y, z); m.rotation.set(0, ry, rz); arenaGroup.add(m);
+                if (phase !== undefined) { const base = new THREE.Color(hex); m.onBeforeRender = () => { const t = performance.now() / 1000, on = Math.sin(t * 2.3 + phase) + Math.sin(t * 17 + phase * 3) * Math.sin(t * 5.1 + phase) > -0.35; m.material.color.copy(base).multiplyScalar(on ? 1 : 0.15); }; }
+                return m;
+            };
+            fixtures.forEach(f => {
+                const ry = f.ry ? Math.PI / 2 : 0, li = lamps.find(l => l.x === f.x && l.z === f.z);
+                if (f.mode === 'dead') {   // torn off: hanging by one cable
+                    box(f.x, H - 1.15, f.z, 2.4, 0.16, 0.6, 0x565a52, { ry, rz: 0.55, detail: false }); box(f.x + (f.ry ? 0 : 1), H - 0.5, f.z - (f.ry ? 1 : 0), 0.04, 0.5, 0.04, 0x111111);
+                } else {
+                    box(f.x, H - 0.14, f.z, 2.6, 0.14, 0.8, 0x4a4e48, { ry, detail: false });
+                    glow(f.x, H - 0.17, f.z, 2.3, 0.06, 0.5, f.hex, ry, 0, li && li.flicker);
+                }
+            });
+            const pipeRun = (c0, r0, c1, r1, off) => { const [x0, z0] = at(c0, r0), [x1, z1] = at(c1, r1), along = Math.abs(x1 - x0) > Math.abs(z1 - z0), len = along ? x1 - x0 : z1 - z0; for (let s = 0; s < len; s += 4) { const l = Math.min(4, len - s), cx = along ? x0 + s + l / 2 : x0 + off, cz = along ? z0 + off : z0 + s + l / 2; box(cx, H - 0.42, cz, along ? l : 0.22, 0.22, along ? 0.22 : l, 0x5c4a3c, { detail: false }); box(cx, H - 0.46, cz, along ? 0.16 : 0.34, 0.46, along ? 0.34 : 0.16, 0x2a2d2e); } };
+            pipeRun(8, 12, 8, 20, 0.45); pipeRun(10, 1, 27, 1, 0.45); pipeRun(21, 13, 30, 13, 0.4); pipeRun(1, 10, 1, 23, 0.45); pipeRun(33, 9, 33, 24, 3.6); pipeRun(10, 24, 26, 24, 0.5);
+
+            // ---- blocked doors down every hall ----
+            const doors = [], wood = 0xb09a78;
+            const doorAt = (x, z, ry, style, num) => {
+                const f = V(Math.sin(ry), 0, Math.cos(ry)), s = V(f.z, 0, -f.x);
+                const P = (side, out) => [x + s.x * side + f.x * out, z + s.z * side + f.z * out];
+                const piece = (side, y, out, w, h, d, col, o = {}) => { const [a, b] = P(side, out); box(a, y, b, w, h, d, col, Object.assign({ ry }, o)); };
+                piece(-0.86, 0, 0.08, 0.14, 3.15, 0.18, 0x3b332a, { detail: false }); piece(0.86, 0, 0.08, 0.14, 3.15, 0.18, 0x3b332a, { detail: false }); piece(0, 3.05, 0.08, 1.86, 0.16, 0.18, 0x3b332a, { detail: false });
+                const dk = 'door' + Math.floor(rand() * 3);
+                if (style === 4) {   // forced half open: black gap, door leaning out of its frame
+                    wallPic('plain', x + f.x * 0.02, 1.52, z + f.z * 0.02, ry, 1.6, 3.04, 0, 0x020202);
+                    const [a, b] = P(-0.3, 0.1); wallPic(dk, a, 1.5, b, ry + 0.16, 1.1, 2.95, 0.04);
+                    const [e, g] = P(0.45, 0.05); wallPic('blood2', e, 1.55, g, ry, 0.5, 0.5, 0.5);
+                } else { const [a, b] = P(0, 0.04); wallPic(dk, a, 1.52, b, ry, 1.6, 3.04); }
+                { const [a, b] = P(0, 0.05); wallPic('n' + (num % 12), a, 3.45, b, ry, 0.9, 0.3); }
+                if (style === 0) [[0.75, 0.16], [1.55, -0.2], [2.35, 0.1]].forEach(([y, t]) => { piece(0, y, 0.17, 2.05, 0.24, 0.08, wood, { rz: t, tex: 'wood', detail: false }); [-0.9, 0.9].forEach(k => piece(k, y + 0.08 + Math.sin(t) * k, 0.22, 0.07, 0.07, 0.04, 0x202020)); });
+                if (style === 1) { [-1, 1].forEach(k => { for (let i = 0; i < 15; i++) { const q = i / 14; piece((q - 0.5) * 1.7, 1.45 + (q - 0.5) * k * 1.1 - Math.sin(q * 3.14) * 0.16, 0.16 + (k > 0 ? 0.03 : 0), 0.13, i % 2 ? 0.07 : 0.12, 0.05, 0x8d9294); } }); piece(0, 1.05, 0.21, 0.24, 0.26, 0.1, 0xb08d2e); piece(0, 1.3, 0.21, 0.16, 0.14, 0.04, 0x777777); }
+                if (style === 2) {   // barricade: tipped cabinet, chair and a mattress
+                    piece(-0.15, 0, 0.36, 1.7, 0.9, 0.55, 0x8a8c7c, { rz: 0.06, detail: false }); piece(0.35, 0.9, 0.33, 0.7, 0.12, 0.6, 0x2f5f58, { rz: -0.7 }); piece(0.3, 0.95, 0.3, 0.08, 0.8, 0.08, 0x555b5e, { rz: 0.9 });
+                    piece(-0.3, 0.9, 0.2, 0.9, 1.7, 0.22, 0xb8b39c, { rz: -0.22, detail: false }); piece(-0.3, 1.1, 0.33, 0.55, 0.5, 0.03, 0x5a1610, { rz: -0.22 });
+                }
+                if (style === 3) { [0.55, -0.55].forEach(t => piece(0, 1.5, 0.13 + t * 0.02, 2.2, 0.16, 0.02, 0xc8a41c, { rz: t, detail: false })); const [a, b] = P(0, 0.16); wallPic('t_quar', a, 1.5, b, ry, 1.3, 0.55, -0.06); }
+                if (rand() < 0.3) { const [a, b] = P(rand() - 0.5, 0.9); floorPic('blood' + (rand() < 0.5 ? 0 : 1), a, b, 1.4, 1.8, ry); }
+            };
+            let num = 0;
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                if (tile(c, r) !== '.') continue;
+                const [x, z] = at(c, r);
+                for (const [dc, dr] of DIRS) {
+                    if (tile(c + dc, r + dr) !== '#') continue;
+                    const dx = x + 1 + dc, dz = z + 1 + dr;
+                    if (doors.some(d => Math.hypot(d[0] - dx, d[1] - dz) < 6.4) || gates.some(g => Math.hypot(g.x - dx, g.z - dz) < 4)) continue;
+                    const ry = Math.atan2(-dc, -dr);
+                    doorAt(dx, dz, ry, [0, 1, 2, 0, 3, 4][num % 6], num); doors.push([dx, dz]); num++;
+                }
+            }
+
+            // ---- clutter along the walls (kept tight to the wall, so halls stay walkable) ----
+            const gurney = (x, z, ry, tipped) => {
+                const R = (a, c) => [x + Math.cos(ry) * a + Math.sin(ry) * c, z - Math.sin(ry) * a + Math.cos(ry) * c];
+                if (tipped) { box(x, 0.02, z, 2.3, 0.95, 0.14, 0x8c9294, { ry, rx: -0.25 }); [-0.9, 0.9].forEach(a => [0.2, 0.8].forEach(y => { const [p, q] = R(a, 0.35); box(p, y, q, 0.08, 0.08, 0.55, 0x555b5e, { ry }); const [s, t] = R(a, 0.62); box(s, y - 0.06, t, 0.18, 0.2, 0.1, 0x151515, { ry }); })); return; }
+                box(x, 0.72, z, 2.3, 0.1, 0.9, 0x8c9294, { ry, detail: false }); box(x, 0.82, z, 2.1, 0.16, 0.8, 0xbdb8a2, { ry, detail: false });
+                [-0.95, 0.95].forEach(a => [-0.32, 0.32].forEach(c => { const [p, q] = R(a, c); box(p, 0.14, q, 0.08, 0.6, 0.08, 0x666c6f, { ry }); box(p, 0, q, 0.16, 0.16, 0.16, 0x111111, { ry }); }));
+                const [p, q] = R(-0.3, 0); box(p, 0.98, q, 1.0, 0.03, 0.6, 0x5c120e, { ry, detail: false });
+            };
+            const wheelchair = (x, z, ry, tip = 0) => {
+                const R = (a, c) => [x + Math.cos(ry) * a + Math.sin(ry) * c, z - Math.sin(ry) * a + Math.cos(ry) * c];
+                box(x, 0.55, z, 0.75, 0.1, 0.7, 0x22282c, { ry, rz: tip, detail: false }); { const [p, q] = R(0, -0.36); box(p, 0.6, q, 0.75, 0.85, 0.1, 0x22282c, { ry, rz: tip, detail: false }); }
+                [-0.46, 0.46].forEach(a => { const [p, q] = R(a, -0.05); for (let i = 0; i < 4; i++) box(p, 0.42 - 0.34, q, 0.07, 0.68, 0.09, 0x80878a, { ry, rx: i * Math.PI / 4, detail: false }); const [s, t] = R(a * 0.8, 0.45); box(s, 0, t, 0.08, 0.6, 0.08, 0x80878a, { ry }); });
+            };
+            const ivStand = (x, z) => { box(x, 0, z, 0.55, 0.06, 0.08, 0x777d80); box(x, 0, z, 0.08, 0.06, 0.55, 0x777d80); box(x, 0, z, 0.06, 2.3, 0.06, 0x8b9194, { detail: true }); box(x, 2.28, z, 0.5, 0.05, 0.05, 0x8b9194); box(x + 0.2, 1.8, z, 0.24, 0.45, 0.1, 0x6a1a14); };
+            const debris = (x, z, s) => { for (let i = 0; i < 6; i++) { const w = 0.1 + rand() * 0.35 * s; box(x + (rand() - 0.5) * s, 0, z + (rand() - 0.5) * s, w, 0.05 + rand() * 0.18, 0.1 + rand() * 0.3, pick([0x8f8f7e, 0x5d5a4c, 0x6d3a2a]), { ry: rand() * 3, rz: rand() * 0.4, detail: true }); } };
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                if (tile(c, r) !== '.') continue;
+                const [x, z] = at(c, r), walls = DIRS.filter(([dc, dr]) => tile(c + dc, r + dr) === '#');
+                if (rand() < 0.45) floorPic('paper', x + 0.4 + rand() * 1.2, z + 0.4 + rand() * 1.2, 0.34, 0.44, rand() * 6, 0.025 + rand() * 0.01);
+                if (rand() < 0.07) floorPic('blood0', x + 1, z + 1, 1 + rand() * 1.4, 1 + rand() * 1.4, rand() * 6, 0.03);
+                if (!walls.length) continue;
+                const [dc, dr] = walls[0], wx = x + 1 + dc * 0.55, wz = z + 1 + dr * 0.55, along = dc ? Math.PI / 2 : 0, face = Math.atan2(-dc, -dr);
+                const busy = doors.some(d => Math.hypot(d[0] - (x + 1 + dc), d[1] - (z + 1 + dr)) < 1.6) || gates.some(g => Math.hypot(g.x - wx, g.z - wz) < 3);
+                if (walls.length >= 2 && rand() < 0.6) { const [ec, er] = walls[1]; if (ec * dc === 0 && er * dr === 0 && (ec !== -dc || er !== -dr)) { const cx = x + 1 + (dc + ec) * 0.99, cz = z + 1 + (dr + er) * 0.99; wallPic('web', cx - (dc + ec) * 0.42, H - 0.55, cz - (dr + er) * 0.42, Math.atan2(-(dc + ec), -(dr + er)) + Math.PI / 2, 1.2, -1.1); } }
+                if (busy) continue;
+                const roll = rand();
+                if (roll < 0.07) { gurney(wx, wz, along, rand() < 0.4); }
+                else if (roll < 0.11) wheelchair(wx, wz, face + rand() - 0.5);
+                else if (roll < 0.15) ivStand(wx + dc * 0.1, wz + dr * 0.1);
+                else if (roll < 0.29) debris(wx, wz, 1);
+                else if (roll < 0.34) box(wx - dc * 0.1, 0.0, wz - dr * 0.1, 1.5, 0.08, 1.0, 0x8f8f7e, { ry: rand() * 3, rz: 0.22, detail: false });
+                else if (roll < 0.40) wallPic('blood2', x + 1 + dc * 0.98, 1.2 + rand(), z + 1 + dr * 0.98, face, 0.6, 0.6, rand() - 0.5);
+                else if (roll < 0.43) { box(wx + dc * 0.36, 1.35, wz + dr * 0.36, 0.8, 0.9, 0.18, 0x7a221c, { ry: face, detail: false }); box(wx + dc * 0.26, 1.45, wz + dr * 0.26, 0.58, 0.68, 0.03, 0x0c1414, { ry: face }); }
+            }
+            // hanging wires and fallen ceiling panels
+            for (let i = 0; i < 46; i++) { const c = 1 + Math.floor(rand() * 34), r = 1 + Math.floor(rand() * 34); if (!'.W'.includes(tile(c, r))) continue; const [x, z] = at(c, r), l = 0.4 + rand() * 0.9, a = x + 0.4 + rand() * 1.2, b = z + 0.4 + rand() * 1.2; box(a, H - l, b, 0.04, l, 0.04, 0x0c0c0c, { rz: (rand() - 0.5) * 0.5, detail: true }); box(a + 0.12, H - l * 0.6, b, 0.03, l * 0.6, 0.03, 0x4a1a12, { rz: 0.3, detail: true }); if (i % 6 === 0) box(a, H - 0.45, b, 1.4, 0.07, 1.4, 0x77776a, { rz: 0.6, ry: rand() * 3, detail: false }); }
+
+            // ---- writing and signs on the walls: [text, tileCol, tileRow, wall side, width, y] ----
+            const onWall = (key, c, r, side, w, y = 2.3, roll = 0) => {
+                const [dc, dr] = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] }[side]; const [x, z] = at(c, r);
+                wallPic('t_' + key, x + 1 + dc * 0.76, y, z + 1 + dr * 0.76, Math.atan2(-dc, -dr), w, w * 0.3125, roll);
+            };
+            onWall('dont', 12, 21, 'w', 3, 2.2, 0.06); onWall('nurses', 9, 15.5, 'e', 3.6, 2.2, -0.04); onWall('run', 1, 14, 'w', 2.4, 2.1, 0.1); onWall('help', 16, 10, 'e', 2.8, 1.9, -0.08); onWall('quiet', 29, 18, 'e', 3.4, 2.4); onWall('noway', 34, 13, 'e', 3.4, 2.2, 0.05); onWall('dont', 17, 2, 'n', 3, 2.2); onWall('run', 31, 7, 'e', 2.4, 2);
+            const hang = (key, x, z, ry, w) => { [-w / 2 + 0.2, w / 2 - 0.2].forEach(k => box(x + Math.cos(ry) * k, H - 0.5, z - Math.sin(ry) * k, 0.04, 0.5, 0.04, 0x222222)); [0, Math.PI].forEach(t => wallPic('t_' + key, x + Math.sin(ry + t) * 0.03, H - 0.82, z + Math.cos(ry + t) * 0.03, ry + t, w, w * 0.22, 0)); };
+            hang('wardA', ...at(13, 23.4), 0, 2.8); hang('wardB', ...at(23, 23.4), 0, 2.8); hang('surg', ...at(14.4, 19), Math.PI / 2, 2.6); hang('surg', ...at(21.6, 20), Math.PI / 2, 2.6); hang('morg', ...at(9, 5.5), 0, 2.4); hang('morg', ...at(11, 11), 0, 2.4);
+
+            // ---- waiting room ----
+            // boarded-up main entrance on the south wall (z = 34)
+            const EZ = 34;
+            wallPic('plain', 0, 1.6, EZ - 0.02, Math.PI, 7, 3.2, 0, 0x0a1420);
+            const night = new THREE.MeshBasicMaterial({ color: 0x8fb4ff });
+            [[-2.6, 2.45, 1.5, 0.12, 0.05], [-1.2, 1.75, 1.1, 0.07, -0.03], [1.9, 2.1, 1.7, 0.1, -0.08], [2.4, 0.95, 0.9, 0.08, 0.04], [-2.1, 0.8, 1.3, 0.06, 0], [0.9, 2.75, 0.8, 0.1, 0.1]].forEach(([x, y, w, h, t]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), night); m.position.set(x, y, EZ - 0.05); m.rotation.set(0, Math.PI, t); arenaGroup.add(m);
+                const beam = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([V(x - w / 2, y, EZ - 0.3), V(x + w / 2, y, EZ - 0.3), V(x + w * 0.9, 0.05, EZ - 3 - y * 1.6), V(x - w / 2, y, EZ - 0.3), V(x + w * 0.9, 0.05, EZ - 3 - y * 1.6), V(x - w * 0.9, 0.05, EZ - 3 - y * 1.6)]), new THREE.MeshBasicMaterial({ color: 0x5f86d8, transparent: true, opacity: 0.075, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); arenaGroup.add(beam); });
+            [-3.6, 0, 3.6].forEach(x => box(x, 0, EZ - 0.2, 0.28, 3.4, 0.36, 0x2f3538, { detail: false })); box(0, 3.3, EZ - 0.2, 7.5, 0.24, 0.36, 0x2f3538, { detail: false });
+            [[-1.8, 0.35, 0.06], [1.8, 0.55, -0.1], [-1.7, 1.2, -0.14], [1.9, 1.45, 0.12], [-1.9, 2.05, 0.09], [1.7, 2.6, -0.05], [-1.6, 2.85, -0.08]].forEach(([x, y, t], i) => { box(x, y, EZ - 0.42 - (i % 2) * 0.03, 3.9, 0.34, 0.1, 0xa08a66, { rz: t, tex: 'wood' }); [-1.7, 1.7].forEach(k => box(x + k, y + 0.13 + Math.sin(t) * k, EZ - 0.5, 0.09, 0.09, 0.05, 0x151515)); });
+            box(0, 1.6, EZ - 0.55, 8.4, 0.3, 0.09, 0x8a7050, { rz: 0.36, tex: 'wood' }); box(0, 1.6, EZ - 0.62, 8.4, 0.3, 0.09, 0x8a7050, { rz: -0.36, tex: 'wood' });
+            for (let i = 0; i < 26; i++) { const q = i / 25; box(-1.6 + q * 3.2, 1.55 - Math.sin(q * 3.14) * 0.35, EZ - 0.72, 0.16, i % 2 ? 0.08 : 0.15, 0.07, 0x9aa0a2); }
+            box(0, 1.0, EZ - 0.75, 0.3, 0.32, 0.12, 0xb08d2e);
+            wallPic('t_emerg', 0, 3.85, EZ - 0.06, Math.PI, 5.2, 0.6); wallPic('t_noway', -7.4, 2.3, EZ - 0.04, Math.PI, 4.2, 1.35, 0.07);
+            // furniture dragged against the doors
+            const barricade = [[-4.6, 32.8, 1.3, 2.3, 0.9, 0x7a2a24], [4.5, 33, 2.4, 1.1, 0.9, 0x8a8c7c]];
+            barricade.forEach(([x, z, w, h, d, col]) => { box(x, 0, z, w, h, d, col, { ry: x > 0 ? 0.2 : -0.12, detail: false }); solid(x, z, w, d, h); });
+            box(-4.55, 0.6, 32.3, 0.8, 1.4, 0.05, 0x0b1c1c, { ry: -0.12 }); box(4.3, 1.1, 32.9, 1.3, 0.5, 0.8, 0x2f5f58, { rz: 0.35, ry: 0.4, detail: false }); gurney(1.9, 32.1, 0.25, true); gurney(-2.4, 32.4, -0.15, false);
+            // boarded windows either side of the entrance
+            [-11.5, 11.5].forEach(x => { wallPic('plain', x, 2.3, EZ - 0.02, Math.PI, 3.6, 1.8, 0, 0x1a2a48); [-1.9, 0, 1.9].forEach(k => box(x + k, 1.35, EZ - 0.08, 0.16, 1.95, 0.14, 0x3b332a)); [1.55, 2.15, 2.8].forEach((y, i) => box(x, y, EZ - 0.17 - i * 0.02, 4.1, 0.3, 0.08, 0x9a805c, { rz: [0.07, -0.11, 0.05][i] * (x > 0 ? 1 : -1), tex: 'wood' })); });
+            // reception desk with a smashed glass screen
+            const desk = (x, z, w, d) => { box(x, 0, z, w, 1.15, d, 0x6a513a, { tex: 'wood', detail: false }); box(x, 1.15, z, w + 0.25, 0.14, d + 0.25, 0xa9a690, { detail: false }); solid(x, z, w, d, 1.29); };
+            desk(0, 14.6, 7, 1.0); desk(-4, 13.4, 1.0, 1.4); desk(4, 13.4, 1.0, 1.4);
+            [-3.4, -1.1, 1.1, 3.4].forEach(x => box(x, 1.29, 14.9, 0.1, 1.35, 0.1, 0x555b5e, { detail: false })); box(0, 2.6, 14.9, 7, 0.1, 0.1, 0x555b5e, { detail: false });
+            const glass = new THREE.MeshBasicMaterial({ color: 0x9fd8d0, transparent: true, opacity: 0.11, depthWrite: false, side: THREE.DoubleSide });
+            [-2.25, 2.25].forEach(x => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), glass); m.position.set(x, 1.95, 14.9); arenaGroup.add(m); });
+            wallPic('t_recep', 0, 3.05, 15.05, 0, 3.4, 0.62); box(0, 2.7, 14.9, 3.6, 0.7, 0.1, 0x1d2422, { detail: false });
+            box(-0.4, 1.29, 14.3, 0.9, 0.7, 0.15, 0x111416, { ry: 0.2 }); glow(-0.4 + 0.015, 1.64, 14.39, 0.74, 0.5, 0.03, 0x2c7a5a, 0.2, 0, 4.1);
+            box(1.7, 1.29, 14.5, 0.35, 0.16, 0.45, 0x8b1a14); box(-2.3, 1.29, 14.6, 0.5, 0.08, 0.6, 0xc9c4a8, { ry: 0.6 });
+            // rows of bolted waiting chairs, some ripped up
+            const seat = (x, z, ry, col, fallen) => {
+                const R = (a, c) => [x + Math.cos(ry) * a + Math.sin(ry) * c, z - Math.sin(ry) * a + Math.cos(ry) * c];
+                if (fallen) { box(x, 0.05, z, 0.9, 0.14, 0.8, col, { ry, rz: 1.2, detail: false }); box(x + 0.4, 0.05, z + 0.3, 0.9, 0.14, 0.9, col, { ry: ry + 0.8, detail: false }); return; }
+                box(x, 0.55, z, 0.86, 0.13, 0.8, col, { ry, detail: false }); const [a, b] = R(0, 0.4); box(a, 0.7, b, 0.86, 0.85, 0.12, col, { ry, rx: 0.1, detail: false });
+                const [p, q] = R(0, 0.05); box(p, 0, q, 0.1, 0.55, 0.1, 0x555b5e, { ry, detail: true });
+            };
+            [[-12, 21], [-12, 27], [7, 21], [7, 27]].forEach(([x0, z], k) => {
+                for (let i = 0; i < 5; i++) seat(x0 + i * 1.05, z + (rand() - 0.5) * 0.15, (rand() - 0.5) * 0.14, [0x3f6b62, 0x7a4a2a][k % 2], rand() < 0.18);
+                box(x0 + 2.1, 0.42, z + 0.05, 5.3, 0.1, 0.14, 0x555b5e, { detail: false }); solid(x0 + 2.1, z + 0.1, 5.3, 0.9, 0.75);
+            });
+            seat(-3, 23, 2.1, 0x3f6b62, true); seat(3.6, 29, -1, 0x7a4a2a, true); seat(-6, 30.5, 0.7, 0x3f6b62, true);
+            wheelchair(3.2, 19.5, 2.4); wheelchair(-13.5, 31, 0.6, 0.5); ivStand(5, 24.5); ivStand(-6.5, 17); gurney(-13, 16, Math.PI / 2, false); solid(-13, 16, 0.9, 2.3, 1);
+            // vending machine, water cooler, dead plants, TV, clock, pillars
+            box(15.2, 0, 21, 1.2, 2.7, 1.8, 0x1f4c56, { detail: false }); glow(14.57, 1.7, 20.8, 0.04, 1.5, 1.0, 0x2a8a84, 0, 0, 1.3); solid(15.2, 21, 1.2, 1.8, 2.7);
+            for (let i = 0; i < 12; i++) box(14.52, 1.1 + Math.floor(i / 4) * 0.45, 20.4 + (i % 4) * 0.27, 0.05, 0.22, 0.14, pick([0x8b1a14, 0xb08d2e, 0x27506a]));
+            [[-15, 23], [15, 30]].forEach(([x, z]) => { box(x, 0, z, 0.8, 0.8, 0.8, 0x6a3a28, { detail: false }); for (let i = 0; i < 6; i++) box(x + (rand() - 0.5) * 0.4, 0.8, z + (rand() - 0.5) * 0.4, 0.05, 0.5 + rand() * 0.8, 0.05, 0x3a2e18, { rz: (rand() - 0.5) * 1.1, detail: true }); solid(x, z, 0.8, 0.8, 0.8); });
+            box(-15.75, 2.4, 29, 0.3, 1.2, 2, 0x0e1112, { detail: false }); wallPic('plain', -15.58, 3, 29, Math.PI / 2, 1.7, 0.95, 0, 0x22302e);
+            wallPic('plain', 15.97, 3.2, 29, -Math.PI / 2, 0.9, 0.9, Math.PI / 4, 0xd8d4c0); box(15.93, 3.2, 29, 0.03, 0.34, 0.04, 0x111111); box(15.93, 3.18, 28.86, 0.03, 0.04, 0.28, 0x111111);
+            [[-8, 18], [8, 18]].forEach(([x, z]) => { box(x, 0, z, 1.1, H, 1.1, 0x8d917f, { detail: false }); box(x, 0, z, 1.24, 1.4, 1.24, 0x42584f, { detail: false }); solid(x, z, 1.1, 1.1); });
+            wallPic('blood2', -8.57, 1.7, 18.2, -Math.PI / 2, 0.8, 0.8, -0.4);
+            wallPic('t_wait', -15.96, 3.4, 20, Math.PI / 2, 3.6, 0.7);
+            for (let i = 0; i < 70; i++) floorPic('paper', -15 + rand() * 30, 13.5 + rand() * 19, 0.34, 0.44, rand() * 6, 0.025 + rand() * 0.012);
+            for (let i = 0; i < 12; i++) debris(-14.5 + rand() * 29, 14 + rand() * 18, 1.3);
+            floorPic('blood1', 1.4, 27, 1.6, 6.5, 0.12, 0.032); floorPic('blood1', 2.6, 21.2, 1.5, 6, -0.42, 0.033); floorPic('blood0', 0.8, 31, 2.6, 2.6, 1, 0.034);
+            // exit signs
+            [[-11, 12.05], [11, 12.05]].forEach(([x, z]) => { box(x, 3.5, z + 0.05, 1.5, 0.5, 0.1, 0x0c2a18, { detail: false }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.42), new THREE.MeshBasicMaterial({ map: texes.t_exit })); m.position.set(x, 3.75, z + 0.11); arenaGroup.add(m); });
+
+            // ---- operating theatre ----
+            box(ox, 0, oz, 0.9, 0.85, 0.9, 0x555b5e, { detail: false }); box(ox, 0.85, oz, 1.6, 0.2, 3, 0x8c9294, { detail: false }); box(ox, 1.05, oz - 0.1, 1.3, 0.12, 2.4, 0x6e1410, { detail: false }); solid(ox, oz, 1.6, 3, 1.1);
+            box(ox, H - 0.9, oz, 0.14, 0.9, 0.14, 0x777d80, { detail: false }); box(ox, H - 1.15, oz, 1.8, 0.28, 1.8, 0x9aa0a2, { detail: false }); glow(ox, H - 1.18, oz, 1.4, 0.05, 1.4, 0xfff0d0, 0, 0, undefined);
+            [[-2.6, -3], [2.6, 2.6]].forEach(([a, b]) => { box(ox + a, 0.9, oz + b, 1.2, 0.08, 0.8, 0x9aa0a2, { detail: false }); box(ox + a, 0, oz + b, 0.1, 0.9, 0.1, 0x666c6f, { detail: false }); for (let i = 0; i < 6; i++) box(ox + a - 0.45 + i * 0.18, 0.98, oz + b, 0.05, 0.04, 0.45, 0xc8ced0, { ry: rand() * 0.5 }); });
+            ivStand(ox - 1.6, oz - 1.4); ivStand(ox + 1.7, oz - 0.5);
+            box(ox + 3.4, 0, oz - 4.6, 1.0, 1.6, 0.9, 0x3f6b62, { detail: false }); glow(ox + 2.88, 1.25, oz - 4.6, 0.04, 0.45, 0.6, 0x2cff80, 0, 0, 0.4); solid(ox + 3.4, oz - 4.6, 1, 0.9, 1.6);
+            floorPic('blood0', ox + 0.6, oz + 1, 4, 4, 0.5); floorPic('blood1', ox - 2.5, oz - 0.2, 1.4, 4.5, Math.PI / 2, 0.031);
+
+            // ---- morgue: drawer wall on the east side, slabs under sheets ----
+            const [ex, ez] = at(13, 6);
+            for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+                const z = ez + 0.9 + i * 2, y = 0.15 + j * 1.15, open = (i === 1 && j === 1) || (i === 3 && j === 0);
+                if (i === 2 && j === 0) continue;
+                box(ex - 0.28, y, z, 0.56, 1.05, 1.85, 0x7d868a, { detail: false }); box(ex - 0.58, y + 0.1, z, 0.05, 0.85, 1.65, open ? 0x050606 : 0x656e72, { detail: false }); box(ex - 0.63, y + 0.45, z + 0.5, 0.06, 0.1, 0.35, 0x222222);
+                if (open) { box(ex - 1.5, y + 0.2, z, 1.9, 0.1, 1.3, 0x8c9294, { detail: false }); box(ex - 1.5, y + 0.3, z, 1.7, 0.28, 0.75, 0xbcb8a4, { detail: false }); box(ex - 2.4, y + 0.32, z, 0.12, 0.3, 0.5, 0x8d7a6a); }
+            }
+            solid(ex - 0.4, ez + 4, 0.8, 8, 3.6);
+            [[-19.5, mz - 1.5], [-15.5, mz + 1]].forEach(([x, z]) => { box(x, 0, z, 0.5, 0.85, 1.6, 0x555b5e, { detail: false }); box(x, 0.85, z, 1.3, 0.14, 2.8, 0x8c9294, { detail: false }); box(x, 0.99, z, 1.0, 0.3, 2.3, 0xbcb8a4, { detail: false }); box(x, 1.29, z - 0.8, 0.55, 0.18, 0.55, 0xbcb8a4, { detail: false }); box(x + 0.72, 0.75, z - 0.2, 0.14, 0.14, 0.8, 0x8d7a6a); box(x, 1.29, z + 0.1, 0.5, 0.03, 0.5, 0x5c120e); solid(x, z, 1.3, 2.8, 1.3); });
+            floorPic('blood1', mx + 1, mz + 3, 1.4, 6, 0.1);
+
+            // ---- the sealed rooms, seen through broken windows ----
+            const windows = [[20, 9, 'w', 0], [27, 16, 'w', 1], [3, 15, 'e', 2], [6, 24, 'e', 3], [29, 24, 'w', 4], [26, 8, 'n', 5]];
+            windows.forEach(([c, r, side, k]) => {
+                // the frame stands on the corridor edge of the V tiles
+                const along = side === 'n', [x0, z0] = at(c, r);
+                const edgeX = side === 'w' ? x0 + T - 0.15 : side === 'e' ? x0 + 0.15 : x0 + 2, edgeZ = along ? z0 + T - 0.15 : z0 + 2;
+                const P = (a, y, w, h, t, col, o = {}) => box(along ? edgeX + a : edgeX, y, along ? edgeZ : edgeZ + a, along ? w : t, h, along ? t : w, col, o);
+                const ry = along ? 0 : (side === 'w' ? Math.PI / 2 : -Math.PI / 2);
+                P(0, 0, 4, 0.7, 0.3, 0x5f7a6c, { detail: false }); P(0, 3.0, 4, H - 3.0, 0.3, 0x8f927d, { detail: false }); P(0, 0.7, 4.0, 0.12, 0.46, 0x4a3b2c, { detail: false }); P(0, 2.9, 4, 0.12, 0.4, 0x4a3b2c, { detail: false });
+                [-1.92, 0, 1.92].forEach(a => P(a, 0.82, 0.14, 2.1, 0.36, 0x4a3b2c, { detail: false }));
+                const out = 0.2, fx = along ? 0 : (side === 'w' ? out : -out), fz = along ? out : 0;
+                if (k % 2 === 0) [[1.85, 0.12], [2.55, -0.09]].forEach(([y, t]) => wallPic('wood', edgeX + fx, y, edgeZ + fz, ry, 4.1, 0.26, t, 0xa89270));
+                else [-1.3, -0.65, 0.65, 1.3].forEach(a => P(a, 0.82, 0.07, 2.1, 0.07, 0x6f7578));
+                // jagged glass left standing in the frame
+                [[-1.75, 0.34], [-1.55, 0.18], [-0.2, 0.22], [0.2, 0.4], [0.42, 0.16], [1.68, 0.28]].forEach(([a, h], i) => P(a, 0.82, 0.09, h, 0.03, 0x3f5856, { [along ? 'rz' : 'rx']: (i % 3 - 1) * 0.22, detail: false }));
+                if (k === 1 || k === 3) wallPic('blood2', edgeX + fx, 0.42, edgeZ + fz + (along ? 0 : -1), ry, 0.7, 0.7, 0.3);
+            });
+            // what's inside: beds, a shrouded body, a lone figure, a child's chair...
+            const bedIn = (x, z, ry, body) => { box(x, 0.35, z, 2.4, 0.22, 1.2, 0x555b5e, { ry, detail: false }); box(x, 0.57, z, 2.3, 0.22, 1.1, 0xb8b39c, { ry, detail: false }); const c = Math.cos(ry), s = Math.sin(ry); [-1.05, 1.05].forEach(a => [-0.48, 0.48].forEach(d => box(x + c * a + s * d, 0, z - s * a + c * d, 0.09, 0.35, 0.09, 0x2a2e30, { ry }))); box(x + c * 0.88, 0.79, z - s * 0.88, 0.45, 0.14, 0.75, 0xd6d2c0, { ry }); [-0.62, 0.62].forEach(d => box(x + s * d, 0.95, z + c * d, 1.8, 0.07, 0.05, 0x6f7578, { ry, detail: false })); box(x - c * 1.18, 0, z + s * 1.18, 0.1, 1.05, 1.2, 0x6b4a35, { ry, detail: false }); box(x + c * 1.2, 0, z - s * 1.2, 0.1, 1.5, 1.2, 0x6b4a35, { ry, detail: false }); if (body) { box(x - c * 0.1, 0.79, z + s * 0.1, 1.7, 0.34, 0.6, 0xc6c2ae, { ry, detail: false }); box(x + c * 0.85, 0.79, z - s * 0.85, 0.4, 0.34, 0.44, 0xc6c2ae, { ry }); } else box(x - c * 0.3, 0.79, z + s * 0.3, 1.2, 0.04, 0.9, 0x5c120e, { ry, detail: false }); };
+            { const [x, z] = at(19, 10.3); bedIn(x - 0.4, z + 0.6, Math.PI / 2, true); ivStand(x + 0.8, z - 0.4); }
+            { const [x, z] = at(26, 17); bedIn(x - 0.6, z, Math.PI / 2, false); wallPic('t_help', x - 1.95, 2.2, z, Math.PI / 2, 2.6, 0.9, 0.1); }
+            { const [x, z] = at(5.5, 16); bedIn(x + 0.3, z - 1, 0.2, false); // someone standing in the corner, facing the wall
+              box(x - 1.3, 0, z + 0.5, 0.5, 1.0, 0.35, 0x151a1a, { detail: false }); box(x - 1.3, 1.0, z + 0.5, 0.7, 0.9, 0.4, 0x8f968c, { detail: false }); box(x - 1.3, 1.9, z + 0.5, 0.5, 0.5, 0.5, 0x6f8a66, { rz: 0.25, detail: false }); }
+            { const [x, z] = at(8, 24.5); wheelchair(x, z, Math.PI / 2); floorPic('blood0', x, z, 2.4, 2.4, 2); }
+            { const [x, z] = at(28, 24.5); bedIn(x, z - 1, 0, true); bedIn(x, z + 1.4, 0, true); }
+            { const [x, z] = at(27.5, 7); box(x, 2.4, z - 0.4, 0.05, H - 2.4, 0.05, 0x111111); box(x, 2.1, z - 0.4, 0.5, 0.3, 0.5, 0x2a2e2a); bedIn(x, z - 0.9, 0.1, false); wheelchair(x - 1.6, z + 0.2, 0.5, 1.4); }
+
+            // ---- monster holes smashed through the walls ----
+            gates.forEach(g => {
+                const ry = Math.atan2(g.nx, g.nz), sx = g.nz, sz = -g.nx;
+                wallPic('plain', g.x + g.nx * 0.04, 1.6, g.z + g.nz * 0.04, ry, 2.8, 3.2, 0, 0x000000);
+                for (let i = 0; i < 26; i++) { const a = i / 25 * Math.PI, rx = Math.cos(a) * 1.55, ry2 = Math.sin(a) * 1.5; const y = 1.7 + ry2 + (rand() - 0.5) * 0.25; box(g.x + sx * rx + g.nx * 0.12, y - 0.2, g.z + sz * rx + g.nz * 0.12, 0.4, 0.4, 0.3, pick([0x3a2820, 0x55564c, 0x2a201a, 0x44332a]), { ry, rz: rand() * 2, detail: false }); }
+                [-1.55, 1.55].forEach(k => { for (let y = 0; y < 1.6; y += 0.4) box(g.x + sx * k + g.nx * 0.12, y, g.z + sz * k + g.nz * 0.12, 0.4 + rand() * 0.3, 0.4, 0.3, pick([0x3a2820, 0x55564c, 0x2a201a, 0x44332a]), { ry, rz: rand() - 0.5, detail: false }); });
+                const eye = new THREE.MeshBasicMaterial({ color: 0xff2a10 }); [-0.18, 0.18].forEach(k => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.05), eye); m.position.set(g.x + sx * (k + 0.5) + g.nx * 0.08, 1.9, g.z + sz * (k + 0.5) + g.nz * 0.08); arenaGroup.add(m); m.onBeforeRender = () => { m.material.opacity = 1; }; });
+                debris(g.x + g.nx * 0.9, g.z + g.nz * 0.9, 1.6); floorPic('blood1', g.x + g.nx * 2, g.z + g.nz * 2, 1.4, 3.6, ry, 0.033);
+            });
+
+            // ---- assemble the merged meshes ----
+            buckets.forEach(b => {
+                const g = new THREE.BufferGeometry();
+                [['position', b.pos, 3], ['uv', b.uv, 2], ['color', b.col, 3], ['lit', b.lit, 3], ['flick', b.flick, 3], ['ph', b.ph, 1]].forEach(([n, a, k]) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)));
+                g.computeBoundingSphere();
+                const m = new THREE.Mesh(g, mats[b.key]); m.userData.detail = b.detail; m.onBeforeRender = () => { uT.value = performance.now() / 1000; }; arenaGroup.add(m);
+                if (!b.detail && !mats[b.key].transparent) arenaMeshes.push(m);
+            });
+            buckets = null; cache.clear();
+
+            // a few real lights so monsters and weapons are lit where the lamps are
+            [[0, 31, 0x6f9cff, 0.9, 16], [0, 22, 0xd8ffe8, 0.8, 15], [ox, oz, 0xff8a70, 0.8, 12], [mx, mz, 0x80d8ff, 0.8, 13], [-4, -32, 0x9fc8b8, 0.7, 18], [20, -16, 0xff6a50, 0.7, 18], [-31, -4, 0x9fc8b8, 0.7, 18], [31, -4, 0x9fc8b8, 0.7, 18]].forEach(([x, z, c, p, d]) => { const l = new THREE.PointLight(c, p, d); l.position.set(x, 3.2, z); arenaGroup.add(l); });
+
+            // monsters path on the tile plan itself (tiles line up with the 2 unit nav grid)
+            NAV_EXTRA = () => {
+                NAV.blocked.fill(1);
+                for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!'#PV'.includes(grid[r][c])) { const [x, z] = at(c, r); NAV.blocked[navIdx(x + 1, z + 1)] = 0; }
+                colliders.forEach(k => {   // only furniture that fills most of a tile blocks it
+                    if (k.ceil || k.maxY < 0.7 || k.maxY >= H) return;
+                    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const [x, z] = at(c, r); const w = Math.min(k.maxX, x + T) - Math.max(k.minX, x), d = Math.min(k.maxZ, z + T) - Math.max(k.minZ, z); if (w > 0 && d > 0 && w * d > 1.3) NAV.blocked[navIdx(x + 1, z + 1)] = 1; }
+                });
+            };
+            api.gates = gates.map(g => new THREE.Vector3(g.x + g.nx * 1.4, 1, g.z + g.nz * 1.4));
+        }
+        const api = { build, gates: [], grid: () => grid };
+        return api;
+    })();
 
     function buildThemedArena(theme = 'pool') {
         arenaGroup.userData.lobby = false;
@@ -3936,98 +4424,9 @@
             extra: (bb, dd) => { bb(0, 30, 6, 1.2, 2, M.crate); dd(0, -35.4, 10, 3, 0.3, glow(0xffd54f), 3); }
         });
         L.hospital = () => {
-            const BG = 0x07100f;
-            const grime = K(0x6f7f76), dirty = K(0xb9b7a4), rust = K(0x6b4a35), steel = K(0x5d6a70), teal = K(0x2f5f58), dark = K(0x1a2022), paper = K(0xcfc9b0);
-            const blood = new THREE.MeshLambertMaterial({ color: 0x6e0b0b, emissive: 0x240202 });
-            const sign = (text, x, y, z, ry, w, color, bg) => {
-                const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
-                if (bg) { g.fillStyle = bg; g.fillRect(0, 0, 512, 128); }
-                g.font = 'bold 62px Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, 256, 60, 490);
-                if (!bg) for (let i = 0; i < 9; i++) g.fillRect(60 + rnd() * 390, 80, 5, 14 + rnd() * 34);
-                const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
-                m.position.set(x, y, z); m.rotation.y = ry; arenaGroup.add(m);
-            };
-            const flicker = (x, y, z, hex, power, dist, phase) => {
-                const l = new THREE.PointLight(hex, power, dist); l.position.set(x, y - 0.6, z); arenaGroup.add(l);
-                const tube = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.2, 0.8), new THREE.MeshBasicMaterial({ color: hex })); tube.position.set(x, y + 0.15, z); tube.frustumCulled = false; arenaGroup.add(tube);
-                tube.onBeforeRender = () => { const t = performance.now() / 1000 + phase; l.intensity = Math.sin(t * 2.3) + Math.sin(t * 17) * Math.sin(t * 5.1) > -0.35 ? power : power * 0.08; };
-            };
-            const tile = K(0x3f6b62), wood = K(0x4a3728), sheet = K(0xc9c6b4), black = K(0x101314);
-            const solids = [];
-            // q(sx, sz) builds one quadrant: u = distance from centre along x, v = along z
-            const quad = (sx, sz) => ({
-                s: (u, v, w, h, d, m, y = 0) => { b(sx * u, sz * v, w, h, d, m, y); if (y < 1) solids.push([sx * u, sz * v, w, d]); },
-                d: (u, v, w, h, d, m, y = 0) => deco(sx * u, sz * v, w, h, d, m, y), sx, sz
-            });
-            const splat = (x, z, s) => { deco(x, z, s, 0.02, s * 0.7, blood, 0.02); for (let i = 0; i < 4; i++) deco(x + (rnd() - 0.5) * s * 2, z + (rnd() - 0.5) * s * 2, 0.3, 0.02, 0.3, blood, 0.03); };
-            // every piece of furniture is built to the same scale: player eye 1.55, door 5, ceiling 8
-            const bed = (q, u, v) => {
-                q.s(u, v, 3.2, 0.25, 1.5, steel, 0.45);
-                [-1.5, 1.5].forEach(a => [-0.65, 0.65].forEach(c => q.d(u + a, v + c, 0.14, 0.45, 0.14, steel)));
-                q.d(u, v, 3, 0.25, 1.4, sheet, 0.7); q.d(u + 1.15, v, 0.6, 0.16, 1, paper, 0.95);
-                q.d(u + 1.6, v, 0.14, 1.5, 1.5, rust); q.d(u - 1.6, v, 0.14, 1.1, 1.5, rust);
-                q.d(u - 0.5, v, 1.6, 0.06, 1.46, teal, 0.95); if (rnd() < 0.6) q.d(u - 0.3, v + 0.1, 0.8, 0.03, 0.7, blood, 1.01);
-                solids.push([q.sx * u, q.sz * v, 3.2, 1.5]);
-            };
-            const drip = (q, u, v) => { q.d(u, v, 0.6, 0.08, 0.6, steel); q.d(u, v, 0.08, 2.1, 0.08, steel); q.d(u, v, 0.6, 0.08, 0.08, steel, 2.1); q.d(u + 0.2, v, 0.25, 0.4, 0.14, glow(0x5a1010), 1.7); };
-            const screen = (q, u, v) => { [-1.6, 1.6].forEach(c => { q.d(u, v + c, 0.12, 2.5, 0.12, steel); q.d(u, v + c, 0.8, 0.08, 0.12, steel); }); q.d(u, v, 0.1, 0.1, 3.3, steel, 2.45); for (let i = 0; i < 5; i++) q.d(u + (i % 2) * 0.08, v - 1.28 + i * 0.64, 0.08, 2.15 - (i === 3 ? 0.7 : 0), 0.6, teal, i === 3 ? 1.0 : 0.3); };
-            const cabinet = (q, u, v) => { q.s(u, v, 2.4, 2.8, 0.9, dirty); [0.9, 1.7, 2.5].forEach(y => { q.d(u, v - 0.47, 2.1, 0.06, 0.06, dark, y - 0.1); for (let i = 0; i < 4; i++) if (rnd() < 0.7) q.d(u - 0.75 + i * 0.5, v - 0.5, 0.22, 0.4, 0.12, glow([0x1d6b44, 0x7a2020, 0x2a4f7a][i % 3]), y); }); };
-            const chair = (q, u, v) => { q.d(u, v, 0.9, 0.12, 0.9, teal, 0.55); q.d(u, v + 0.4, 0.9, 0.9, 0.12, teal, 0.65); [-0.35, 0.35].forEach(a => [-0.35, 0.35].forEach(c => q.d(u + a, v + c, 0.1, 0.55, 0.1, steel))); };
-            const ward = q => { [11, 18, 25, 32].forEach((u, i) => { bed(q, u, 33); drip(q, u + 2.2, 34); if (i < 3) screen(q, u + 3.5, 32.5); bed(q, u, 12); cabinet(q, u + 1, 35); }); };
-            const surgery = q => {
-                q.s(21, 21, 3.4, 1.0, 1.6, steel); q.d(21, 21, 3, 0.15, 1.3, blood, 1.0); splat(q.sx * 21, q.sz * 21, 3);
-                q.d(21, 21, 0.2, 3.2, 0.2, steel, 4.8); q.d(21, 21, 2.2, 0.35, 2.2, steel, 4.5); q.d(21, 21, 1.8, 0.08, 1.8, glow(0xff3a2a), 4.42);
-                [[17, 19], [25, 23]].forEach(([u, v]) => { q.s(u, v, 1.4, 0.95, 1, dirty); for (let i = 0; i < 4; i++) q.d(u - 0.45 + i * 0.3, v, 0.1, 0.06, 0.6, steel, 0.95); drip(q, u, v + 4); });
-                [11, 15, 27, 31].forEach(u => cabinet(q, u, 35)); q.s(34, 16, 1.4, 1.3, 4, teal); q.d(33.25, 16, 0.08, 0.6, 1.8, glow(0x39ff88), 0.55); bed(q, 30, 29); screen(q, 26, 29);
-            };
-            const morgue = q => {
-                for (let v = 9; v <= 33; v += 2.4) for (let j = 0; j < 3; j++) { const open = rnd() < 0.18; q.d(34.9, v, 1.2, 1.2, 2.2, steel, j * 1.3); q.d(34.25, v, 0.12, 1, 1.9, dark, 0.1 + j * 1.3); q.d(34.15, v, 0.1, 0.12, 0.6, paper, 0.55 + j * 1.3); if (open) { q.d(32.9, v, 2.7, 0.14, 1.6, grime, 0.3 + j * 1.3); q.d(32.9, v, 2.2, 0.3, 0.9, sheet, 0.44 + j * 1.3); } }
-                solids.push([q.sx * 34.6, q.sz * 21, 1.8, 26]);
-                [13, 21, 29].forEach(v => [15, 24].forEach(u => { bed(q, u, v); q.d(u, v, 3.05, 0.3, 1.2, sheet, 0.95); splat(q.sx * (u + 2), q.sz * (v + 1.5), 1); }));
-            };
-            const lobby = q => {
-                q.s(20, 24, 9, 1.2, 1.2, wood); q.d(20, 24, 9.4, 0.14, 1.5, dirty, 1.2); q.s(15, 27, 1.2, 1.2, 5, wood); q.d(15, 27, 1.5, 0.14, 5.2, dirty, 1.2);
-                q.d(21, 24, 1, 0.7, 0.15, black, 1.34); q.d(21, 23.9, 0.8, 0.5, 0.05, glow(0x2c7a5a), 1.44);
-                [11, 14, 24, 27, 30].forEach(u => { chair(q, u, 10); chair(q, u, 14); });
-                [12, 18, 24, 30].forEach(u => cabinet(q, u, 35)); q.s(32, 22, 2, 3, 1.6, K(0x7a2a2a)); q.d(32, 21.15, 1.5, 1.8, 0.1, glow(0xbfe0d8), 0.8);
-            };
-
-            const BGm = new THREE.MeshLambertMaterial({ color: 0x232b29 });
-            scene.background = new THREE.Color(BG);
-            addVoxelBox(0, 8, 0, 76, 1, 76, BGm, { castShadow: false });
-            [-30, -18, -6, 6, 18, 30].forEach(z => deco(0, z, 72, 0.4, 0.8, dark, 7.6));
-            [quad(-1, -1), quad(1, -1), quad(-1, 1), quad(1, 1)].forEach((q, n) => {
-                // walls with one framed doorway onto each corridor (tiled lower half, skirting)
-                [[6.5, 17], [23, 36]].forEach(([a, z]) => {
-                    const mid = (a + z) / 2, len = z - a;
-                    q.s(6, mid, 1, 8, len, M.W); q.d(6, mid, 1.16, 1.8, len, tile); q.d(6, mid, 1.3, 0.3, len, dark);
-                    q.s(mid, 6, len, 8, 1, M.W); q.d(mid, 6, len, 1.8, 1.16, tile); q.d(mid, 6, len, 0.3, 1.3, dark);
-                });
-                q.s(6, 6.25, 1.4, 8, 1.4, grime);
-                b(q.sx * 6, q.sz * 20, 1, 3, 6, M.W, 5); b(q.sx * 20, q.sz * 6, 6, 3, 1, M.W, 5);
-                [17, 23].forEach(p => { q.d(6, p, 1.4, 5, 0.4, wood); q.d(p, 6, 0.4, 5, 1.4, wood); });
-                q.d(6, 20, 1.4, 0.4, 6.4, wood, 5); q.d(20, 6, 6.4, 0.4, 1.4, wood, 5);
-                [ward, surgery, morgue, lobby][n](q);
-                for (let i = 0; i < 40; i++) q.d(8 + rnd() * 25, 8 + rnd() * 25, 0.3 + rnd() * 0.5, 0.02, 0.2 + rnd() * 0.5, i % 3 ? paper : dark, 0.02);
-                // ceiling lamps, fixed flush; cold boarded windows on the outer wall
-                q.d(21, 21 - 7, 3, 0.2, 0.8, glow(0xbfe8d8), 7.8);
-                [12, 27].forEach(u => { q.d(u, 35.85, 4, 2.4, 0.15, glow(0x35557f), 3.6); q.d(u, 35.75, 4.3, 0.15, 0.1, wood, 3.5); q.d(u, 35.75, 0.15, 2.5, 0.12, wood, 3.55); [4.2, 5.2].forEach(y => q.d(u, 35.65, 4.6, 0.4, 0.1, rust, y)); });
-                const l = new THREE.PointLight([0xa8d8c8, 0xff5a48, 0x58e8a0, 0xffd8a0][n], 1.0, 32); l.position.set(q.sx * 21, 5.5, q.sz * 21); arenaGroup.add(l);
-            });
-            // corridors: tipped gurney, wheelchair, drag trail
-            [[-4, -26], [4, 27], [26, -4], [-24, 4]].forEach(([x, z], i) => { const lx = i < 2 ? 1.4 : 3.2, lz = i < 2 ? 3.2 : 1.4; deco(x, z, lx, 0.25, lz, steel, 0.55); deco(x, z, lx - 0.1, 0.2, lz - 0.1, sheet, 0.8); [-1, 1].forEach(p => [-1, 1].forEach(r => deco(x + p * (lx / 2 - 0.15), z + r * (lz / 2 - 0.15), 0.15, 0.55, 0.15, dark))); });
-            deco(3.8, -14, 1, 0.15, 1, dark, 0.6); deco(4.25, -14, 0.15, 1.1, 1, dark, 0.7); [-0.6, 0.6].forEach(k => deco(3.8, -14 + k, 0.9, 0.9, 0.14, steel));
-            for (let z = -33; z <= 33; z += 1.4) deco(Math.sin(z * 0.2) * 1.5 - 1, z, 0.4 + rnd() * 0.6, 0.02, 1, blood, 0.025);
-            // signs sit flat on the walls
-            const R = Math.PI / 2;
-            sign('DON’T LET THEM IN', -5.45, 3.6, -12, R, 7, '#c4150f'); sign('THE NURSES LIE', 5.45, 3.6, 12, -R, 7, '#c4150f');
-            sign('WARD A', -5.45, 5.8, -20, R, 4, '#e8e8e0', '#24463f'); sign('SURGERY', 5.45, 5.8, -20, -R, 4, '#e8e8e0', '#24463f');
-            sign('MORGUE', -5.45, 5.8, 20, R, 4, '#e8e8e0', '#24463f'); sign('RECEPTION', 5.45, 5.8, 20, -R, 4, '#e8e8e0', '#24463f');
-            sign('QUARANTINE', 12, 3.6, -5.45, 0, 5, '#111', '#d8b02a'); sign('RUN', -12, 3.6, 5.45, Math.PI, 5, '#c4150f');
-            flicker(0, 7.75, -18, 0xcfffe8, 1.3, 26, 0); flicker(0, 7.75, 18, 0xcfffe8, 1.3, 26, 2.7); flicker(-18, 7.75, 0, 0xffb0a0, 1.1, 24, 5.1); flicker(18, 7.75, 0, 0xcfffe8, 1.1, 24, 1.3);
-            // let the nurses path around the furniture instead of walking into it
-            NAV_EXTRA = () => solids.forEach(([x, z, w, d]) => { for (let i = Math.floor((x - w / 2 + 38) / 2); i <= Math.floor((x + w / 2 + 38) / 2); i++) for (let j = Math.floor((z - d / 2 + 38) / 2); j <= Math.floor((z + d / 2 + 38) / 2); j++) if (i >= 0 && i < 38 && j >= 0 && j < 38) NAV.blocked[j * 38 + i] = 1; });
-            scene.fog = new THREE.Fog(BG, 14, 68);
+            arenaGroup.children.forEach(o => { o.visible = false; });   // the plain floor and tall outer walls aren't used here
+            HospitalMap.build();
+            scene.background = new THREE.Color(0x030706); scene.fog = new THREE.Fog(0x030706, 10, 52);
         };
         L.bridge = () => {
             scene.background = new THREE.Color(0xff6a2b); scene.fog = new THREE.Fog(0xffa24a, 40, 175);
@@ -12933,7 +13332,8 @@
     }
     function spotIsClear(x, z) {
         if (Math.abs(x) > 31 || Math.abs(z) > 31) return false;
-        return !colliders.some(c => c.maxY > 0.5 && x > c.minX - 2.5 && x < c.maxX + 2.5 && z > c.minZ - 2.5 && z < c.maxZ + 2.5);
+        const m = activeTheme === 'hospital' ? 1.2 : 2.5;   // hospital halls are narrow
+        return !colliders.some(c => !c.ceil && c.maxY > 0.5 && x > c.minX - m && x < c.maxX + m && z > c.minZ - m && z < c.maxZ + m);
     }
     function completeCampaignStage(fx, fz) {
         if (portal) return;
@@ -12952,7 +13352,7 @@
         swirl.position.y = 2.7; g.add(swirl);
         const beam = new THREE.Mesh(new THREE.BoxGeometry(1.2, 40, 1.2), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.22 }));
         beam.position.y = 24; g.add(beam);
-        g.position.set(px, 0, pz);
+        g.position.set(px, 0, pz); if (activeTheme === 'hospital') g.scale.setScalar(0.72);   // fit under the low ceiling
         scene.add(g);
         portal = { group: g, swirl, pos: new THREE.Vector3(px, 0, pz), t: 0 };
         showBanner('PORTAL OPENED! FOLLOW THE ARROW', fx !== undefined);
