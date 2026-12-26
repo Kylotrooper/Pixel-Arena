@@ -60,6 +60,16 @@
     */
     window.GAME_CHANGELOG = [
         // >>> ADD THE NEW (NEWEST) ENTRY RIGHT BELOW THIS LINE <<<
+        { version: 73, date: "2026-12-25", title: "Mirror Realm reborn", changes: ["Change: Mirror Realm is rebuilt as a floating mirror island with its reflection overhead."] },
+        { version: 72, date: "2026-12-25", title: "The Throne King speaks", changes: ["New: The Throne King has voice lines in Inferno Keep."] },
+        { version: 71, date: "2026-12-25", title: "Cleaner citadel", changes: ["Removed: The side staircases on the Frostbite citadel."] },
+        { version: 70, date: "2026-12-25", title: "Frostbite village", changes: ["Change: The area around the Frostbite citadel is rebuilt as a snow village with roads, cabins, market stalls, a camp, a fishing pond and a walled gate."] },
+        { version: 69, date: "2026-12-25", title: "Frostbite details", changes: ["Change: The snow citadel has ice brickwork, slate spires, icicles, banners and a furnished hall.", "Change: The scattered snowmen are now one snowman family and one still being built.", "New: Frozen fishing pond, campfire, sleds, a catapult, penguins and more small details."] },
+        { version: 68, date: "2026-12-25", title: "Frostbite citadel", changes: ["Change: Frostbite Isle is rebuilt around a carved snow citadel with spires, a walk-through hall and a battlement roof.", "New: Snowmen, snow guardians, igloos, barricades and a frozen sea around the island.", "Change: The shrine pond on Cloud Shards now sits down in the ground."] },
+        { version: 67, date: "2026-12-25", title: "Cloud Shards", changes: ["Change: Cloud Shards is rebuilt as floating islands with waterfalls over a sunset sea of clouds. Don't fall off!", "New: Rope bridges, a floating crystal shrine and a jump pad up to a high sniper island."] },
+        { version: 66, date: "2026-12-25", title: "Old town of the dunes", changes: ["Change: Scorch Dunes is rebuilt as an old mud-brick desert town under a climbable stepped pyramid.", "New: Market stalls, an oasis, camels, rooftops, a crumbling town wall and pyramids in the distance."] },
+        { version: 65, date: "2026-12-25", title: "City limits", changes: ["Change: Overrun Downtown swaps its plain brick walls for city buildings, army roadblocks and a collapsed overpass.", "New: Traffic lights, power lines, a bus stop, street clutter and more detailed shops."] },
+        { version: 64, date: "2026-12-25", title: "Smarter bots", changes: ["New: Bots now come as Rookies, Regulars and one Pro per Free-For-All match.", "Change: Bots carry more kinds of guns, including shotguns, revolvers and snipers."] },
         { version: 63, date: "2026-12-25", title: "Rockstar makeover", changes: ["Change: The Rockstar now has slicked-back hair, a leather vest, tattooed arms, black gloves and chains."] },
         { version: 62, date: "2026-12-24", title: "Rockstar", changes: ["New: Rockstar skin with an electric guitar on the back."] },
         { version: 61, date: "2026-12-24", title: "Eight more skins", changes: ["New: Frog Prince, Snowman, Shark Guy, Santa, Vampire Lord, Arch Wizard, Red Samurai and Lava Golem skins."] },
@@ -2610,8 +2620,21 @@
             rifle: { dmg: 8, rate: 0.2, mag: 20, reload: 1.6, near: 8, far: 16 },
             smg: { dmg: 5, rate: 0.12, mag: 30, reload: 1.4, near: 4, far: 10 },
             carbine: { dmg: 12, rate: 0.32, mag: 12, reload: 1.5, near: 12, far: 22 },
-            storm: { dmg: 6, rate: 0.15, mag: 28, reload: 1.9, near: 7, far: 14 }
+            storm: { dmg: 6, rate: 0.15, mag: 28, reload: 1.9, near: 7, far: 14 },
+            pistol: { dmg: 9, rate: 0.34, mag: 12, reload: 1.1, near: 6, far: 14 },
+            revolver: { dmg: 20, rate: 0.7, mag: 6, reload: 1.8, near: 8, far: 18 },
+            pump: { dmg: 30, rate: 0.9, mag: 6, reload: 2.2, near: 2, far: 6, reach: 18 },
+            dmr: { dmg: 24, rate: 0.6, mag: 12, reload: 1.8, near: 14, far: 28, reach: 90 },
+            hunter: { dmg: 34, rate: 1.1, mag: 8, reload: 2.2, near: 18, far: 34, reach: 120 }
         },
+        // skill levels: react = seconds to notice you, aim/cap = hit chance, turn = aim speed, jump = hop chance
+        TIERS: {
+            rookie: { react: 0.85, aim: 0.6, cap: 0.35, turn: 4.5, speed: 6.6, jump: 0.08, dmg: 0.85, names: ['KiwiKid', 'NoobNed', 'Waffles', 'Pip', 'Mango77'], guns: ['pistol', 'smg', 'rifle', 'pump'] },
+            regular: { react: 0.45, aim: 1, cap: 0.55, turn: 7, speed: 7.5, jump: 0.2, dmg: 1, names: ['xNova', 'Pix3l', 'Turbo', 'ZedZed', 'Rex'], guns: ['rifle', 'smg', 'carbine', 'storm', 'pump', 'revolver', 'dmr'] },
+            pro: { react: 0.2, aim: 1.9, cap: 0.78, turn: 12, speed: 8.4, jump: 0.55, dmg: 1.2, names: ['Viper', 'Reaper', 'Ghost_X'], guns: ['storm', 'carbine', 'dmr', 'hunter', 'revolver'] }
+        },
+        // exactly one pro per match, the rest split between regulars and rookies
+        tierFor(i) { return i === 0 ? 'pro' : (i % 2 ? 'regular' : 'rookie'); },
         ids() { return typeof Coop === 'undefined' ? [] : Object.keys(Coop.players).filter(u => Coop.players[u].bot); },   // Coop lives in a later <script>
         stop() { for (const u of this.ids()) { Coop.dropAvatar(Coop.players[u]); delete Coop.players[u]; } this.ai = {}; },
         make(uid, n, o, w) { return Coop.players[uid] = { uid, n, o, w, bot: true, m: true, x: 0, y: 3, z: 0, hp: 100, d: false, fi: 0, yw: 0, pt: 0, av: null }; },
@@ -2655,12 +2678,14 @@
         sync() {
             const humans = 1 + Object.values(Coop.players).filter(p => !p.bot && p.m).length, on = !Coop.room || Coop.botsOn, fill = Coop.room ? Coop.maxSize() : this.fill, want = on ? Math.min(this.maxBots, Math.max(0, fill - humans)) : 0, have = this.ids();
             for (let i = have.length - 1; i >= want; i--) { Coop.dropAvatar(Coop.players[have[i]]); delete Coop.players[have[i]]; delete this.ai[have[i]]; delete Coop.ffaScore[have[i]]; }
-            const names = ['xNova', 'Pix3l', 'KiwiKid', 'Turbo', 'Mango77', 'ZedZed', 'Rex'], skins = Object.keys(WEAR_BY_ID).filter(k => WEAR_BY_ID[k].c), guns = ['rifle', 'smg', 'carbine', 'storm'];
+            const skins = Object.keys(WEAR_BY_ID).filter(k => WEAR_BY_ID[k].c);
             const any = l => l[Math.floor(Math.random() * l.length)];
             for (let i = 0; i < want; i++) {
                 const uid = 'bot' + i; if (Coop.players[uid]) continue;
-                const p = this.make(uid, any(names) + i + ' [BOT]', [any(skins), '', ''], any(guns));
-                const a = this.ai[uid] = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), radius: 0.4, height: 1.8, flow: new Int16Array(38 * 38), skill: 0.7 + Math.random() * 0.5 };
+                const tier = this.tierFor(i), T = this.TIERS[tier], pro = tier === 'pro';
+                const taken = this.ids().map(u => Coop.players[u].n), free = T.names.filter(n => !taken.some(t => t.startsWith(n)));
+                const p = this.make(uid, any(free.length ? free : T.names) + (pro ? ' \u2605 [PRO]' : ' [BOT]'), [pro ? 'darkknight' : any(skins), '', ''], any(T.guns));
+                const a = this.ai[uid] = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), radius: 0.4, height: 1.8, flow: new Int16Array(38 * 38), T };
                 this.spawn(p, a);
             }
         },
@@ -2678,13 +2703,13 @@
             dt = Math.min(dt, 0.05);
             const all = this.targets();
             for (const uid in this.ai) {
-                const p = Coop.players[uid], a = this.ai[uid];
+                const p = Coop.players[uid], a = this.ai[uid], T = a.T;
                 if (p.d) { a.dead -= dt; if (a.dead <= 0) this.spawn(p, a); continue; }
                 const eye = new THREE.Vector3(a.pos.x, a.pos.y + 1.45, a.pos.z);
                 a.alert = (a.alert || 0) - dt; a.think -= dt;
                 if (a.think <= 0) {
                     // pick the nearest enemy it can actually notice: in front of it, very close, or one that just shot it
-                    a.think = 0.15 + Math.random() * 0.15;
+                    a.think = T.react * 0.3 + Math.random() * 0.12;
                     let best = null, bd = 1e9;
                     for (const t of all) {
                         if (t.uid === uid) continue;
@@ -2708,13 +2733,13 @@
                 dir = pathDir(a, dir, { pos: a.goal, flow: a.flow });
                 if (foe && dist < 25) {
                     // strafe while fighting, closing in or backing off to keep range
-                    a.st -= dt; if (a.st <= 0) { a.st = 0.3 + Math.random() * 0.9; a.strafe = Math.random() < 0.5 ? -1 : 1; if (a.grounded && Math.random() < 0.2) a.vel.y = 9; }
+                    a.st -= dt; if (a.st <= 0) { a.st = (0.3 + Math.random() * 0.9) * (T.jump > 0.5 ? 0.6 : 1); a.strafe = Math.random() < 0.5 ? -1 : 1; if (a.grounded && Math.random() < T.jump) a.vel.y = 9; }
                     const fx = (foe.x - a.pos.x) / (dist || 1), fz = (foe.z - a.pos.z) / (dist || 1), style = this.STYLE[p.w] || this.STYLE.rifle;
                     // back away when badly hurt or reloading, otherwise hold this gun's favourite range
                     const push = (p.hp < 35 || a.cool > 0.6) ? -1 : (dist > style.far ? 0.7 : (dist < style.near ? -0.7 : 0));
                     dir.set(-fz * a.strafe + fx * push, 0, fx * a.strafe + fz * push).normalize();
                 }
-                const speed = 7.5, ox = a.pos.x, oz = a.pos.z, was = a.grounded;
+                const speed = T.speed, ox = a.pos.x, oz = a.pos.z, was = a.grounded;
                 a.vel.x = dir.x * speed; a.vel.z = dir.z * speed; a.vel.y -= 28 * dt;
                 resolveEntityCollisions(a, dt);
                 if (was && a.grounded && Math.hypot(a.pos.x - ox, a.pos.z - oz) < speed * dt * 0.3) { a.vel.y = 9; a.grounded = false; a.st = 0; a.gt -= 0.4; }
@@ -2722,21 +2747,21 @@
                 // turn at a limited rate, only shoot once roughly on target
                 const lx = foe ? foe.x - a.pos.x : dir.x, lz = foe ? foe.z - a.pos.z : dir.z;
                 let turn = Math.atan2(-lx, -lz) - p.yw; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-                p.yw += Math.max(-7 * dt, Math.min(7 * dt, turn));
+                p.yw += Math.max(-T.turn * dt, Math.min(T.turn * dt, turn));
                 p.pt = foe ? Math.atan2(foe.y - a.pos.y, dist) : 0;
                 p.x = a.pos.x; p.y = a.pos.y; p.z = a.pos.z;
                 a.cool -= dt; a.fl -= dt;
-                if (foe && a.see > 0.45 / a.skill && a.cool <= 0 && Math.abs(turn) < 0.25) {
+                if (foe && a.see > T.react && a.cool <= 0 && Math.abs(turn) < 0.25) {
                     const gun = this.STYLE[p.w] || this.STYLE.rifle;
                     a.cool = gun.rate * (1 + Math.random() * 0.4);
                     if (--a.ammo <= 0) { a.ammo = gun.mag; a.cool = gun.reload; }
                     a.fl = 0.08;
-                    const chance = Math.min(0.6, (0.15 + a.see * 0.15) * a.skill) * Math.max(0.35, 1 - dist / 60);
+                    const chance = Math.min(T.cap, (0.15 + a.see * 0.15) * T.aim) * Math.max(0.35, 1 - dist / (gun.reach || 60));
                     const hit = Math.random() < chance, end = new THREE.Vector3(foe.x, foe.y + 1.1, foe.z);
                     if (!hit) end.x += Math.random() * 3 - 1.5, end.z += Math.random() * 3 - 1.5;
                     spawnTracer(eye, end);
                     if (camera.position.distanceTo(eye) < 30) sfx.pistolShot();
-                    if (hit) this.damage(uid, foe.uid, gun.dmg, p.w);
+                    if (hit) this.damage(uid, foe.uid, Math.round(gun.dmg * T.dmg), p.w);
                 }
                 p.fi = a.fl > 0 ? 1 : 0;
             }
@@ -3344,7 +3369,7 @@
     // ---- map systems: animated liquids, spinning props, hazards, ambient particles, spawn gates ----
     const ANIM_TEX = [], SpinFX = [], HAZARDS = [], SPAWN_GATES = [], TEMP_HAZ = [];
     const AMBIENT = {
-        hell: { c: 0xff6d00, n: 260, m: 'rise', s: 0.22 }, beyond: { c: 0xffd740, n: 220, m: 'twinkle', s: 0.2 }, parallel: { c: 0xea80fc, n: 220, m: 'twinkle', s: 0.2 }, glitch: { c: 0x8affff, n: 200, m: 'rise', s: 0.16 },
+        hell: { c: 0xff6d00, n: 260, m: 'rise', s: 0.22 }, beyond: { c: 0xffd740, n: 220, m: 'twinkle', s: 0.2 }, parallel: { c: 0xbfefff, n: 220, m: 'twinkle', s: 0.2 }, glitch: { c: 0x8affff, n: 200, m: 'rise', s: 0.16 },
         forest: { c: 0x8fa3b0, n: 420, m: 'drift', s: 0.1 }, swamp: { c: 0xc6ff00, n: 160, m: 'firefly', s: 0.22 }, farm: { c: 0xffee58, n: 90, m: 'firefly', s: 0.18 }, cemetery: { c: 0x69f0ae, n: 140, m: 'firefly', s: 0.2 },
         desert: { c: 0xffe0a0, n: 200, m: 'drift', s: 0.12 }, city: { c: 0xffccbc, n: 160, m: 'drift', s: 0.1 }, bridge: { c: 0xffccbc, n: 140, m: 'drift', s: 0.1 }, prison: { c: 0xcfd8dc, n: 140, m: 'drift', s: 0.1 },
         school: { c: 0xfff8e1, n: 120, m: 'drift', s: 0.08 }, hospital: { c: 0xe0f2f1, n: 120, m: 'drift', s: 0.08 }, village: { c: 0xa5d6a7, n: 90, m: 'drift', s: 0.14 }, sky: { c: 0xffffff, n: 120, m: 'drift', s: 0.14 },
@@ -5061,39 +5086,201 @@
                 pad(0, 4); pad(30, 24);
             },
             sky() {
-                hideWalls(); scene.background = new THREE.Color(0x6bb8ff); scene.fog = new THREE.Fog(0xcfe9ff, 60, 170);
-                const grass = K(0x43a047), dirt = K(0x795548), stone = K(0x9e9e9e), cloud = K(0xffffff);
-                // ground is the big home island; its edges drop into cloud
-                deco(0, 0, 300, 0.2, 300, K(0xe3f2fd), -1.3);
-                for (let i = 0; i < 26; i++) { const an = i / 26 * 6.283; deco(Math.cos(an) * 40, Math.sin(an) * 40, 8, 1.2 + (i % 3), 8, dirt, -2 - (i % 3)); }
-                // floating islands at three heights linked by bridges and jump pads (vertical loop)
-                const isle = (x, z, w, y, top) => { b(x, z, w, 0.8, w, top || grass, y); deco(x, z, w * 0.8, 1.2, w * 0.8, dirt, y - 1.2); deco(x, z, w * 0.5, 1.2, w * 0.5, dirt, y - 2.4); deco(x, z, w * 0.25, 1.2, w * 0.25, stone, y - 3.6); };
-                isle(0, 0, 12, 6); deco(0, 0, 1.4, 6, 1.4, K(0x6d4c41), 6.8); deco(0, 0, 6, 3, 6, K(0x2e7d32), 11); deco(0, 0, 4, 2, 4, K(0x388e3c), 14);
-                R(0, 12.8, 0, -1, 3, 6.8, 6.8, 12, M.wood); R(0, -12.8, 0, 1, 3, 6.8, 6.8, 12, M.wood);
-                [[-22, -18, 9, 4], [22, 18, 9, 4], [22, -20, 8, 7], [-22, 20, 8, 7]].forEach(([x, z, w, y], i) => { isle(x, z, w, y); if (y < 6) R(x, z + (z > 0 ? -1 : 1) * (w / 2 + 6.5), 0, z > 0 ? 1 : -1, 3, 6.5, y + 0.8, Math.ceil((y + 0.8) / 0.6), M.wood); });
-                                [[-22, 20], [22, -20]].forEach(([x, z]) => deco(x, z, 0.3, 4, 0.3, K(0xfafafa), 7.8));
-                pad(-22, 14.4); pad(22, -14.4); pad(-10, 24); pad(10, -24);
-                // ground cover: rocks, bushes, a waterfall pond
-                [[-8, 10], [8, -10], [-28, 2], [28, -2], [6, 26], [-6, -26]].forEach(([x, z], i) => { b(x, z, 2.4, 1.2 + (i % 2) * 0.6, 2.4, i % 2 ? stone : K(0x2e7d32)); });
-                deco(14, 4, 6, 0.08, 6, liquid('#29b6f6', '#e1f5fe', 2, 2), 0.02); deco(14, 7, 2, 6, 0.3, liquid('#4fc3f7', '#ffffff', 1, 3), 0); ANIM_TEX[ANIM_TEX.length - 1].sy = 0.8;
-                for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283; const c = new THREE.Group(); c.position.set(Math.cos(an) * 55, -6 + (i % 3) * 2, Math.sin(an) * 55); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(6, 2, 4), new THREE.MeshLambertMaterial({ color: 0xffffff })); m.position.set(k * 3 - 4, (k % 2) * 0.8, 0); c.add(m); } arenaGroup.add(c); }
+                // CLOUD SHARDS: grassy islands over a sunset cloud sea, no floor
+                hideWalls(); arenaGroup.remove(arenaMeshes[0]); arenaMeshes.shift(); colliders.shift();
+                scene.background = new THREE.Color(0xf6c39a); scene.fog = new THREE.Fog(0xf8d9c4, 75, 230);
+                clouds.forEach(c => c.children.forEach(m => m.material.color.setHex(0xffe3cf)));
+                const tex = (c, v = 22) => new THREE.MeshLambertMaterial({ map: Textures.solidNoise(c, 1, 1, v) });
+                const grass = tex('#57a32f'), grassD = tex('#3f8526'), soil = tex('#80522f'), rockA = tex('#7a6152'), rockB = tex('#5c493f'), stone = tex('#b9ae98', 18), wood = tex('#8b5e34'), bark = K(0x5a3b22);
+                const leaf = [K(0x6cae32), K(0x86c241), K(0x4f9229)], vine = [K(0x3f8a24), K(0x5aa52e)];
+                const water = liquid('#bfeaff', '#ffffff', 1, 3, 0x335566); water.transparent = true; water.opacity = 0.72; ANIM_TEX[ANIM_TEX.length - 1].sy = 0.9;
+                const pool = liquid('#3fb6d8', '#bdf1ff', 3, 3);
+                const puffC = document.createElement('canvas'); puffC.width = puffC.height = 128;
+                const g = puffC.getContext('2d'), gr = g.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+                const puffT = new THREE.CanvasTexture(puffC), puffM = [0xfff6ee, 0xffdcc6, 0xf1dbe4].map(c => new THREE.SpriteMaterial({ map: puffT, color: c, transparent: true, depthWrite: false }));
+                const puff = (x, y, z, w, i = 0) => { const s = new THREE.Sprite(puffM[i % 3]); s.position.set(x, y, z); s.scale.set(w, w * 0.45, 1); arenaGroup.add(s); };
+                // rounded shape made of 2-wide rows
+                const oval = (x, z, rx, rz, y, th, m, solid) => { for (let a = -rz; a < rz - 0.01; a += 2) { const d = Math.min(2, rz - a), c = a + d / 2, w = 2 * rx * Math.sqrt(1 - 0.85 * (c / rz) ** 2); const f = solid ? b : deco; if (solid && x === 0 && z === 0 && Math.abs(c) < 3) { const side = (w - 7) / 2; [-1, 1].forEach(k => f(k * (3.5 + side / 2), c, side, th, d, m, y)); } else f(x, z + c, w, th, d, m, y); } };
+                const solids = [], isles = [[0, 0, 12, 11, 0], [0, 22, 11, 9, 0], [0, -23, 11, 9, 2], [23, 1, 9, 10, 1], [-23, -2, 9, 10, 1.5], [22, 23, 7, 7, 0], [-22, -23, 7, 7, 3], [-22, 21, 8, 8, 0.5], [22, -22, 7, 7, 7]];
+                // the underside: soil, then tapering rock down to a point, hanging vines and a waterfall
+                const under = (x, z, rx, rz, h, solid) => {
+                    oval(x, z, rx, rz, h - 1.5, 1.5, grass, solid);
+                    [[0.95, soil], [0.83, rockA], [0.68, rockB], [0.5, rockA], [0.33, rockB], [0.17, rockA]].forEach(([s, m], i) => oval(x + (rnd() - 0.5) * 1.6, z + (rnd() - 0.5) * 1.6, rx * s, rz * s, h - 3.4 - i * 1.9, 1.9, m, false));
+                    for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + rnd() * 0.2, l = 1 + rnd() * 4, px = x + Math.cos(a) * rx * 0.96, pz = z + Math.sin(a) * rz * 0.96; deco(px, pz, 0.7 + rnd(), l, 0.7 + rnd(), vine[i % 2], h - 0.15 - l); }
+                };
+                const fall = (x, z, h, w, alongX) => { deco(x, z, alongX ? w : 0.25, 20, alongX ? 0.25 : w, water, h - 20); deco(x, z, alongX ? w * 0.4 : 0.35, 26, alongX ? 0.35 : w * 0.4, water, h - 26); puff(x, h - 23, z, w * 4); };
+                const tree = (x, z, h, t) => { b(x, z, 0.8, t, 0.8, bark, h); solids.push([x, z, 1.6, 1.6]); [[0, 0, 0, 3.6, 1.8], [0, 1.5, 0, 2.6, 1.4], [1.4, 0.5, 0.6, 2, 1.4], [-1.3, 0.3, -0.7, 2.2, 1.3], [0, 2.7, 0, 1.4, 0.9]].forEach(([dx, dy, dz, w, th], i) => deco(x + dx, z + dz, w, th, w, leaf[i % 3], h + t - 0.4 + dy)); };
+                const rock = (x, z, h, w, th) => { b(x, z, w, th, w * 0.8, stone, h); deco(x - w * 0.1, z, w * 0.7, 0.25, w * 0.6, grassD, h + th); solids.push([x, z, w, w * 0.8]); };
+                isles.forEach(([x, z, rx, rz, h], n) => {
+                    under(x, z, rx, rz, h, true);
+                    for (let i = 0; i < rx * 5; i++) { const px = x + (rnd() - 0.5) * rx * 1.4, pz = z + (rnd() - 0.5) * rz * 1.4; if (!n && Math.abs(px) < 4.2 && Math.abs(pz) < 3.7) continue; if (i % 6) deco(px, pz, 0.25, 0.25 + rnd() * 0.35, 0.25, grassD, h); else { deco(px, pz, 0.08, 0.4, 0.08, grassD, h); deco(px, pz, 0.28, 0.18, 0.28, glow([0xffffff, 0xffd54f, 0xf48fb1][i % 3]), h + 0.4); } }
+                    if (n) { const side = x === 0 ? 0 : Math.sign(x); if (side) fall(x + side * rx * 0.97, z + 1.5, h, 2.4, false); else fall(x + 3, z + Math.sign(z) * rz * 0.93, h, 2.4, true); }
+                });
+                fall(-7, 8.6, 0, 2, true); fall(7, -8.6, 0, 2, true);
+                [[-6, 26, 0, 3.4], [7, 27, 0, 2.6], [-8, -28, 2, 3.2], [8, -27, 2, 3.8], [28, -4, 1, 3], [27, 7, 1, 2.4], [-28, -7, 1.5, 3.4], [-28, 4, 1.5, 2.6], [25, 26, 0, 3], [-26, -26, 3, 2.8], [-26, 25, 0.5, 3.6], [25, -25, 7, 2.6]].forEach(([x, z, h, t]) => tree(x, z, h, t));
+                [[-7, -5, 0, 2.6, 1.3], [7, 5, 0, 2.6, 1.3], [-4, 18, 0, 2.4, 1.2], [5, -20, 2, 3, 1.5], [20, 4, 1, 2.2, 1.3], [-20, -3, 1.5, 2.6, 1.4], [19, 21, 0, 2, 1.1], [-19, 22, 0.5, 2.4, 1.2]].forEach(a => rock(...a));
+                // central shard shrine: pond, broken stone ring and the floating Cloud Shard
+                b(0, 0, 7, 0.9, 6, rockB, -1.5); deco(0, 0, 7, 0.45, 6, pool, -0.6); pool.transparent = true; pool.opacity = 0.78;
+                for (let t = -3; t <= 3; t++) [-3.2, 3.2].forEach((o, k) => deco(t * 1.05, o, 0.95, 0.12 + ((t + k + 4) % 3) * 0.05, 0.5, stone, -0.02));
+                for (let t = -2; t <= 2; t++) [-3.7, 3.7].forEach((o, k) => deco(o, t * 1.15, 0.5, 0.12 + ((t + k + 4) % 3) * 0.05, 1.05, stone, -0.02));
+                [[-2.2, -1.4], [1.8, 1.6], [2.4, -1.8]].forEach(([x, z]) => { deco(x, z, 0.8, 0.04, 0.8, leaf[1], -0.14); deco(x, z, 0.22, 0.14, 0.22, glow(0xf48fb1), -0.1); });
+                [[-5, -4, 6], [5, -4, 3.5], [-5, 4, 2.5], [5, 4, 5]].forEach(([x, z, t]) => { b(x, z, 1.4, t, 1.4, stone); deco(x, z, 1.9, 0.4, 1.9, stone, t); deco(x, z + 0.73, 0.25, t * 0.6, 0.06, glow(0x80deea), t * 0.2); solids.push([x, z, 1.4, 1.4]); });
+                const shardM = new THREE.MeshLambertMaterial({ color: 0x9ff4ff, emissive: 0x2ac8e0, emissiveIntensity: 0.8, transparent: true, opacity: 0.9 });
+                const shard = (x, y, z, s) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(s), shardM); m.position.set(x, y, z); m.scale.y = 2.1; m.onBeforeRender = () => { const t = performance.now() * 0.001; m.rotation.y = t * 0.6 + x; m.position.y = y + Math.sin(t * 1.3 + x) * 0.4; }; arenaGroup.add(m); };
+                shard(0, 7.5, 0, 1.5); [[3, 6, 1], [-3, 8, -1], [1, 10.5, -2]].forEach(([x, y, z]) => shard(x, y, z, 0.45)); shard(22, 11, -25, 0.9); shard(-40, 9, 12, 2); shard(38, 14, 30, 1.6);
+                pl2(0, 6, 0, 0x7fe9ff, 1.1, 24);
+                // plank bridges: [x1, z1, h1, x2, z2, h2]
+                const bridges = [[0, 10, 0, 0, 14, 0], [0, -10, 0, 0, -15, 2], [11, 1, 0, 15, 1, 1], [-11, -1, 0, -15, -1, 1.5], [-22, -11, 1.5, -22, -17, 3], [-10, -23, 2, -16, -23, 3], [-10, 21, 0, -15, 21, 0.5], [10, 22, 0, 16, 22, 0], [22, 10, 1, 22, 17, 0], [-22, 14, 0.5, -22, 7, 1.5]];
+                bridges.forEach(([x1, z1, h1, x2, z2, h2]) => {
+                    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), n = Math.ceil(Math.max(len / 1, Math.abs(h2 - h1) / 0.4)), ax = Math.abs(dx) > Math.abs(dz);
+                    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x1 + dx * t, z = z1 + dz * t, y = h1 + (h2 - h1) * t; b(x, z, ax ? len / n : 3.4, 0.3, ax ? 3.4 : len / n, wood, y - 0.28); deco(x, z, ax ? 0.12 : 3.5, 0.08, ax ? 3.5 : 0.12, bark, y + 0.02);
+                        if (i % 2 === 0) [-1.75, 1.75].forEach(o => { const px = x + (ax ? 0 : o), pz = z + (ax ? o : 0); deco(px, pz, 0.2, 1.1, 0.2, bark, y); deco(px, pz, ax ? 2 * len / n : 0.08, 0.08, ax ? 0.08 : 2 * len / n, wood, y + 0.95); }); }
+                });
+                // jump pad from the east isle up to the sniper shard
+                addVoxelBox(22, 1, -6.5, 3, 0.35, 3, M.pad, { isJumpPad: true }); deco(22, -8.6, 0.4, 0.1, 1.2, glow(0x76ff03), 1.02);
+                // far islands, drifting rubble and the cloud sea
+                [[-58, -30, 9, 6], [55, -48, 11, 12], [62, 18, 7, -2], [-52, 40, 10, 3], [10, 66, 8, 9], [-8, -68, 13, -1], [44, 55, 6, 16], [-70, 2, 6, 15]].forEach(([x, z, r, h], i) => { under(x, z, r, r * 0.8, h, false); tree(x - r * 0.3, z, h, 3); if (i % 2) tree(x + r * 0.4, z + 1, h, 2); fall(x + r * 0.9, z, h, 1.8, false); });
+                for (let i = 0; i < 26; i++) { const a = rnd() * 6.283, r = 38 + rnd() * 18, s = 0.6 + rnd() * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, y = -8 + rnd() * 14; deco(x, z, s, s * 0.8, s, rockA, y); deco(x, z, s * 1.05, 0.25, s * 1.05, grass, y + s * 0.8); }
+                for (let i = 0; i < 150; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 125; puff(Math.cos(a) * r, -27 + rnd() * 7, Math.sin(a) * r, 24 + rnd() * 26, i); }
+                // ground height + enemy navigation: only islands and bridges are walkable
+                const ground = (x, z) => {
+                    for (const [x1, z1, h1, x2, z2, h2] of bridges) { const dx = x2 - x1, dz = z2 - z1, t = ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz); if (t >= 0 && t <= 1 && Math.hypot(x - x1 - dx * t, z - z1 - dz * t) < 1.7) return h1 + (h2 - h1) * t; }
+                    for (const [ix, iz, rx, rz, h] of isles.slice(0, 8)) if (((x - ix) / (rx * 0.85)) ** 2 + ((z - iz) / (rz * 0.9)) ** 2 < 1) return h;
+                    return null;
+                };
+                GROUND_Y = (x, z) => ground(x, z) || 0;
+                NAV_EXTRA = () => { for (let j = 0; j < 38; j++) for (let i = 0; i < 38; i++) { const x = i * 2 - 37, z = j * 2 - 37; NAV.blocked[j * 38 + i] = ground(x, z) === null || solids.some(([a, c, w, d]) => Math.abs(x - a) < w / 2 + 0.6 && Math.abs(z - c) < d / 2 + 0.6) ? 1 : 0; } };
             },
             winter() {
-                const ice = K(0x81d4fa), iceD = K(0x4fc3f7), snow = K(0xffffff), stone = K(0x90a4ae), wood = K(0x5d4037);
+                // FROSTBITE ISLE: carved snow citadel on a frozen island, snowmen all around
+                hideWalls(); scene.background = new THREE.Color(0x6ea8e6); scene.fog = new THREE.Fog(0xcfe4f7, 70, 220);
+                const snow = K(0xf4f8ff), shade = K(0xd5e4f5), deep = K(0xb4cbe6), ice = K(0x9fdcf7), wood = K(0x5d4037), coal = K(0x20242a), orange = K(0xff7a18), win = glow(0x6fc8f0);
                 WinterFX.build(arenaGroup);
-                // frozen lake ring + the ice citadel in the middle (landmark, hollow keep, two ramps to the battlements)
-                deco(0, 0, 30, 0.05, 30, K(0xb3e5fc), 0.01);
-                house(0, 0, 12, 12, 6, iceD, snow, { door: 3, flat: true }); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c]) => { b(a * 6.5, c * 6.5, 2.4, 8.5, 2.4, ice); deco(a * 6.5, c * 6.5, 2.8, 1.4, 2.8, snow, 8.5); deco(a * 6.5, c * 6.5, 0.6, 2, 0.6, glow(0x80d8ff), 9.9); });
-                R(-15, 0, 1, 0, 2.6, 8.8, 6.4, 11, stone); R(15, 0, -1, 0, 2.6, 8.8, 6.4, 11, stone);
-                deco(0, 0, 1.4, 2.6, 1.4, glow(0x80d8ff), 6.4);
-                // igloos (enterable), snowmen, ice spikes, snowy pines, a frozen ship
-                [[-22, -18], [22, 18], [24, -16]].forEach(([x, z]) => { b(x - 2, z, 0.8, 2.6, 5, snow); b(x + 2, z, 0.8, 2.6, 5, snow); b(x, z - 2.3, 3.2, 2.6, 0.8, snow); deco(x, z, 5.2, 0.8, 5.2, snow, 2.6); deco(x, z, 3.2, 0.7, 3.2, snow, 3.4); });
-                [[-12, 16], [14, -14], [-26, 4], [26, 2]].forEach(([x, z]) => { b(x, z, 2.2, 1.6, 2.2, snow); b(x, z, 1.6, 1.3, 1.6, snow, 1.6); b(x, z, 1.1, 1, 1.1, snow, 2.9); deco(x, z + 0.6, 0.15, 0.15, 0.7, K(0xff6d00), 3.4); deco(x, z, 1.4, 0.2, 1.4, K(0x212121), 3.9); });
-                [[-8, -22], [8, 22], [-30, -28], [30, 28], [-16, 2]].forEach(([x, z], i) => { b(x, z, 1.4, 3 + i % 3, 1.4, ice); deco(x + 0.8, z, 0.8, 2 + i % 2, 0.8, iceD); });
-                for (let i = 0, t = 0; i < 14 && t < 300; t++) { const x = (rnd() - 0.5) * 66, z = (rnd() - 0.5) * 66; if (Math.max(Math.abs(x), Math.abs(z)) < 22 || Math.hypot(x, z - 16) < 5) continue; pine2(x, z, 7 + rnd() * 3, true, true); i++; }
-                b(-20, 26, 12, 2, 4, wood); deco(-20, 26, 0.4, 7, 0.4, wood, 2); deco(-20, 26, 5, 3.5, 0.15, K(0xeceff1), 4); b(-15, 26, 2, 3, 3.6, wood);
-                pl2(0, 8, 0, 0x80d8ff, 1.2, 36);
-                pad(-30, -10); pad(30, 10);
+                const add = (geo, m, x, y, z) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = true; arenaGroup.add(me); return me; };
+                const cyl = (x, y, z, r, h, m = snow) => add(new THREE.CylinderGeometry(r, r * 1.06, h, 12), m, x, y + h / 2, z);
+                const cone = (x, y, z, r, h, m = shade) => add(new THREE.ConeGeometry(r, h, 12), m, x, y + h / 2, z);
+                const ball = (x, y, z, r, m = snow) => add(new THREE.SphereGeometry(r, 12, 9), m, x, y, z);
+                const block = (x, z, w, h, d) => { b(x, z, w, h, d, snow).visible = false; };
+                // masonry textures: one tile covers 4x4 units, UVs scaled to each shape's real size
+                const masonry = (base, line, rows, cols) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), bh = 64 / rows, bw = 64 / cols; g.fillStyle = line; g.fillRect(0, 0, 64, 64); for (let r = 0; r < rows; r++) for (let i = -1; i < cols; i++) { const x = i * bw + (r % 2) * bw / 2, y = r * bh; g.fillStyle = base; g.fillRect(x + 1, y + 1, bw - 1.5, bh - 1.5); for (let k = 0; k < 14; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.28)' : 'rgba(40,80,130,0.13)'; g.fillRect(x + 2 + rnd() * (bw - 6), y + 2 + rnd() * (bh - 5), 2, 2); } g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(x + 1, y + 1, bw - 1.5, 1.5); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return new THREE.MeshLambertMaterial({ map: t }); };
+                const brick = masonry('#dcecfa', '#8fb3d6', 5, 3), stone = masonry('#9fbcd9', '#5f7fa3', 4, 2), slate = masonry('#3f6f9e', '#23405f', 8, 6), flag = masonry('#8b9bab', '#56687a', 4, 4);
+                const tile = (me, m) => { const g = me.geometry, p = g.parameters, uv = g.attributes.uv; if (p.radialSegments) { const r = p.radiusBottom || p.radius; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(r * 6.283 / 4)), uv.getY(i) * (p.height || 4) / 4); } else if (p.depth) { const f = [[p.depth, p.height], [p.depth, p.height], [p.width, p.depth], [p.width, p.depth], [p.width, p.height], [p.width, p.height]]; for (let i = 0; i < uv.count; i++) { const [u, v] = f[Math.floor(i / 4)]; uv.setXY(i, uv.getX(i) * u / 4, uv.getY(i) * v / 4); } } uv.needsUpdate = true; me.material = m; return me; };
+                // turret: round tower, crenels, windows and a pointed spire
+                const turret = (x, z, y, r, h, sp) => { cyl(x, y, z, r, h); cyl(x, y + h, z, r * 1.22, 0.5, shade); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; deco(x + Math.cos(a) * r, z + Math.sin(a) * r, 0.4, 0.55, 0.4, snow, y + h + 0.5); } cyl(x, y + h + 0.5, z, r * 0.7, 1.4); tile(cone(x, y + h + 1.9, z, r * 1.15, sp), slate); cone(x, y + h + 1.9 + sp * 0.72, z, r * 0.36, sp * 0.3, snow); [0.35, 0.65].forEach(t => cyl(x, y + h * t, z, r * 1.09, 0.25, shade)); deco(x, z + r, r * 0.35, 1.2, 0.15, win, y + h - 2); };
+                // pointed gothic arch on a south or north face
+                const arch = (x, y, z, w, h, m = deep) => { [-1, 1].forEach(s => { deco(x + s * w / 2, z, 0.4, h, 0.4, m, y); const e = add(new THREE.BoxGeometry(0.4, w * 0.72, 0.4), m, x + s * w / 4, y + h + w * 0.25, z); e.rotation.z = s * 0.8; }); };
+                const castleFrom = arenaGroup.children.length;
+                // --- citadel hall: walk-through ground floor, battlement roof ---
+                [-1.4, -14.6].forEach(z => { [-6.5, 6.5].forEach(x => b(x, z, 7, 6, 0.8, snow)); b(0, z, 6, 2, 0.8, snow, 4); });
+                [-9.6, 9.6].forEach(x => b(x, -8, 0.8, 6, 12.4, snow));
+                b(0, -8, 20, 0.5, 14, shade, 6);
+                for (let x = -8; x <= 8; x += 2) [-1.3, -14.7].forEach(z => b(x, z, 1, 1.1, 0.6, snow, 6.5));
+                for (let z = -13; z <= -3; z += 2) if (Math.abs(z + 8) > 2.5) [-9.7, 9.7].forEach(x => b(x, z, 0.6, 1.1, 1, snow, 6.5));
+                [-10, 10].forEach(x => [-1, -15].forEach(z => { block(x, z, 3.4, 9, 3.4); turret(x, z, 0, 1.8, 9, 3.6); }));
+                // --- the tall keep on the back of the roof ---
+                b(0, -12.5, 10, 5, 4, snow, 6.5); deco(0, -12.5, 10.8, 0.4, 4.6, shade, 11.5); deco(0, -12.5, 6, 3.6, 3, snow, 11.9); tile(cone(0, 15.5, -12.5, 2.9, 6), slate); cone(0, 21.3, -12.5, 0.25, 1.8, ice);
+                [-5, 5].forEach(x => turret(x, -11, 6.5, 1.2, 6.5, 4)); [-2.8, 2.8].forEach(x => turret(x, -13.5, 11.5, 0.8, 3.5, 3.4));
+                [-3.2, 0, 3.2].forEach(x => { deco(x, -10.45, 1, 1.8, 0.12, win, 7.8); arch(x, 7.6, -10.35, 1.5, 2); });
+                // --- front porch: gable, nested door arches, rose window, steps ---
+                [-3.5, 3.5].forEach(x => b(x, 0, 1.2, 4.6, 2, snow));
+                [0, 1, 2, 3, 4].forEach(i => deco(0, 0, 8.6 - i * 1.8, 0.8, 2.2, i % 2 ? snow : shade, 4.6 + i * 0.8)); cone(0, 8.6, 0.4, 0.5, 2.2);
+                arch(0, 0, 1.05, 5.4, 3.2); arch(0, 0, -0.9, 5.8, 3.4, shade);
+                add(new THREE.TorusGeometry(0.8, 0.14, 8, 16), deep, 0, 6, 1.2); ball(0, 6, 1.15, 0.3, win);
+                [-7, 7].forEach(x => { deco(x, -0.95, 1.2, 2.4, 0.12, win, 2); arch(x, 1.8, -0.9, 1.7, 2.6); });
+                [0, 1, 2].forEach(i => deco(0, 1.6 + i * 0.7, 6 + i * 1.2, 0.18 - i * 0.05, 0.7, shade, 0));
+                // --- masonry detail: plinth, buttresses, icicles, banners, lit windows ---
+                [-1.4, -14.6].forEach(z => { const out = z > -8 ? 0.55 : -0.55; [-6.5, 6.5].forEach(x => deco(x, z + out * 0.4, 7, 0.9, 0.5, stone)); [-8.4, -3.6, 3.6, 8.4].forEach(x => { deco(x, z + out, 0.7, 4.2, 0.6, stone); deco(x, z + out, 0.9, 0.25, 0.8, snow, 4.2); }); for (let x = -9; x <= 9; x += 0.55) { const l = 0.25 + rnd() * 0.8; cone(x, 6 - l, z + out * 0.9, 0.09, l, ice).rotation.x = Math.PI; } });
+                [-9.6, 9.6].forEach(x => [-4.5, -8, -11.5].forEach(z => { const o = x + Math.sign(x) * 0.55; deco(o, z, 0.4, 3.6, 0.9, stone); deco(o, z, 0.3, 1.3, 0.5, glow(0xffc163), 3.9); deco(o, z, 0.6, 0.2, 1.1, snow, 5.3); }));
+                const blue = K(0x1d4e89), gold = glow(0xe0b040);
+                [[-5, -0.9], [5, -0.9], [-4.2, -10.4], [4.2, -10.4]].forEach(([x, z], i) => { const y = i < 2 ? 2.6 : 8; deco(x, z, 1.3, 2.8, 0.1, blue, y); deco(x, z + 0.04, 1.6, 0.18, 0.18, wood, y + 2.8); deco(x, z + 0.08, 0.5, 0.5, 0.06, gold, y + 1.5); deco(x, z + 0.08, 0.16, 1.1, 0.06, gold, y + 1.2); });
+                for (let x = -2.4; x <= 2.4; x += 0.8) deco(x, -0.9, 0.14, 1.1, 0.14, coal, 3.4); // raised portcullis
+                arenaGroup.children.slice(castleFrom).forEach(m => { if (m.isMesh && m.material === snow && m.geometry.type !== 'SphereGeometry') tile(m, brick); else if (m.isMesh && m.material === shade) tile(m, stone); });
+                // inside the hall: carpet, pillars for cover, braziers, chandelier, stores
+                deco(0, -8, 3.4, 0.05, 12.8, blue); [-1.6, 1.6].forEach(x => deco(x, -8, 0.2, 0.07, 12.8, gold));
+                [-5, 5].forEach(x => [-5, -11].forEach(z => { tile(b(x, z, 1.1, 6, 1.1, brick), brick); deco(x, z, 1.5, 0.4, 1.5, stone); deco(x, z, 1.5, 0.4, 1.5, stone, 5.6); }));
+                [-8.4, 8.4].forEach(x => { [-3.2, -12.8].forEach(z => { deco(x, z, 0.3, 1.1, 0.3, coal); deco(x, z, 0.9, 0.3, 0.9, coal, 1.1); deco(x, z, 0.5, 0.6, 0.5, glow(0xff8a30), 1.4); }); b(x, -8, 1.4, 1.2, 1.4, wood); deco(x, -9.4, 1, 0.9, 1, wood); });
+                deco(0, -8, 0.1, 1.4, 0.1, coal, 4.6); add(new THREE.TorusGeometry(1.1, 0.09, 6, 16), coal, 0, 4.6, -8).rotation.x = Math.PI / 2; for (let i = 0; i < 6; i++) deco(Math.cos(i * 1.047) * 1.1, -8 + Math.sin(i * 1.047) * 1.1, 0.16, 0.35, 0.16, glow(0xffd27a), 4.65);
+                // carved snow guardians flanking the door (crowned, holding ice staffs)
+                [-1, 1].forEach(s => { const x = s * 6; b(x, 1.2, 3, 1, 2.6, shade); block(x, 1.2, 2.2, 4, 1.8); cone(x, 1, 1.2, 1.4, 2.6, snow); ball(x, 3.8, 1.2, 0.75); for (let k = -2; k <= 2; k++) cone(x + k * 0.3, 4.4 - Math.abs(k) * 0.08, 1.2, 0.13, 0.8, ice); cyl(x + s * 1.3, 1, 1.6, 0.09, 4.2, deep); cone(x + s * 1.3, 5.2, 1.6, 0.3, 0.8, ice); const arm = cyl(x + s * 0.8, 2.2, 1.4, 0.22, 1.4); arm.rotation.z = -s * 0.9; });
+                // small scenery batched by colour (one draw call each), as in Whisper Woods
+                const batch = new Map(), unit = new THREE.BoxGeometry(1, 1, 1);
+                const d = (x, z, w, h, dp, c, y = 0, lit = false) => { const k = c + (lit ? 'L' : ''); if (!batch.has(k)) batch.set(k, { c, lit, list: [] }); batch.get(k).list.push([x, y + h / 2, z, w, h, dp]); };
+                const mats = {}, s = (x, z, w, h, dp, c, y = 0) => b(x, z, w, h, dp, mats[c] || (mats[c] = K(c)), y);
+                const W = 0xf4f8ff, SH = 0xd5e4f5, TIM = 0x6b4a2b, DK = 0x3b2a1a, ST = 0x7d8fa3, LIT = 0xffc46b, FE = 0x2b2f33;
+                // ---- ground: snow patches, cobbled roads linking every area, drifts, dry grass ----
+                for (let i = 0; i < 260; i++) d((rnd() - 0.5) * 68, (rnd() - 0.5) * 68, 1 + rnd() * 3, 0.02 + rnd() * 0.02, 1 + rnd() * 3, i % 2 ? SH : 0xe6f0fc);
+                const road = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.8), ax = Math.abs(x1 - x0) > Math.abs(z1 - z0); for (let i = 0; i <= n; i++) for (let k = -1; k <= 1; k++) d(x0 + (x1 - x0) * i / n + (ax ? 0 : k * 0.8) + (rnd() - 0.5) * 0.2, z0 + (z1 - z0) * i / n + (ax ? k * 0.8 : 0) + (rnd() - 0.5) * 0.2, 0.7, 0.05 + rnd() * 0.03, 0.7, [0x8b9bab, 0x9fafc0, 0x76879a][Math.floor(rnd() * 3)]); };
+                road(0, 2.5, 0, 31); road(0, 14, -19, 20); road(0, 14, 18, 12); road(-19, 20, -20, -4); road(-20, -4, -20, -20); road(18, 12, 23, -6); road(23, -6, 21, -13); road(-20, -20, 0, -22); road(0, -16, 0, -22);
+                for (let i = 0; i < 220; i++) { const x = (rnd() - 0.5) * 66, z = (rnd() - 0.5) * 66; if (Math.abs(x) < 13 && z < 5 && z > -18) continue; d(x, z, 0.1, 0.25 + rnd() * 0.35, 0.1, 0x9a8f68); d(x + 0.2, z + 0.1, 0.1, 0.2 + rnd() * 0.2, 0.1, 0x7d7455); }
+                // ---- outer stone wall with posts, lanterns and a south gatehouse ----
+                [-1, 1].forEach(sd => [-18, 18].forEach(c => [true, false].forEach(ax => { s(ax ? c : sd * 32, ax ? sd * 32 : c, ax ? 26 : 0.9, 1.5, ax ? 0.9 : 26, ST); for (let t = c - 13; t <= c + 13; t += 1.3) { const x = ax ? t : sd * 32, q2 = ax ? sd * 32 : t, post = Math.round((t - c + 13) / 1.3) % 5 === 0; d(x, q2, 1.1, 0.2 + rnd() * 0.15, 1.1, W, 1.5); d(x, q2 + (ax ? 0.47 : 0), ax ? 0.6 : 0.95, 0.4, ax ? 0.04 : 0.6, 0x93a6ba, 0.3 + rnd() * 0.6); if (post) { d(x, q2, 0.7, 1, 0.7, ST, 1.6); d(x, q2, 0.4, 0.45, 0.4, LIT, 2.6, true); d(x, q2, 0.75, 0.2, 0.75, W, 3.05); } } })));
+                [-4, 4].forEach(x => { s(x, 31, 2.2, 7, 2.2, ST); [2, 4.5].forEach(y => d(x, 31, 2.4, 0.3, 2.4, 0x5f7488, y)); [-0.8, 0.8].forEach(o => d(x + o, 31, 0.6, 0.6, 2.2, ST, 7)); d(x, 31, 2.5, 0.25, 2.5, W, 7.6); d(x, 29.85, 1, 2.6, 0.08, 0x1d4e89, 3.4); d(x, 29.8, 0.4, 0.4, 0.06, 0xe0b040, 4.8, true); });
+                d(0, 31, 6, 0.7, 1.4, DK, 5.4); d(0, 31, 6.2, 0.25, 1.7, W, 6.1);
+                // ---- log cabins: plank courses, stepped snow roof, lit windows, door, chimney smoke ----
+                const smoke = [];
+                const cabin = (x, z, face) => { s(x, z, 6, 3.4, 6, TIM); for (let y = 0.5; y < 3.4; y += 0.6) d(x, z, 6.12, 0.09, 6.12, DK, y); [-3, 3].forEach(u => [-3, 3].forEach(v => d(x + u, z + v, 0.45, 3.5, 0.45, DK)));
+                    for (let i = 0; i < 5; i++) { d(x, z, 7.4 - i * 1.5, 0.4, 7, i % 2 ? 0x8f3b32 : 0x7a2f29, 3.4 + i * 0.6); d(x, z, 7.5 - i * 1.5, 0.22, 7.1, W, 3.8 + i * 0.6); }
+                    const f = x + face * 3.05; d(f, z, 0.12, 2.3, 1.4, DK); d(f + face * 0.08, z + 0.4, 0.08, 0.16, 0.16, 0xe0b040, 1.1); d(f + face * 0.4, z, 0.9, 0.18, 2, ST);
+                    [-2, 2].forEach(o => { d(f, z + o, 0.1, 1.2, 1.2, LIT, 1.3, true); d(f + face * 0.06, z + o, 0.06, 1.2, 0.1, DK, 1.3); d(f + face * 0.06, z + o, 0.06, 0.1, 1.2, DK, 1.85); d(f + face * 0.15, z + o, 0.3, 0.14, 1.4, W, 1.16); });
+                    for (let v = -3; v <= 3; v += 0.4) d(x + face * 3.55, z + v, 0.14, 0.2 + rnd() * 0.5, 0.14, 0x9fdcf7, 3.1);
+                    d(x - 1.6, z - 1.6, 0.9, 3, 0.9, ST, 4); d(x - 1.6, z - 1.6, 1.1, 0.25, 1.1, W, 7);
+                    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 7, 6), new THREE.MeshLambertMaterial({ color: 0xcfd8e3, transparent: true, opacity: 0.5 })); arenaGroup.add(m); smoke.push({ m, x: x - 1.6, z: z - 1.6, o: i / 4 }); } };
+                cabin(-22, 20, 1); cabin(22, 12, -1); cabin(-25, -5, 1);
+                // ---- market stalls with striped awnings and goods ----
+                const stall = (x, z, c) => { s(x, z, 3.4, 1.1, 1.3, TIM); [-1.6, 1.6].forEach(u => [-0.9, 0.9].forEach(v => d(x + u, z + v, 0.18, 2.9, 0.18, DK))); for (let i = 0; i < 6; i++) { d(x - 1.5 + i * 0.6, z, 0.6, 0.18, 2.5, i % 2 ? W : c, 2.9); d(x - 1.5 + i * 0.6, z + 1.28, 0.5, 0.35, 0.06, i % 2 ? W : c, 2.6); } for (let i = 0; i < 9; i++) d(x - 1.3 + i * 0.32, z + (rnd() - 0.5) * 0.7, 0.28, 0.2 + rnd() * 0.25, 0.28, [0xc62828, 0xe0a030, 0x6d8f3a][i % 3], 1.1); };
+                stall(8, 9, 0xb33a3a); stall(8, 19, 0x2e6da4); stall(-8, 21, 0x3f7d4e);
+                // ---- barrels, crates, woodpiles, fences, lamp posts ----
+                const barrel = (x, z) => { s(x, z, 1, 1.3, 1, TIM); [0.2, 1].forEach(y => d(x, z, 1.1, 0.14, 1.1, FE, y)); d(x, z, 0.8, 0.16, 0.8, W, 1.3); };
+                [[11, 9.5], [11.8, 10.6], [-17, 23.5], [18, 8], [-21, -8.8], [-11, 21]].forEach(([x, z]) => barrel(x, z));
+                [[11, 19, 1.4], [-23, 15.4, 1.1], [18, 16, 1.5], [18, 17.6, 1]].forEach(([x, z, k]) => { s(x, z, k, k, k, 0x8a6a45); d(x, z, k + 0.08, 0.14, k + 0.08, DK, k * 0.45); d(x, z, k + 0.1, 0.15, k + 0.1, W, k); });
+                [[25, 17], [-26, 0.5]].forEach(([x, z]) => { s(x, z, 3.4, 1.3, 1.4, DK); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) d(x - 1.4 + i * 0.56, z + 0.72, 0.45, 0.36, 0.06, 0xb08a58, 0.05 + j * 0.42); d(x, z, 3.6, 0.18, 1.6, W, 1.3); });
+                const fence = (x0, z0, x1, z1) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.2), ax = x0 !== x1; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; d(x, z, 0.22, 1.1, 0.22, TIM); d(x, z, 0.3, 0.14, 0.3, W, 1.1); } [0.45, 0.85].forEach(y => d((x0 + x1) / 2, (z0 + z1) / 2, ax ? x1 - x0 : 0.1, 0.12, ax ? 0.1 : z1 - z0, DK, y)); };
+                fence(-24, 4, -15, 4); fence(-24, 14, -15, 14); fence(-24, 4, -24, 14); fence(15, 21, 27, 21); fence(3, 24, 3, 29); fence(-3, 24, -3, 29);
+                [[-2.4, 6], [2.4, 11], [-2.4, 17], [14, 14], [-14, 17.5], [-18, -12], [21, 2], [-6, -21]].forEach(([x, z]) => { s(x, z, 0.25, 3, 0.25, FE); d(x, z, 0.55, 0.55, 0.55, LIT, 3, true); d(x, z, 0.8, 0.15, 0.8, FE, 3.55); d(x, z, 0.6, 0.14, 0.6, W, 3.7); });
+                // ---- snowman family yard, plus one still being built ----
+                const snowman = (x, z, s, i) => {
+                    const fx = -x, fz = 8 - z, l = Math.hypot(fx, fz) || 1, gp = new THREE.Group(); gp.position.set(x, 0, z); gp.rotation.y = Math.atan2(fx / l, fz / l); gp.scale.setScalar(s); arenaGroup.add(gp);
+                    const p = (geo, m, px, py, pz) => { const me = new THREE.Mesh(geo, m); me.position.set(px, py, pz); me.castShadow = true; gp.add(me); return me; };
+                    [[1.05, 0.9], [0.75, 2.25], [0.52, 3.25]].forEach(([r, y]) => p(new THREE.SphereGeometry(r, 12, 9), snow, 0, y, 0));
+                    p(new THREE.ConeGeometry(0.12, 0.7, 8), orange, 0, 3.25, 0.8).rotation.x = Math.PI / 2;
+                    [-0.18, 0.18].forEach(o => p(new THREE.SphereGeometry(0.08, 6, 6), coal, o, 3.45, 0.47)); [2.05, 2.4].forEach(y => p(new THREE.SphereGeometry(0.09, 6, 6), coal, 0, y, 0.73));
+                    const sc = K([0xd32f2f, 0x1e88e5, 0x43a047, 0xfbc02d][i % 4]); p(new THREE.TorusGeometry(0.45, 0.13, 6, 14), sc, 0, 2.85, 0).rotation.x = Math.PI / 2; p(new THREE.BoxGeometry(0.25, 0.8, 0.12), sc, 0.25, 2.45, 0.68);
+                    if (i % 3) { p(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 12), coal, 0, 3.68, 0); p(new THREE.CylinderGeometry(0.34, 0.34, 0.6, 12), coal, 0, 4, 0); p(new THREE.CylinderGeometry(0.36, 0.36, 0.12, 12), sc, 0, 3.8, 0); } else p(new THREE.CylinderGeometry(0.4, 0.3, 0.55, 10), deep, 0, 3.85, 0).rotation.z = 0.2;
+                    [-1, 1].forEach(k => { p(new THREE.BoxGeometry(1.2, 0.09, 0.09), wood, k * 1.15, 2.5, 0).rotation.z = k * 0.5; });
+                    block(x, z, 1.7 * s, 3.2 * s, 1.7 * s);
+                };
+                [[-21, 9, 1.6], [-18, 11.5, 0.75], [-18.5, 6.5, 1]].forEach(([x, z, k], i) => snowman(x, z, k, i));
+                ball(-16, 0.7, 6, 0.8); ball(-16.4, 0.45, 12.5, 0.5); d(-16, 7.4, 0.6, 0.5, 0.6, FE);
+                // ---- winter camp: fire, log benches, tents ----
+                for (let i = 0; i < 10; i++) { const an = i * 0.628; d(-20 + Math.cos(an) * 1.2, -20 + Math.sin(an) * 1.2, 0.5, 0.35, 0.5, ST); } d(-20, -20, 1.6, 0.22, 0.3, DK, 0.1); d(-20, -20, 0.3, 0.22, 1.6, DK, 0.2);
+                const flames = [[0.8, 0xff6a1a], [0.45, 0xffd54f]].map(([r, c], i) => cone(-20, 0.3, -20, r * 0.7, 1.1 + i * 0.5, glow(c))); const fire = new THREE.PointLight(0xff8a30, 1.1, 13); fire.position.set(-20, 2, -20); arenaGroup.add(fire);
+                [[-23, -20, 0.8, 3], [-20, -17.2, 3, 0.8], [-17, -20, 0.8, 3]].forEach(([x, z, w, dp]) => { s(x, z, w, 0.6, dp, TIM); d(x, z, w * 0.5, 0.1, dp * 0.5, W, 0.6); });
+                [[-26, -18, 0x2f6b5a], [-20, -26.5, 0x8a5a2a]].forEach(([x, z, c]) => { block(x, z, 3.4, 2.3, 3.6); [3.6, 2.8, 2, 1.2, 0.4].forEach((w, i) => { d(x, z, w, 0.45, 3.6, c, i * 0.45); d(x, z, w * 0.5, 0.1, 3.7, W, i * 0.45 + 0.45); }); d(x, z + 1.83, 1.2, 1.3, 0.06, 0x14100c); });
+                // ---- fishing pond with hut, ice hole and penguins ----
+                cyl(21, 0, -20, 7, 0.07, ice); for (let i = 0; i < 40; i++) { const an = i / 40 * 6.283; d(21 + Math.cos(an) * 7.1, -20 + Math.sin(an) * 7.1, 0.9 + rnd() * 0.5, 0.25 + rnd() * 0.35, 0.9, i % 3 ? W : ST); }
+                s(25, -23, 2.6, 2.4, 2.6, TIM); [3.2, 2.2, 1].forEach((w, i) => d(25, -23, w, 0.35, 3.2, W, 2.4 + i * 0.35)); d(23.68, -23, 0.06, 1.7, 1, DK);
+                cyl(20, 0.05, -18, 0.8, 0.04, K(0x14405c)); d(21.4, -18, 0.8, 0.5, 0.8, TIM); d(20.6, -18, 1.8, 0.07, 0.07, DK, 1); d(19.8, -18, 0.03, 1, 0.03, FE); d(21.8, -16.8, 0.45, 0.55, 0.45, FE);
+                [[18, -22], [19.3, -23.2], [17.4, -23.8], [23, -17]].forEach(([x, z]) => { cyl(x, 0.1, z, 0.35, 0.8, coal); ball(x, 1.05, z, 0.3, coal); ball(x, 0.55, z + 0.14, 0.27); d(x, z + 0.36, 0.16, 0.1, 0.24, 0xff7a18, 0.98); });
+                // ---- well, sleds, snowball catapult ----
+                for (let i = 0; i < 8; i++) { const an = i * 0.785; s(7 + Math.cos(an), -23 + Math.sin(an), 0.7, 1, 0.7, ST); } d(7, -23, 1.4, 0.1, 1.4, 0x14405c, 0.6); [-1.2, 1.2].forEach(o => d(7 + o, -23, 0.2, 2.8, 0.2, DK)); d(7, -23, 3, 0.2, 2, TIM, 2.8); d(7, -23, 3.1, 0.2, 2.1, W, 3); d(7, -23, 0.4, 0.45, 0.4, TIM, 1.5);
+                [[-9, 17], [-7, -23], [17, 3]].forEach(([x, z]) => { [-0.5, 0.5].forEach(o => d(x + o, z, 0.12, 0.12, 2.4, FE)); d(x, z, 1.3, 0.16, 1.9, 0xc62828, 0.35); d(x, z - 0.3, 0.8, 0.5, 0.8, TIM, 0.5); });
+                [-0.9, 0.9].forEach(o => { s(25, -4 + o, 3.4, 0.5, 0.35, TIM); d(25, -4 + o, 0.4, 1.8, 0.3, TIM, 0.5); [-1.4, 1.4].forEach(k => d(25 + k, -4 + o * 1.5, 0.8, 0.8, 0.3, FE)); }); const arm = add(new THREE.BoxGeometry(4, 0.3, 0.4), wood, 25, 2.1, -4); arm.rotation.z = 0.5; ball(26.8, 3.35, -4, 0.55);
+                [[24, -1], [-13, 12], [12, 24]].forEach(([x, z]) => { for (let i = 0; i < 5; i++) ball(x + (i % 2) * 0.55, i < 4 ? 0.28 : 0.72, z + (i > 1 && i < 4 ? 0.55 : i === 4 ? 0.27 : 0), 0.3); });
+                // ---- snow-laden pines in small groves, snowy boulders, string lights ----
+                const pine = (x, z, h, solid) => { (solid ? s : d)(x, z, 0.8, h * 0.4, 0.8, DK); for (let i = 0; i < 5; i++) { const w = 4.6 - i * 0.85, y = h * 0.28 + i * h * 0.14; d(x, z, w, h * 0.09, w, i % 2 ? 0x1f4d36 : 0x2a6146, y); d(x, z, w * 0.8, 0.2, w * 0.8, W, y + h * 0.09); } };
+                [[-28, 27], [-29, 22], [28, 28], [23, 27], [-29, -29], [-24, -29], [29, -29], [28, 6], [-29, 9], [13, -28], [-12, -28], [-13, 27], [15, 28], [29, -12]].forEach(([x, z], i) => pine(x, z, 7 + i % 4, true));
+                for (let i = 0; i < 90; i++) { const an = rnd() * 6.283, r = 46 + rnd() * 24; d(Math.cos(an) * r, Math.sin(an) * r, 6, 0.6, 6, W, -2.9); pine(Math.cos(an) * r, Math.sin(an) * r, 8 + rnd() * 6, false); }
+                [[-27, 10], [27, 2], [10, -29], [-9, -30], [14, 6], [-14, -21]].forEach(([x, z]) => { s(x, z, 2, 1.1, 1.6, ST); d(x + 0.6, z + 0.5, 1.2, 0.7, 1.1, 0x93a6ba); d(x, z, 2.1, 0.25, 1.7, W, 1.1); });
+                [[-19, 17, -6, 2], [6, 2, 19, 12]].forEach(([x0, z0, x1, z1]) => { for (let i = 0; i <= 18; i++) { const t = i / 18, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = 4.4 - Math.sin(t * Math.PI) * 0.9; d(x, z, 0.1, 0.1, 0.1, FE, y); if (i % 2) d(x, z, 0.2, 0.25, 0.2, [0xff5252, 0xffd54f, 0x40c4ff][i % 3], y - 0.3, true); } [[x0, z0], [x1, z1]].forEach(([x, z]) => d(x, z, 0.2, 4.5, 0.2, DK)); });
+                for (let i = 0; i < 20; i++) d(-3 - i * 0.7, 15 + i * 0.25 + (i % 2) * 0.45, 0.28, 0.02, 0.4, 0xb4cbe6, 0.09);
+                pl2(0, 3.5, -8, 0x9fdcff, 0.8, 18); pl2(0, 4, 6, 0xffb74d, 0.6, 14);
+                // ---- dark sea, ice floes, far bergs, smoke and firelight ----
+                for (let t = -35; t <= 35; t += 3.5) [[t, -35.4], [t, 35.4], [-35.4, t], [35.4, t]].forEach(([x, q2]) => ball(x, 0, q2, 1.6 + rnd() * 0.8, rnd() < 0.5 ? snow : shade));
+                deco(0, 0, 500, 0.2, 500, K(0x1f5f8b), -3);
+                for (let i = 0; i < 16; i++) { const an = i / 16 * 6.283, r = 100 + rnd() * 40; cone(Math.cos(an) * r, -3, Math.sin(an) * r, 8 + rnd() * 9, 14 + rnd() * 22, i % 2 ? shade : deep); }
+                flames[0].frustumCulled = false; flames[0].onBeforeRender = () => { const t = performance.now() * 0.001; fire.intensity = 1.1 + Math.sin(t * 7) * 0.2; flames.forEach((f, i) => f.scale.y = 1 + Math.sin(t * (8 + i * 3)) * 0.15); smoke.forEach(q2 => { const k = (t * 0.22 + q2.o) % 1; q2.m.position.set(q2.x + k * 1.4, 7.4 + k * 4, q2.z); q2.m.scale.setScalar(0.5 + k * 1.3); q2.m.material.opacity = 0.55 * (1 - k); }); };
+                batch.forEach(({ c, lit, list }) => { const mesh = new THREE.InstancedMesh(unit, lit ? new THREE.MeshBasicMaterial({ color: c }) : new THREE.MeshLambertMaterial({ color: c }), list.length), o = new THREE.Object3D(); list.forEach((q2, i) => { o.position.set(q2[0], q2[1], q2[2]); o.scale.set(q2[3], q2[4], q2[5]); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }); mesh.receiveShadow = true; mesh.frustumCulled = false; arenaGroup.add(mesh); });
+                pad(-29, 10); pad(29, 21);
             },
             parallel() {
                 const obs = K(0x1a0033), obs2 = K(0x311b92), crys = glow(0xea80fc), cyan = glow(0x00e5ff), end = K(0xd7cf8f);
@@ -5529,15 +5716,170 @@
                 // skyline behind the walls
                 for (let i = -4; i <= 4; i++) { const h = 16 + ((i * i * 7 + 3) % 14); [[i * 9, -46], [i * 9, 46], [-46, i * 9], [46, i * 9]].forEach(([x, z], k) => { S(x, 0, z, 7, h + k, 7, 0x1d1626); for (let y = 6; y < h; y += 4) S(x * 0.92, y, z * 0.92, 0.9, 0.9, 0.9, 0xffc46b); }); }
                 pl2(0, 9, -26, 0xdfffee, 0.9, 26); pl2(0, 12, 6, 0xff9a70, 0.7, 50);
+                // ---- edge of town: real buildings and roadblocks hide the invisible arena walls ----
+                for (let i = 1; i <= 4; i++) arenaMeshes[i].visible = false;
+                S(0, -1.06, 0, 160, 1, 160, 0x1c1a20);
+                S(0, -0.04, 52, 14, 0.05, 32, 0x232327); [-52, 52].forEach(x => S(x, -0.04, 4, 32, 0.05, 12, 0x232327));
+                // P(side, along, distance past the wall, y, width, height, depth, colour)
+                const P = (sd, u, d, y, wu, h, dp, c) => sd === 'e' || sd === 'w' ? S((sd === 'e' ? 1 : -1) * (36 + d), y, u, dp, h, wu, c) : S(u, y, (sd === 's' ? 1 : -1) * (36 + d), wu, h, dp, c);
+                const BRICK = [0x7d4538, 0x4d5866, 0x8a7458, 0x5c4a66, 0x3f5a52, 0x6e6a68];
+                const front = (sd, u, w, h, n, d = 0) => {
+                    const c = BRICK[n % 6];
+                    P(sd, u, d + 3.2, 0, w - 0.3, h, 6, c);
+                    P(sd, u, d + 0.15, h, w, 0.5, 0.7, 0x2e2a2e); P(sd, u, d + 0.1, 3.6, w - 0.3, 0.35, 0.5, 0xb8ad9c);
+                    for (let y = 4.6, r = 0; y < h - 2; y += 3, r++) for (let k = -w / 2 + 1.7, j = 0; k < w / 2 - 1; k += 2.6, j++) {
+                        const on = (n * 3 + r * 5 + j * 7) % 9 === 0;
+                        P(sd, u + k, d + 0.14, y, 1.4, 1.7, 0.15, on ? 'L16765818' : 0x161d2a);
+                        P(sd, u + k, d + 0.08, y - 0.15, 1.7, 0.15, 0.3, 0xb8ad9c);
+                        if ((n + r + j) % 11 === 0) P(sd, u + k, d, y + 0.7, 1.8, 0.25, 0.1, 0x8a5a32);
+                    }
+                    P(sd, u - w * 0.22, d + 0.14, 0, 2, 2.9, 0.2, 0x2a1d18);
+                    for (let y = 0.3; y < 2.8; y += 0.4) P(sd, u + w * 0.18, d + 0.12, y, w * 0.4, 0.3, 0.15, 0x77797d);
+                    P(sd, u + w * 0.18, d - 0.1, 3, w * 0.45, 0.3, 0.8, [0xc62828, 0x2e7d32, 0x1565c0][n % 3]);
+                    if (n % 2) for (let y = 4.3; y < h - 3; y += 3) { P(sd, u, d - 0.1, y, 3.4, 0.12, 0.8, 0x1b1b1f); P(sd, u, d - 0.45, y + 0.9, 3.4, 0.08, 0.08, 0x1b1b1f); P(sd, u + 1.5, d - 0.2, y - 2.8, 0.1, 2.8, 0.1, 0x1b1b1f); }
+                    if (n % 3 === 0) { P(sd, u, d + 2.5, h + 1.5, 2.4, 2.4, 2.4, 0x6b4a2f); [-0.9, 0.9].forEach(o => P(sd, u + o, d + 2.5, h, 0.2, 1.5, 0.2, 0x222222)); }
+                    else P(sd, u + 1, d + 2, h, 2.2, 1, 1.8, 0x8d9296);
+                };
+                let n = 0;
+                ['e', 'w'].forEach(sd => [[-31, 10], [-21, 10], [-11, 10], [-3, 6], [15, 10], [25, 10], [35, 10]].forEach(([u, w]) => { n++; front(sd, u, w, 11 + (n * 5) % 9, n); }));
+                [-34, -23, -12, 12, 23, 34].forEach(u => { n++; front('s', u, 11, 11 + (n * 7) % 9, n); });
+                [-33, -23, 23, 33].forEach(u => { n++; front('n', u, 10, 13 + (n * 5) % 7, n, 3); });
+                // cross street ends: army roadblock with stacked containers behind it
+                ['e', 'w'].forEach(sd => {
+                    for (let u = -0.5; u <= 9; u += 3) { P(sd, u, -0.2, 0, 2.7, 1.1, 0.7, 0xc9c5bb); P(sd, u, -0.4, 0.45, 2.2, 0.25, 0.4, 0xf08a24); }
+                    P(sd, 1, 2, 0, 7, 3, 3, 0x2f5d46); P(sd, 8, 2.4, 0, 6, 3, 3, 0x8a3b32); P(sd, 4, 2.2, 3, 8, 3, 3, 0x35566e);
+                    for (let u = -2; u <= 10; u += 0.8) P(sd, u, 0, 2.1 + ((u * 5) & 1) * 0.1, 0.8, 0.08, 0.08, 0x9ea7ad);
+                    front(sd, 4, 12, 18, ++n, 12);
+                });
+                // south end: collapsed overpass over a pile-up
+                [-7.5, 7.5].forEach(x => S(x, 0, 37.5, 2, 7, 2.5, 0x8d8a84));
+                S(-3, 6.2, 37.5, 12, 1.2, 4, 0x77736d); S(5.5, 2.4, 37.5, 9, 1.2, 4, 0x77736d, 0, -0.55);
+                [[-4, 0, 0x1565c0], [0.5, 0, 0xc62828], [-1.5, 1.4, 0xf2b200], [4, 0, 0xd8d8d0]].forEach(([x, y, c], i) => { S(x, y + 0.3, 37.4, 4.4, 1.1, 2.2, c, i * 0.3 - 0.4); S(x, y + 1.4, 37.4, 2.4, 0.8, 2, 0x263238, i * 0.3 - 0.4); });
+                for (let i = 0; i < 24; i++) S(-6 + (i * 29) % 13, 0, 36.2 + (i % 3) * 0.5, 0.9, 0.3 + (i % 4) * 0.25, 0.8, i % 2 ? 0x6b625c : 0x8d8a84, i);
+                front('s', 0, 13, 20, ++n, 14);
+                sign(['EVACUATION ROUTE', 'CLOSED'], 0, 4.6, 35.4, Math.PI, 7, 2, '#ffffff', '#a35a10');
+
+                // ---- street detail ----
+                // traffic lights
+                [[-7.6, -2.6, 1], [7.6, 10.6, -1]].forEach(([x, z, d]) => { F(x, z, 0.35, 5.4, 0.35, K(0x263238)); S(x + d * 2, 5.1, z, 4, 0.2, 0.2, 0x263238); S(x + d * 4, 4, z, 0.6, 1.5, 0.5, 0x1b1b1f); [0xff3b30, 0x4a3a10, 0x0f3318].forEach((c, i) => S(x + d * 4, 5 - i * 0.45, z, 0.3, 0.3, 0.62, i ? c : 'L' + c)); });
+                // power poles with sagging wires
+                [-9.3, 9.3].forEach(x => [-22, -8, 16, 30].forEach((z, i) => { S(x, 0, z, 0.3, 7.5, 0.3, 0x4e342e); S(x, 7, z, 1.8, 0.18, 0.18, 0x4e342e); if (i % 2 === 0) for (let k = 0; k < 14; k++) S(x, 7.1 - Math.sin((k + 0.5) / 14 * Math.PI) * 0.9, z + k + 0.5, 0.06, 0.06, 1.05, 0x111111); }));
+                // bus stop
+                [-9.4, -7.6].forEach(x => [25, 29].forEach(z => S(x, 0, z, 0.15, 3, 0.15, 0x37474f))); S(-8.5, 3, 27, 2.4, 0.2, 4.6, 0x1565c0); S(-9.4, 0.8, 27, 0.08, 1.8, 4, 0x5f8ea0); F(-8.9, 27, 0.7, 0.6, 3, K(0x8a5a32));
+                // hydrants, mailboxes, trash bags, cones, manholes, cracks
+                [[-7.5, -17], [7.5, 17]].forEach(([x, z]) => { S(x, 0, z, 0.5, 0.8, 0.5, 0xd32f2f); S(x, 0.45, z, 0.8, 0.2, 0.2, 0xf2c230); });
+                [[7.7, -10], [-7.7, 19]].forEach(([x, z]) => { S(x, 0, z, 0.7, 1.3, 0.7, 0x1a4fa0); S(x, 1.3, z, 0.8, 0.25, 0.8, 0x123a75); });
+                [[9.4, -3], [-9.4, 11], [25, -2.5], [-24, 11.5], [9.4, 25]].forEach(([x, z]) => [[0, 0, 0], [0.7, 0.2, 0], [0.3, -0.1, 0.55]].forEach(([dx, dz, y], i) => S(x + dx, y, z + dz, 0.8, 0.65, 0.8, 0x17171a, i)));
+                [[-5, -22], [-3, -23], [-1, -22], [6, -3], [12, 9], [-13, -1]].forEach(([x, z]) => { S(x, 0, z, 0.6, 0.08, 0.6, 0x111111); S(x, 0, z, 0.35, 0.8, 0.35, 0xff7a1a); S(x, 0.4, z, 0.38, 0.15, 0.38, 0xffffff); });
+                [[2, -5], [-4, 20], [18, 4], [-22, 5]].forEach(([x, z]) => S(x, 0.05, z, 1.6, 0.02, 1.6, 0x55524e, 0.4));
+                for (let i = 0; i < 40; i++) S((i * 31) % 13 - 6, 0.047, (i * 47) % 60 - 24, 0.08, 0.01, 1.4, 0x0f0f12, i * 1.7);
+                // shop side walls and rooftops
+                [[-1, -13, 3], [1, -13, 4], [-1, 21, 2], [1, 21, 3]].forEach(([sd, z, fl], m) => {
+                    const top = 5.5 + fl * 3;
+                    [-7.1, 7.1].forEach(o => { for (let k = 0; k < fl; k++) for (let x = 13; x < 33; x += 4) S(sd * x, 6.3 + k * 3, z + o, 1.5, 1.4, 0.15, (x + k + m) % 7 ? 0x1b2433 : 'L16765818'); S(sd * 33, 0, z + o * 1.03, 0.3, top, 0.25, 0x55606a); S(sd * 18, 1.2, z + o * 1.04, 2.2, 1.6, 0.06, 0xe8dcc0); S(sd * 18, 1.8, z + o * 1.05, 1.4, 0.3, 0.06, 0xa31f1f); });
+                    S(sd * 16, top, z - 3, 3, 1.4, 2.4, 0x8d9296); S(sd * 26, top + 1.2, z + 2, 3, 2.4, 3, 0x6b4a2f); S(sd * 26, top, z + 2, 0.4, 1.2, 0.4, 0x222222); S(sd * 21, top, z + 4, 0.12, 3.5, 0.12, 0x222222);
+                });
+
                 pad(-30, 4); pad(30, 4);
 
                 const unit = new THREE.BoxGeometry(1, 1, 1), o = new THREE.Object3D();
                 Object.keys(bins).forEach(hex => {
-                    const list = bins[hex], im = new THREE.InstancedMesh(unit, K(+hex), list.length);
+                    const list = bins[hex], im = new THREE.InstancedMesh(unit, hex[0] === 'L' ? lit(+hex.slice(1)) : K(+hex), list.length);
                     list.forEach(([x, y, z, w, h, d, ry, rz], i) => { o.position.set(x, y, z); o.scale.set(w, h, d); o.rotation.set(0, ry, rz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
                     im.frustumCulled = false; im.receiveShadow = true; arenaGroup.add(im);
                 });
                 NAV_EXTRA = () => solids.forEach(([x, z, w, d]) => { for (let i = Math.floor((x - w / 2 + 38) / 2); i <= Math.floor((x + w / 2 + 37.9) / 2); i++) for (let j = Math.floor((z - d / 2 + 38) / 2); j <= Math.floor((z + d / 2 + 37.9) / 2); j++) if (i >= 0 && j >= 0 && i < 38 && j < 38) NAV.blocked[j * 38 + i] = 1; });
+            };
+
+            // ---------------- DESERT (2-2): Scorch Dunes, an old mud-brick town under a stepped pyramid ----------------
+            MAPS2.desert = function () {
+                const BG = 0xf3b968; scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(0xe9b57a, 40, 150);
+                const lit = h => new THREE.MeshBasicMaterial({ color: h });
+                const bins = {}, solids = [];
+                const S = (x, y, z, w, h, d, hex, ry = 0, rz = 0) => (bins[hex] = bins[hex] || []).push([x, y + h / 2, z, w, h, d, ry, rz]);
+                const F = (x, z, w, h, d, m, y = 0) => { CodeFX.retile(b(x, z, w, h, d, m, y), 4); if (y < 1) solids.push([x, z, w, d]); };
+                const R2 = i => Math.abs(Math.sin(i * 91.7) * 43758) % 1;
+                const tex = fn => LAMt(tx(fn));
+                const speck = (base, alt, lite) => tex(c => { dot(c, base, 0, 0, 16, 16); for (let i = 0; i < 40; i++) dot(c, i % 4 ? alt : lite, (i * 7) % 16, (i * 11 + (i >> 2)) % 16); });
+                const blocks = (base, gap, lite) => tex(c => { dot(c, base, 0, 0, 16, 16); for (let y = 0; y < 16; y += 4) { dot(c, gap, 0, y + 3, 16, 1); dot(c, lite, 0, y, 16, 1); for (let x = y % 8 ? 2 : 6; x < 16; x += 8) dot(c, gap, x, y, 1, 3); } });
+                const sand = speck('#dcae62', '#cf9f55', '#ecc67e'), road = speck('#b98d52', '#a97f48', '#c99e62');
+                const stoneA = blocks('#d3a860', '#98713a', '#e8c581'), stoneB = blocks('#c2954f', '#8a6430', '#d9b06a');
+                const adobe = [speck('#c58b57', '#b57c4a', '#d59e6a'), speck('#d9ad78', '#c99d68', '#e8c290'), speck('#a96f48', '#99623e', '#ba8058')];
+                const wood = blocks('#7a5030', '#46290f', '#946640');
+                setFloor(sand, 4); for (let i = 1; i <= 4; i++) arenaMeshes[i].visible = false;
+                dT(0, 12, 9, 0.03, 48, road); dT(0, 6, 60, 0.04, 6, road);
+
+                // the great pyramid: ten stone tiers, a staircase up the front, gold capstone at the summit
+                for (let i = 0; i < 10; i++) { const w = 28 - i * 2.6; bT(0, -20, w, 1.2, w, i % 2 ? stoneB : stoneA, i * 1.2); }
+                solids.push([0, -20, 28, 28]);
+                R(0, -2, 0, -1, 5, 16, 12, 28, stoneB);
+                for (let i = 2; i < 28; i += 4) [-2.9, 2.9].forEach(x => S(x, 0, -2 - (i + 0.5) * 16 / 28, 0.8, (i + 1) * 12 / 28 + 0.5, 0.6, 0xe8c581));
+                S(0, 12, -21, 1.8, 0.6, 1.8, 0xffd740); S(0, 12.6, -21, 1.1, 0.6, 1.1, 'L16766720'); S(0, 13.2, -21, 0.5, 0.6, 0.5, 'L16771584');
+                // obelisks and jackal guardians at the foot of the stairs
+                [-1, 1].forEach(k => {
+                    F(k * 9, -3, 1.6, 8, 1.6, stoneA); S(k * 9, 8, -3, 1.1, 1.2, 1.1, 0xd3a860); S(k * 9, 9.2, -3, 0.6, 0.8, 0.6, 0xffd740);
+                    for (let y = 2; y < 7.5; y += 0.9) S(k * 9, y, -2.17, 0.5 + R2(y * k) * 0.5, 0.3, 0.06, 0x7a5a2c);
+                    F(k * 4.8, -1, 1.8, 1.2, 3, stoneB); S(k * 4.8, 1.2, -1.4, 1, 1.4, 1.8, 0x22201f); S(k * 4.8, 2.4, -0.4, 0.8, 0.8, 1, 0x22201f); [-0.25, 0.25].forEach(o => S(k * 4.8 + o, 3.2, -0.6, 0.18, 0.6, 0.2, 0x22201f)); S(k * 4.8, 2.3, -0.55, 1.1, 0.25, 1, 0xffd740);
+                    F(k * 6, -5.5, 0.8, 1, 0.8, stoneB); S(k * 6, 1, -5.5, 0.5, 0.4, 0.5, 'L16747520'); pl2(k * 6, 2, -5.5, 0xff8c1a, 0.9, 12);
+                });
+
+                // mud-brick houses with open doorways, flat roofs, wooden beam ends and cloth awnings. face = door side
+                const house = (x, z, w, d, h, face, n) => {
+                    const m = adobe[n % 3], side = (d - 3) / 2;
+                    F(x - face * w / 2, z, 0.7, h, d, m); [-1, 1].forEach(k => { F(x, z + k * d / 2, w + 0.7, h, 0.7, m); F(x + face * w / 2, z + k * (1.5 + side / 2), 0.7, h, side, m); });
+                    bT(x + face * w / 2, z, 0.7, h - 3, 3, m, 3); bT(x, z, w + 0.7, 0.4, d + 0.7, adobe[(n + 2) % 3], h);
+                    [-1, 1].forEach(k => { dT(x, z + k * d / 2, w + 0.7, 0.8, 0.5, m, h + 0.4); dT(x + k * w / 2, z, 0.5, k === face ? 0.5 : 1, d, m, h + 0.4); });
+                    const fx = x + face * (w / 2 + 0.4);
+                    for (let o = -d / 2 + 0.8; o < d / 2; o += 1.3) S(fx + face * 0.3, h - 0.5, z + o, 0.9, 0.25, 0.25, 0x5a3a1e);
+                    [-1, 1].forEach(k => { S(fx, 1.4, z + k * (1.5 + side / 2), 0.1, 1.3, 1.2, 0x2a1a10); S(fx, 1.3, z + k * (1.5 + side / 2), 0.3, 0.12, 1.5, 0x7a5030); S(fx, 0, z + k * 1.65, 0.2, 3, 0.25, 0x5a3a1e); });
+                    const cloth = [0xc0392b, 0x1f6f8b, 0xd98c1f, 0x6c3a80][n % 4];
+                    for (let i = -3; i <= 3; i++) S(fx + face * 0.9, 3.2, z + i * 0.6, 1.8, 0.12, 0.6, i % 2 ? cloth : 0xecdcb8);
+                    F(x - face * (w / 2 - 1.2), z - 1.5, 1.4, 1, 2.4, wood); S(x, 0.04, z, 3, 0.02, 3.6, cloth);
+                    for (let i = 0; i < 3; i++) S(x - face * (w / 2 - 0.9) + face * i * 0.9, 0, z + d / 2 - 1, 0.7, 0.9 - i * 0.15, 0.7, 0x9c4f2c);
+                    if (n % 2) { dT(x - 1, z + 1, w * 0.4, 2.2, d * 0.4, adobe[(n + 1) % 3], h + 0.4); S(x - 1, h + 2.6, z + 1, w * 0.25, 0.7, d * 0.25, 0xe8c99a); }
+                };
+                house(-27, -7, 10, 9, 4.4, 1, 0); house(-25, 15, 11, 10, 5.4, 1, 1); house(-27, 29, 9, 9, 4.2, 1, 2);
+                house(27, -7, 10, 9, 5, -1, 3); house(25, 15, 11, 10, 4.4, -1, 5); house(27, 29, 9, 9, 5.6, -1, 4);
+                house(-12, 29, 9, 8, 4, 1, 1); house(12, 29, 9, 8, 4.6, -1, 0);
+                // ladders and a plank bridge to the rooftops on the two middle houses
+                [-1, 1].forEach(k => R(k * 25, 2, 0, 1, 3, 8, 5, 12, wood));
+
+                // market stalls, well, oasis, cart and camels
+                [[-11, 12, 0xc0392b], [11, 12, 0x1f6f8b], [-13, 1, 0xd98c1f], [15, 2, 0x6c3a80]].forEach(([x, z, c], i) => {
+                    F(x, z, 3.6, 1.1, 1.6, wood); [-1.8, 1.8].forEach(o => S(x + o, 0, z - 0.9, 0.18, 3, 0.18, 0x5a3a1e));
+                    for (let k = -4; k <= 4; k++) S(x + k * 0.45, 3, z - 0.3, 0.45, 0.14, 2.4, k % 2 ? c : 0xecdcb8);
+                    for (let k = -3; k <= 3; k++) S(x + k * 0.45, 1.1, z, 0.35, 0.35, 0.35, [0xe67e22, 0x8e2c2c, 0x5b8a2d, 0xf1c40f][(k + i + 8) % 4]);
+                });
+                F(-7, 19, 2.6, 1, 2.6, stoneA); S(-7, 1.01, 19, 1.8, 0.02, 1.8, 0x1d7f8c); [-1.2, 1.2].forEach(o => S(-7 + o, 1, 19, 0.2, 2.2, 0.2, 0x5a3a1e)); S(-7, 3.2, 19, 3, 0.2, 0.4, 0x5a3a1e); S(-7, 2.2, 19, 0.5, 0.5, 0.5, 0x7a5030);
+                S(17, 0.05, -13, 8, 0.05, 10, 'L2211752'); [[12.5, -18], [21.5, -9], [21, -18], [8, 21], [-17, 8], [-18, -14]].forEach(([x, z], i) => {
+                    F(x, z, 0.6, 5 + (i % 3), 0.6, wood);
+                    const t = 5 + (i % 3); [[1.6, 0, 3, 0.8], [-1.6, 0, 3, 0.8], [0, 1.6, 0.8, 3], [0, -1.6, 0.8, 3]].forEach(([dx, dz, w, d]) => { S(x + dx, t - 0.1, z + dz, w, 0.2, d, 0x3f7d32); S(x + dx * 1.9, t - 0.6, z + dz * 1.9, w * 0.4, 0.2, d * 0.4, 0x35692a); });
+                    S(x + 0.4, t - 0.5, z, 0.4, 0.4, 0.4, 0x8a4b1e);
+                });
+                F(9, 20, 2.4, 0.8, 3.6, wood, 0.6); [-1.4, 1.4].forEach(o => S(9 + o, 0, 20, 0.3, 1.4, 1.4, 0x3a2412)); S(9, 1.4, 19.5, 1.2, 0.9, 1.2, 0xbfa06a);
+                [[-18, 22, 1], [18, -1, -1]].forEach(([x, z, k]) => { F(x, z, 3, 1.2, 1.4, adobe[1], 1); [-1.1, 1.1].forEach(a => [-0.5, 0.5].forEach(c => S(x + a, 0, z + c, 0.3, 1.1, 0.3, 0xa9764a))); S(x, 2.2, z, 1.2, 0.7, 1.1, 0xb98556); S(x + k * 1.7, 1.6, z, 0.5, 1.8, 0.5, 0xc58b57); S(x + k * 2.1, 3.1, z, 1.1, 0.6, 0.6, 0xc58b57); S(x, 2, z, 1.4, 0.2, 1.5, 0xc0392b); });
+                // broken columns, pots, bones and dry scrub
+                [[-15, -6], [15, -26], [-17, -27], [-17, -20], [17, -27], [32, 6]].forEach(([x, z], i) => { const h = 1.2 + (i * 7 % 4); F(x, z, 1.3, h, 1.3, stoneA); S(x, h, z, 1.7, 0.3, 1.7, 0xc2954f); S(x + 1.6, 0, z + 0.8, 1.6, 0.9, 1, 0xc2954f, i); });
+                for (let i = 0; i < 90; i++) { const x = R2(i) * 68 - 34, z = R2(i + 200) * 40 - 4; if (i % 5 === 0) { S(x, 0, z, 0.9, 0.08, 0.14, 0xf1e8d0, i); S(x, 0, z, 0.14, 0.08, 0.6, 0xf1e8d0, i); } else if (i % 5 === 1) { S(x, 0, z, 0.1, 0.7, 0.1, 0x8a6a34, i, 0.4); S(x, 0, z, 0.1, 0.6, 0.1, 0x8a6a34, i, -0.5); } else S(x, 0.02, z, 0.3 + R2(i + 9) * 0.5, 0.12, 0.3, 0xc2954f, i); }
+
+                // crumbling town wall on the edge, corner towers, shut gate, then dunes and far pyramids
+                S(0, -1.06, 0, 240, 1, 240, 0xd3a35a);
+                for (let u = -35; u <= 35; u += 3.5) { const i = Math.round(u * 2); [[u, 36.8], [u, -36.8], [36.8, u], [-36.8, u]].forEach(([x, z], k) => { if (k === 0 && Math.abs(u) < 5) return; const h = 3 + R2(i + k * 50) * 2.5; S(x, 0, z, k < 2 ? 3.5 : 1.5, h, k < 2 ? 1.5 : 3.5, [0xc58b57, 0xb57c4a, 0xcf985f][(Math.abs(i) + k) % 3]); if (R2(i + k) > 0.5) S(x, h, z, 1.2, 0.7, 1.2, 0xc58b57); }); }
+                [[-37, -37], [37, -37], [-37, 37], [37, 37], [-6, 37], [6, 37]].forEach(([x, z]) => { S(x, 0, z, 3.6, 8, 3.6, 0xb57c4a); S(x, 8, z, 4.2, 0.6, 4.2, 0x99623e); [-1.5, 1.5].forEach(o => [-1.5, 1.5].forEach(q2 => S(x + o, 8.6, z + q2, 0.8, 0.8, 0.8, 0xc58b57))); });
+                S(0, 0, 37, 8.4, 5, 0.6, 0x5a3a1e); S(0, 5, 37, 9, 1.4, 1.6, 0xb57c4a); for (let x = -3.5; x <= 3.5; x += 1) S(x, 0, 36.65, 0.12, 5, 0.1, 0x3a2412); [1.2, 3.6].forEach(y => S(0, y, 36.6, 8.4, 0.3, 0.1, 0x55504a));
+                for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, r = 54 + R2(i) * 18, x = Math.cos(a) * r, z = Math.sin(a) * r; for (let k = 0; k < 4; k++) S(x + k, k * 1.1, z, 22 - k * 5, 1.1, 14 - k * 3, k % 2 ? 0xd9a95e : 0xcf9d52, -a); }
+                [[-52, -62, 30], [48, -70, 22], [76, 20, 18]].forEach(([x, z, w]) => { for (let k = 0; k < 9; k++) S(x, k * w / 14, z, w * (1 - k / 9.5), w / 14, w * (1 - k / 9.5), k % 2 ? 0xb98a52 : 0xc79a5e); });
+
+                pl2(0, 17, -20, 0xffd27a, 1.0, 40);
+                pad(-17, 0); pad(17, 9);
+
+                const unit = new THREE.BoxGeometry(1, 1, 1), o = new THREE.Object3D();
+                Object.keys(bins).forEach(hex => {
+                    const list = bins[hex], im = new THREE.InstancedMesh(unit, hex[0] === 'L' ? lit(+hex.slice(1)) : K(+hex), list.length);
+                    list.forEach(([x, y, z, w, h, d, ry, rz], i) => { o.position.set(x, y, z); o.scale.set(w, h, d); o.rotation.set(0, ry, rz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+                    im.frustumCulled = false; im.receiveShadow = true; arenaGroup.add(im);
+                });
+                NAV_EXTRA = () => solids.forEach(([x, z, w, d]) => { for (let i = Math.floor((x - w / 2 + 38) / 2); i <= Math.floor((x + w / 2 + 37.9) / 2); i++) for (let j = Math.floor((z - d / 2 + 38) / 2); j <= Math.floor((z + d / 2 + 37.9) / 2); j++) if (i >= 0 && i < 38 && j >= 0 && j < 38) NAV.blocked[j * 38 + i] = 1; });
             };
 
             // ---------------- FARM (1-1): Rotten Acres, Newbie's run-down stone farm ----------------
@@ -5816,6 +6158,151 @@
                 NAV_EXTRA = () => solids.forEach(([x, z, w, d]) => { for (let i = Math.floor((x - w / 2 + 38) / 2); i <= Math.floor((x + w / 2 + 37.9) / 2); i++) for (let j = Math.floor((z - d / 2 + 38) / 2); j <= Math.floor((z + d / 2 + 37.9) / 2); j++) if (i >= 0 && j >= 0 && i < 38 && j < 38) NAV.blocked[j * 38 + i] = 1; });
             };
 
+
+            // ---------------- MIRROR REALM (2-6): a shattered glass island in the void, cyan on one side, rose on the other, with its reflection hanging overhead ----------------
+            MAPS2.parallel = function () {
+                clouds.forEach(c => { c.visible = false; });
+                scene.background = new THREE.Color(0x02040c); scene.fog = new THREE.Fog(0x0b2740, 55, 175);
+                arenaGroup.add(CodeFX.skyDome([[0, '#010208'], [0.34, '#1c0a33'], [0.46, '#6d2766'], [0.52, '#1f8f96'], [0.66, '#0a2d4a'], [1, '#02040c']]));
+                { const n = 700, p = new Float32Array(n * 3), c = new Float32Array(n * 3);
+                  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * 6.283, r = Math.sqrt(1 - u * u); p.set([Math.cos(a) * r * 97, u * 97, Math.sin(a) * r * 97], i * 3); c.set(i % 5 === 0 ? [1, 0.55, 0.85] : i % 3 === 0 ? [0.5, 0.95, 1] : [0.9, 0.93, 1], i * 3); }
+                  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+                  const stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false })); stars.renderOrder = -9; stars.frustumCulled = false; arenaGroup.add(stars); }
+                for (let i = 0; i <= 4; i++) arenaMeshes[i].visible = false;
+
+                const ground = PX.lam('mr_ground', [96, 110, 146], 9, [[[80, 92, 126], 0.16], [[150, 170, 205], 0.05]], [66, 76, 108]);
+                const glass = PX.lam('mr_glass', [30, 34, 62], 8, [[[52, 60, 104], 0.14], [[120, 140, 200], 0.02]], [16, 18, 36]);
+                const under = PX.lam('mr_under', [34, 30, 58], 10, [[[58, 46, 92], 0.14], [[20, 18, 38], 0.15]]);
+                const silver = PX.lam('mr_silver', [168, 182, 208], 7, [[[215, 228, 248], 0.1]], [112, 126, 158]);
+                const G = c => new THREE.MeshBasicMaterial({ color: c });
+                const CY = G(0x39f3ff), CYD = G(0x128a9e), RO = G(0xff4fb0), ROD = G(0x9a2268), WHITE = G(0xffffff);
+                const hue = x => x < 0 ? CY : RO, hueD = x => x < 0 ? CYD : ROD;
+                // everything recorded here is repeated upside down in the sky
+                const echo = [];
+                const note = (x, y, z, w, h, d, col) => echo.push([x, y + h / 2, z, w, h, d, col]);
+                const block = (x, z, w, h, d, m, y = 0, col = 0x2b3158) => { const me = addVoxelBox(x, y, z, w, h, d, m); CodeFX.retile(me, 1); note(x, y, z, w, h, d, col); return me; };
+                const trim = (x, z, w, h, d, m, y = 0, mirrored = true) => { deco(x, z, w, h, d, m, y); if (mirrored) note(x, y, z, w, h, d, m.color.getHex()); };
+
+                // ---- the island: ragged edge, invisible barrier over the void, stepped dark underside ----
+                const C = 2, N = 36, O = -36;
+                const sOf = (x, z) => Math.pow(Math.pow(Math.abs(x), 6) + Math.pow(Math.abs(z), 6), 1 / 6);
+                const gateAt = (x, z) => (Math.abs(x) < 5 && Math.abs(z) > 28) || (Math.abs(x) > 28 && (Math.abs(z) < 5 || (Math.abs(Math.abs(z) - 16.5) < 4)));
+                const land = (x, z) => gateAt(x, z) || sOf(x, z) < 36.2 + 1.3 * Math.sin(Math.abs(x) * 0.8 + z * 0.35) + Math.cos(z * 1.1 - Math.abs(x) * 0.5);
+                for (let j = 0; j < N; j++) {
+                    const z = O + j * C + 1; let i = 0;
+                    while (i < N) {
+                        const on = land(O + i * C + 1, z); let k = i; while (k < N && land(O + k * C + 1, z) === on) k++;
+                        const cx = O + (i + k) * C / 2, w = (k - i) * C;
+                        if (on) { const me = addVoxelBox(cx, -1, z, w, 1, C, ground, { solid: false, castShadow: false }); CodeFX.retile(me, 1); note(cx, -1, z, w, 1, C, 0x66759c); }
+                        else colliders.push({ minX: O + i * C, maxX: O + k * C, minY: -30, maxY: 40, minZ: z - 1, maxZ: z + 1, isJumpPad: false });
+                        i = k;
+                    }
+                }
+                [[62, -4], [50, -7], [38, -10], [26, -13], [14, -16], [6, -20]].forEach(([s, y], k) => { const me = deco(0, 0, s, k === 5 ? 4 : 3, s, under, y); CodeFX.retile(me, 2); });
+                [[-22, -10], [19, 14], [-8, 21], [24, -20], [6, -24], [-26, 24]].forEach(([x, z], i) => trim(x, z, 2, 6 + i % 3 * 3, 2, hueD(x), -12 - i % 3 * 3, false));
+
+                // ---- the mirror seam down the middle and matching cracks of light on both halves ----
+                trim(0, 0, 0.5, 0.05, 68, WHITE, 0.01);
+                [-1, 1].forEach(s => {
+                    trim(s * 0.6, 0, 0.3, 0.05, 68, hue(s), 0.012);
+                    [[6, 9, 11, 0.25], [11.5, 13, 0.25, 8], [16, 17, 9, 0.25], [8, -14, 15, 0.25], [15.5, -18, 0.25, 8], [23, 8, 0.25, 12], [28, 14, 10, 0.25], [21, -10, 11, 0.25], [4, -5, 7, 0.25], [7.5, -2, 0.25, 6]]
+                        .forEach(([x, z, w, d]) => trim(s * x, z, w, 0.04, d, hueD(s), 0.008));
+                });
+                // centre sigil: nested diamonds of light
+                [[9, hueD], [6, hue]].forEach(([r, col]) => [-1, 1].forEach(s => { for (let t = 0; t <= r; t += 1) [-1, 1].forEach(v => trim(s * (r - t), v * t, 0.9, 0.05, 0.9, col(s), 0.015)); }));
+
+                // ---- eight mirror spires, each with a floating crystal that feeds the heart ----
+                const heartY = 12;
+                const beamM = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending });
+                const beams = { '-1': beamM(0x39f3ff), '1': beamM(0xff4fb0) };
+                const crystal = (x, y, z, r, m) => { const me = new THREE.Mesh(new THREE.OctahedronGeometry(r), m); me.position.set(x, y, z); arenaGroup.add(me); return me; };
+                const bob = (o, y, amp, spin, phase) => { o.frustumCulled = false; o.onBeforeRender = () => { const t = performance.now() * 0.001 + phase; o.position.y = y + Math.sin(t * 1.4) * amp; o.rotation.y = t * spin; }; };
+                [[13, -12, 11], [13, 12, 8], [28, -24, 16], [27, 24, 13]].forEach(([ax, z, h], k) => [-1, 1].forEach(s => {
+                    const x = s * ax;
+                    block(x, z, 4.4, 0.8, 4.4, silver, 0, 0x8d9ab8);
+                    block(x, z, 2.8, h, 2.8, glass, 0.8);
+                    [0.35, 0.7].forEach(f => trim(x, z, 3, 0.25, 3, hue(s), h * f));
+                    trim(x, z, 3.6, 0.5, 3.6, silver, h + 0.8);
+                    [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]].forEach(([u, v]) => trim(x + u, z + v, 0.4, 1.4, 0.4, hue(s), h + 1.3));
+                    const top = h + 3.2;
+                    bob(crystal(x, top, z, 1.1, hue(s)), top, 0.3, 1.2, k + s);
+                    if (k < 2) { // inner spires beam into the heart
+                        const from = new THREE.Vector3(x, top, z), to = new THREE.Vector3(0, heartY, 0);
+                        const ray = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, from.distanceTo(to)), beams[s]); ray.position.copy(from).add(to).multiplyScalar(0.5); ray.lookAt(to); arenaGroup.add(ray);
+                    }
+                }));
+
+                // ---- the heart: a huge split crystal turning above the middle, ringed by shards ----
+                const heart = new THREE.Group(); heart.position.set(0, heartY, 0); arenaGroup.add(heart);
+                [[2.6, new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.85 })], [1.4, WHITE], [3.3, new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })]].forEach(([r, m]) => { const me = new THREE.Mesh(new THREE.OctahedronGeometry(r), m); me.scale.y = 1.6; heart.add(me); });
+                const ring = new THREE.Group(); ring.position.set(0, heartY, 0); arenaGroup.add(ring);
+                for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, m = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.6, 0.9), i % 2 ? CY : RO); m.position.set(Math.cos(a) * 6, Math.sin(a * 3) * 0.6, Math.sin(a) * 6); m.rotation.set(0.3, -a, 0.35); ring.add(m); }
+                ring.children[0].frustumCulled = false; ring.children[0].onBeforeRender = () => { ring.rotation.y = performance.now() * 0.00025; };
+                const lt = new THREE.PointLight(0xbfdcff, 1.6, 46); lt.position.set(0, heartY - 2, 0); arenaGroup.add(lt); ParFX.fl = heart; ParFX.light = lt; ParFX.t = 0;
+
+                // ---- side decks (ammo) with stairs from the south ----
+                [-1, 1].forEach(s => {
+                    block(s * 26, 0, 8, 0.6, 10, silver, 4.4, 0x8d9ab8); block(s * 27, 0, 3, 4.4, 3, glass);
+                    R(s * 26, 16, 0, -1, 3, 11, 5, 10, glass); for (let i = 0; i < 10; i++) { note(s * 26, 0, 16 - 1.1 * i - 0.55, 3, 0.5 * (i + 1), 1.1, 0x2b3158); trim(s * 26, 16 - 1.1 * i - 0.08, 3, 0.08, 0.16, hue(s), 0.5 * (i + 1), false); }
+                    trim(s * 29.9, 0, 0.2, 0.2, 10, hue(s), 5); trim(s * 22.1, 0, 0.2, 0.2, 10, hue(s), 5);
+                    [-4.5, 4.5].forEach(z => { block(s * 29.4, z, 0.8, 2.4, 0.8, glass, 5); trim(s * 29.4, z, 1, 0.6, 1, hue(s), 7.4); });
+                    pad(s * 19, -3);
+                });
+                // ---- north and south decks (health) with stairs from both sides ----
+                [-1, 1].forEach(v => {
+                    const z = v * 24;
+                    block(0, z, 10, 0.5, 6, silver, 3, 0x8d9ab8);
+                    [-1, 1].forEach(s => { block(s * 4, z, 1.6, 3, 1.6, glass); R(s * 12, z, -s, 0, 3, 7, 3.5, 7, glass); for (let i = 0; i < 7; i++) note(s * (11.5 - i), 0, z, 1, 0.5 * (i + 1), 3, 0x2b3158); trim(s * 2.5, z + v * 2.9, 5, 0.2, 0.2, hue(s), 3.5); });
+                });
+
+                // ---- broken crystal clusters for cover, mirrored across the seam ----
+                [[7, -7, 2.2], [7, 7, 1.6], [19, 12, 2.6], [19, -15, 1.8], [12, 31, 2.4], [12, -31, 2], [31, 9, 3], [31, -10, 2.2], [5, 16, 1.4]].forEach(([ax, z, h]) => [-1, 1].forEach(s => {
+                    const x = s * ax, col = s < 0 ? 0x128a9e : 0x9a2268;
+                    block(x, z, 2.2, h * 0.7, 2.2, glass);
+                    block(x + s * 0.5, z - 0.3, 1.1, h, 1.1, hueD(s), h * 0.5, col);
+                    trim(x - s * 0.7, z + 0.6, 0.6, h * 0.7, 0.6, hue(s), h * 0.7);
+                    trim(x + s * 1.4, z + 1, 0.5, 0.8, 0.5, hue(s), 0);
+                }));
+
+                // ---- the Great Mirror: a cracked looking glass towering behind the north edge (and a smaller one to the south) ----
+                const glassTex = createVoxelTexture(c => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const g = Math.abs(((x + y) % 16) - 8) / 8; c.fillStyle = 'rgb(' + Math.round(34 + 60 * g * g) + ',' + Math.round(96 + 90 * g * g) + ',' + Math.round(132 + 90 * g * g) + ')'; c.fillRect(x, y, 1, 1); } }, 1, 1);
+                const surface = new THREE.MeshBasicMaterial({ map: glassTex }); ANIM_TEX.push({ t: glassTex, sx: 0.012, sy: 0.02 });
+                const looking = (z, w, h, y0) => {
+                    const face = z < 0 ? 0.35 : -0.35;
+                    trim(0, z, w, h, 0.4, surface, y0, false);
+                    [-1, 1].forEach(s => {
+                        trim(s * (w / 2 + 0.7), z, 1.4, h + y0, 1.6, silver, 0, false); trim(s * (w / 2 + 0.7), z, 2.2, 1.2, 2.2, hue(s), h + y0, false); bob(crystal(s * (w / 2 + 0.7), h + y0 + 3, z, 1.2, hue(s)), h + y0 + 3, 0.4, 1, s);
+                        trim(s * w / 4, z + face, w / 2, 0.35, 0.3, hue(s), y0, false); trim(s * w / 4, z + face, w / 2, 0.35, 0.3, hue(s), y0 + h - 0.35, false);
+                    });
+                    trim(0, z, w + 2.8, 1.2, 1.6, silver, y0 + h, false); trim(0, z, w * 0.5, 1.2, 1.4, silver, y0 + h + 1.2, false); trim(0, z, w * 0.2, 1.4, 1.2, silver, y0 + h + 2.4, false);
+                    // cracks
+                    [[0, 0.6, 9, 0.5], [0, 0.6, 7, 2.1], [0, 0.6, 8, -0.9], [0, 0.6, 6, -2.3], [0, 0.6, 5, 1.35]].forEach(([ox, oy, len, a]) => {
+                        const L = len * h / 18, m = new THREE.Mesh(new THREE.BoxGeometry(L, 0.14, 0.1), WHITE); m.position.set(ox + Math.cos(a) * L / 2, y0 + h * oy + Math.sin(a) * L / 2, z + face); m.rotation.z = a; arenaGroup.add(m);
+                    });
+                };
+                looking(-35.2, 20, 18, 6.6); looking(35.2, 10, 9, 6.6);
+
+                // ---- drifting shards and far islands out in the void ----
+                for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283 + rnd() * 0.3, r = 46 + rnd() * 30, y = -12 + rnd() * 40; const m = crystal(Math.cos(a) * r, y, Math.sin(a) * r, 0.6 + rnd() * 1.8, i % 2 ? CYD : ROD); m.scale.set(0.5, 1.8, 0.5); m.rotation.z = rnd() - 0.5; bob(m, y, 1, 0.3 + rnd() * 0.5, i); }
+                [[-58, 4, -46, -1], [58, 4, -46, 1], [-70, 14, 24, -1], [70, 14, 24, 1]].forEach(([x, y, z, s]) => {
+                    [[14, 0], [9, -2], [4, -4]].forEach(([w, dy]) => { const me = deco(x, z, w, 2, w, dy ? under : ground, y + dy); CodeFX.retile(me, 2); });
+                    trim(x, z, 2, 9, 2, glass, y + 2, false); bob(crystal(x, y + 13, z, 1.8, hue(s)), y + 13, 0.8, 0.8, s);
+                });
+
+                // ---- the reflection: the whole island again, upside down, high overhead ----
+                const groups = {};
+                echo.forEach(e => (groups[e[6]] = groups[e[6]] || []).push(e));
+                const unit = new THREE.BoxGeometry(1, 1, 1), o = new THREE.Object3D(), sky = 58;
+                Object.keys(groups).forEach(col => {
+                    const list = groups[col], tint = new THREE.Color(+col).lerp(new THREE.Color(0x0a2038), 0.45);
+                    const mesh = new THREE.InstancedMesh(unit, new THREE.MeshBasicMaterial(+col === 0x66759c ? { color: tint, fog: false, transparent: true, opacity: 0.22, depthWrite: false } : { color: tint, fog: false }), list.length);
+                    list.forEach((e, i) => { o.position.set(e[0] * 0.85, sky - e[1], e[2] * 0.85); o.scale.set(e[3] * 0.85, e[4], e[5] * 0.85); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
+                    mesh.frustumCulled = false; arenaGroup.add(mesh);
+                });
+                const twin = new THREE.Mesh(new THREE.OctahedronGeometry(3), new THREE.MeshBasicMaterial({ color: 0x8fc4ff, fog: false })); twin.position.set(0, sky - heartY, 0); twin.scale.y = 1.6; arenaGroup.add(twin);
+
+                [[-19, 6, 0, 0x39f3ff], [19, 6, 0, 0xff4fb0], [0, 8, -30, 0x9fd8ff]].forEach(([x, y, z, c]) => pl2(x, y, z, c, 1.1, 30));
+            };
 
                         MAPS2.hellcastle = function () {
                 const Y = v => v > 3 ? 3 + (v - 3) * 0.58 : v;
@@ -8838,6 +9325,7 @@
         hud.style.display = 'none';
 
         if (menuId) {
+            BossVoice.stop();
             Music.play(menuId === 'armory-menu' ? 'shop' : 'lobby');
             document.getElementById('top-bar').style.display = 'flex';
             document.getElementById(menuId).style.display = 'flex';
@@ -10240,6 +10728,7 @@
     // =========================================================================
     function preparePlayerForMatch() {
         removePortal(); clearBolts();
+        BossVoice.reset();
         weaponHolder.visible = true;
         clearEntities();
         lobbyDiorama.visible = false;
@@ -11550,6 +12039,65 @@
 
     function makeMini(m) { m.mini = true; m.group.scale.setScalar(0.6); m.height *= 0.6; m.radius *= 0.6; m.maxHp = m.hp = Math.round(m.maxHp * 0.35); m.score = Math.round(m.score * 0.3); m.speed *= 1.25; }
     function e_reach(st) { return st.atk === 'leap' || st.atk === 'dash' ? 2.3 : st.atk === 'slash' ? 2.0 : 1.55; }
+    // ---- Throne King voice lines (Inferno Keep only). Each plays at most once per run of the level ----
+    const BossVoice = {
+        DIR: 'VoiceLines/InfernoBoss/',
+        // [file, seconds until the talking is over (the files have silent tails)]
+        LINES: {
+            sting: ['DidThatSting..mp3', 4.4], grunt: ['Grunt.mp3', 2.7], keepFiring: ['KeepFiring.mp3', 6.6], mess: ['MakingAMess.mp3', 4.2],
+            pathetic: ['Pathetic.mp3', 4.6], stepIn: ['StepIn.mp3', 7.3], death: ['Death.wav', 6.4]
+        },
+        LOW_HP: 0.35, TAUNT_WAVE: 2, TAUNT_DELAY: 5,
+        el: new Audio(), said: {}, cur: null, unlocked: false, held: false, waveT: 0, sawKing: false, dead: false,
+        stage() {
+            if (gameMode !== 'campaign') return null;
+            const s = CAMPAIGN_WORLDS[activeWorldIdx].stages[activeStageIdx];
+            return s && s.boss && s.boss.type === 'throne_king' ? s : null;
+        },
+        // urgent lines cut off whatever he is saying; the others wait for him to finish
+        say(id, urgent) {
+            if (this.said[id] || !this.stage() || (this.cur && !urgent)) return;
+            this.said[id] = true; this.cur = id; this.held = false;
+            this.el.muted = false; this.el.src = this.DIR + this.LINES[id][0];
+            const p = this.el.play(); if (p && p.catch) p.catch(() => { if (this.cur === id) this.done(); });
+            this.duck(true);
+        },
+        // turn the music down while he talks (iPhone doesn't allow volume changes, so it stays as is there)
+        duck(on) {
+            const a = Music.cur; if (!a || !Music.canFade) return;
+            if (on) { clearInterval(a.fadeT); a.volume = Music.VOL * 0.35; } else Music.fade(a, true);
+        },
+        done() { if (!this.cur) return; this.cur = null; this.el.pause(); this.duck(false); },
+        stop() { this.done(); this.held = false; },
+        reset() { this.stop(); this.said = {}; this.waveT = 0; this.sawKing = false; this.dead = false; },
+        // runs every game frame (host and co-op guest alike)
+        update(dt) {
+            const s = this.stage();
+            if (!s || isSessionEnded) return;
+            const king = enemies.some(e => e.king);
+            if (king) this.sawKing = true;
+            else if (this.sawKing && !this.dead) { this.dead = true; this.say('death', true); }
+            if (this.dead) return;
+            if (currentWave === s.waves && !king) this.say('mess', true);
+            if (currentWave === this.TAUNT_WAVE) { this.waveT += dt; if (this.waveT >= this.TAUNT_DELAY) this.say('keepFiring'); }
+            if (player.hp > 0 && player.hp <= player.maxHp * this.LOW_HP) this.say('sting');
+        },
+        // end of the talking, pause menu, and iPhone audio unlock
+        tick() {
+            if (!this.cur) return;
+            if (isPaused) { if (!this.held) { this.held = true; this.el.pause(); } return; }
+            if (this.held) { this.held = false; this.el.play().catch(() => this.done()); return; }
+            if (this.el.ended || this.el.error || this.el.currentTime >= this.LINES[this.cur][1]) this.done();
+        },
+        unlock() {
+            if (this.unlocked || this.cur) return;
+            this.el.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+            const p = this.el.play(); if (p && p.then) p.then(() => { this.unlocked = true; }).catch(() => { });
+        }
+    };
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => BossVoice.unlock(), { capture: true, passive: true }));
+    setInterval(() => BossVoice.tick(), 100);
+
     // ---- Throne King: Hell Castle's final boss. Sits on the throne; dodge the staff beams, jump the shockwave ----
     const ThroneKing = {
         fx: [], cd: 3, n: 0,
@@ -11605,6 +12153,7 @@
             flashScreen('rgba(255, 0, 0, 0.45)', 0.5);
             e.group.add(g); g.scale.setScalar(1.55 / (e.group.scale.x || 1));
             Object.assign(e, { king: true, height: 4, radius: 1.6 }); this.cd = 3; this.n = 0;
+            BossVoice.say('stepIn', true);
         },
         // host side: sit still and pick attacks
         think(e, dt, tgt) {
@@ -11623,7 +12172,7 @@
             const solid = c => new THREE.MeshBasicMaterial({ color: c, fog: false });
             const box = (g, w, h, d, m) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.add(me); return me; };
             const add = (g, o) => { arenaGroup.add(g); this.fx.push(Object.assign({ m: g, t: 0, hit: false }, o)); };
-            sfx.bossRoar();
+            sfx.bossRoar(); BossVoice.say('grunt');
             this.castAt = performance.now() / 1000; this.slamAt = a === 'ring' ? 0.8 : 1.1;
             if (a === 'ring') {
                 const g = new THREE.Group(), core = solid(0xffffff), glow = mat(0xff00e6, 0.85), bits = [];
@@ -12130,6 +12679,7 @@
     function endRunDefeat() {
         {
             isSessionEnded = true;
+            BossVoice.say('pathetic', true);
             setScope(false);
             if (document.pointerLockElement) document.exitPointerLock();
             hud.style.display = 'none';
@@ -12849,6 +13399,7 @@
     function updateEnemies(dt) {
         if (gameMode === 'ffa') return;
         ThroneKing.update(dt);
+        BossVoice.update(dt);
         if (Coop.active && !Coop.isHost) { Coop.updateClientEnemies(dt); return; }
         // World 3 Allied Dragon Fire Support
         if (gameMode === 'campaign' && allyDragonTimer > 0) {
