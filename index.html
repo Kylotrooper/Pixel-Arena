@@ -60,6 +60,22 @@
     */
     window.GAME_CHANGELOG = [
         // >>> ADD THE NEW (NEWEST) ENTRY RIGHT BELOW THIS LINE <<<
+{ version: 89, date: "2026-12-26", title: "Sakura Ravine: the big drop", changes: ["Change: Bases and bridge now stand high above the river. A fall ends when you hit the water, and it knocks you out online."] },
+{ version: 88, date: "2026-12-26", title: "Sakura Ravine: big bridge", changes: ["Change: Two bigger bases and one wide bridge. No more fighting in the river.", "New: Falling into the river knocks you out in online matches."] },
+{ version: 87, date: "2026-12-26", title: "Menu background fix", changes: ["Fix: Going back to the main menu after opening Campaign no longer shows an old test arena instead of the menu scene."] },
+{ version: 86, date: "2026-12-26", title: "Sakura Ravine sniper layout", changes: ["New: Two sniper towers on each side of Sakura Ravine, with stairs and firing slits.", "Change: Staggered cover on the bridge, and ammo moved into the towers."] },
+{ version: 85, date: "2026-12-26", title: "Sakura Ravine", changes: ["New: PvP map Sakura Ravine, with blue and red dojos, a red arched bridge, a waterfall cave, stepping stones and cherry blossoms."] },
+{ version: 84, date: "2026-12-26", title: "Castle wall fixes", changes: ["Fix: Closed open gaps in the Royal Ramparts walls.", "Fix: Stretched textures on stairs and blocks in Royal Ramparts."] },
+{ version: 83, date: "2026-12-26", title: "Royal Ramparts details", changes: ["New: Ivy, weathered stonework, armor, candles, feast tables, paintings, flowers, weapon racks, training dummies and more in Royal Ramparts."] },
+{ version: 82, date: "2026-12-26", title: "Royal Ramparts rebuilt", changes: ["Change: 3-2 Royal Ramparts is now a spired white castle with a great hall, balconies, chandeliers, a fountain courtyard, ramparts, autumn woods and mountains."] },
+{ version: 81, date: "2026-12-26", title: "Swamp spawn gates", changes: ["Change: Enemies in Murk Marsh now come out of hollow root arches with green glow and a skull, instead of purple portals."] },
+{ version: 80, date: "2026-12-26", title: "Murk Marsh detail pass", changes: ["New: Textured wood, bark, mud, moss, stone and shingles in Murk Marsh.", "Change: Far more small detail and bigger mangroves, witch tree, huts, shipwreck, graveyard and camp."] },
+{ version: 79, date: "2026-12-26", title: "Murk Marsh rebuilt", changes: ["Change: 3-1 Murk Marsh has a new layout with a giant witch tree, stilt village, shipwreck, sinking graveyard and brewing camp.", "Change: An uneven swamp shoreline replaces the visible walls, with new water, mud and lantern colors."] },
+        { version: 78, date: "2026-12-26", title: "Phase voice lines", changes: ["New: Both bosses call out their second and third phases."] },
+        { version: 77, date: "2026-12-26", title: "Boss phases", changes: ["New: The Throne King and the Void Overlord now fight in three phases."] },
+        { version: 76, date: "2026-12-26", title: "The Void Overlord speaks", changes: ["New: The Void Overlord has voice lines in Mirror Realm."] },
+        { version: 75, date: "2026-12-26", title: "Taking turns", changes: ["Change: In co-op, the Void Overlord copies one player at a time and switches every 15 seconds."] },
+        { version: 74, date: "2026-12-25", title: "Your reflection", changes: ["New: The Void Overlord watches from the Great Mirror, then breaks out and fights with a copy of your gun."] },
         { version: 73, date: "2026-12-25", title: "Mirror Realm reborn", changes: ["Change: Mirror Realm is rebuilt as a floating mirror island with its reflection overhead."] },
         { version: 72, date: "2026-12-25", title: "The Throne King speaks", changes: ["New: The Throne King has voice lines in Inferno Keep."] },
         { version: 71, date: "2026-12-25", title: "Cleaner citadel", changes: ["Removed: The side staircases on the Frostbite citadel."] },
@@ -2411,6 +2427,7 @@
     const SURVIVAL_MAPS = [
         { id: 'farm', name: 'ROTTEN ACRES', theme: 'farm', desc: 'Open rustic barn arena with hay bales and wooden watchtowers.' },
         { id: 'hell', name: 'INFERNO KEEP', theme: 'hellcastle', desc: 'Obsidian fortress bridges surrounded by glowing lava pools.' },
+        { id: 'sakura', name: 'SAKURA RAVINE', theme: 'sakura', pvp: true, desc: 'Two big mountain bases joined by one wide red bridge. Snipe from the towers, and don’t fall in the river. PvP only.' },
         { id: 'poolroom', name: 'THE POOL', theme: 'poolroom', pvp: true, desc: 'Classic tiled swimming-pool hall. Blue side vs red side around the pool. PvP only.' },
         { id: 'cay', name: 'BREAKWATER CAY', theme: 'cay', pvp: true, desc: 'Crescent moon island with rolling hills, a beach hotel and a lighthouse on its own rock. PvP only.' },
         { id: 'bloom', name: 'BLOOM SANCTUARY', theme: 'bloom', pvp: true, desc: 'Sunset garden with a domed marble rotunda, giant flowers and hedge cover. PvP only.' },
@@ -3070,6 +3087,7 @@
         while (arenaGroup.children.length > 0) arenaGroup.remove(arenaGroup.children[0]);
         colliders.length = 0; arenaMeshes.length = 0;
         LOBBY.zs.length = 0; LOBBY.beams.length = 0; LOBBY.flames.length = 0;
+        arenaGroup.userData.lobby = true;
         try { buildLobbyDiorama(); } catch (e) { console.warn('lobby hero', e); }
         scene.background = new THREE.Color(0x2b1d4a); scene.fog = new THREE.Fog(0xb8616a, 34, 150);
         hemiLight.color.setHex(0xffd2a8); hemiLight.groundColor.setHex(0x3b2a52); hemiLight.intensity = 0.75;
@@ -3405,7 +3423,7 @@
     };
     // monster gates on the outer walls: enemies pour out of these (spawn points the player can read)
     function buildSpawnGates(p) {
-        SPAWN_GATES.length = 0; if (activeTheme === 'cay' || activeTheme === 'bridge') return;
+        SPAWN_GATES.length = 0; if (activeTheme === 'cay' || activeTheme === 'bridge' || activeTheme === 'sakura') return;
         const col = new THREE.MeshBasicMaterial({ color: 0x7c4dff }), dark = new THREE.MeshBasicMaterial({ color: 0x12001f }), frame = new THREE.MeshLambertMaterial({ color: 0x37474f });
         [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -0.55], [1, 0.55]].forEach(([gx, gz]) => {
             const ax = Math.abs(gx) === 1, x = ax ? gx * 35.9 : gz * 0 + gx * 0, z = ax ? gz * 30 : gz * 35.9;
@@ -3414,6 +3432,21 @@
             if (k < 0 || NAV.blocked[k] || k2 < 0 || NAV.blocked[k2]) return;
             const g = new THREE.Group(); g.position.set(x, 0, z); if (ax) g.rotation.y = Math.PI / 2;
             const add = (w, h, d, m, px, py, pz) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(px, py, pz); g.add(me); return me; };
+            if (activeTheme === 'swamp') { // hollow root arch instead of the sci-fi portal
+                const lam = (hex, v) => new THREE.MeshLambertMaterial({ map: Textures.solidNoise(hex, 1, 2, v) });
+                const bark = lam('#33261b', 22), moss = lam('#4a6330', 24), stone = lam('#68716d', 16), bone = lam('#d6d0b6', 10), goo = new THREE.MeshBasicMaterial({ color: 0x9cff3a }), murk = new THREE.MeshBasicMaterial({ color: 0x07140c });
+                add(3.4, 3.8, 0.2, murk, 0, 1.9, 0);
+                [-1, 1].forEach(q => {
+                    [[2.5, 0.8, 1.5], [2.25, 2.1, 1.15], [2.0, 3.3, 1.0], [1.45, 4.3, 1.1], [0.55, 4.85, 1.2]].forEach(([px, py, w], i) => { add(w, 1.5 - i * 0.1, 1.3 - i * 0.08, bark, q * px, py, 0).rotation.z = q * i * 0.22; });
+                    add(0.6, 0.5, 2.6, bark, q * 3, 0.25, 0); add(1.3, 0.9, 1.5, stone, q * 3.5, 0.45, 0); add(1.1, 0.25, 1.3, moss, q * 3.5, 1, 0);
+                    add(0.12, 1.8, 0.12, moss, q * 1.3, 3.5, 0.55); add(0.12, 1.8, 0.12, moss, q * 1.3, 3.5, -0.55);
+                    [0.66, -0.66].forEach(d => { add(0.14, 3.2, 0.1, goo, q * 1.75, 1.7, d * 0.5); add(0.3, 0.3, 0.1, goo, q * 0.7, 2.2, d * 0.2); });
+                });
+                add(2.6, 0.7, 1.6, moss, 0, 5.55, 0); add(0.8, 0.7, 0.9, bone, 0, 4.45, 0);
+                [-0.2, 0.2].forEach(o => add(0.2, 0.2, 0.95, goo, o, 4.5, 0));
+                for (let i = 0; i < 7; i++) add(0.1, 0.5 + (i * 3 % 5) * 0.25, 0.1, moss, -1.2 + i * 0.4, 4 - (i * 3 % 5) * 0.12, 0.3);
+                arenaGroup.add(g); SPAWN_GATES.push(new THREE.Vector3(ix, 1, iz)); return;
+            }
             add(0.8, 5, 0.6, frame, -2.2, 2.5, 0); add(0.8, 5, 0.6, frame, 2.2, 2.5, 0); add(5.2, 0.8, 0.6, frame, 0, 5.2, 0);
             add(3.6, 4.6, 0.1, dark, 0, 2.3, 0); const glowE = add(3.9, 0.2, 0.12, col, 0, 4.7, 0); add(0.2, 4.7, 0.12, col, -1.9, 2.35, 0); add(0.2, 4.7, 0.12, col, 1.9, 2.35, 0);
             add(1, 1, 0.3, new THREE.MeshBasicMaterial({ color: 0xff1744 }), 0, 6.1, 0);
@@ -3456,6 +3489,7 @@
     function applyDetail() { arenaGroup.children.forEach(o => { if (o.userData.detail || o.isPointLight) o.visible = !GFX.low; }); }
 
     function buildThemedArena(theme = 'pool') {
+        arenaGroup.userData.lobby = false;
         // close the campfire lobby BEFORE building: closing it later restores menu lighting over the level (guests deploy straight from it)
         if (typeof Coop !== 'undefined' && Coop.party) Coop.partyClose();
         Bots.stop(); NAV.ready = false;
@@ -3479,6 +3513,7 @@
             area52: { sky: 0x1c2a33, fog: 0x3a4a54, cloud: 0x37474f, floor: Textures.stoneTile(18, 18, '#cfd8dc', '#8fa0a8'), wall: Textures.stoneTile(16, 4, '#90a4ae', '#607d8b'), fortA: Textures.cyberGrid(6, 3, '#263238', '#00e5ff'), fortB: Textures.cyberGrid(6, 3, '#3b4b54', '#26c6da'), center: Textures.liquid(4, 4, '#00e5ff', '#e0f7fa'), trim: 0x546e7a, layout: 'area52' },
             bloom: { sky: 0xffc4a8, fog: 0xffd9c4, cloud: 0xffffff, floor: Textures.stoneTile(16, 16, '#4caf3a', '#3c9430'), wall: Textures.stoneTile(16, 4, '#efe0b8', '#c9b47e'), fortA: Textures.stoneTile(6, 3, '#efe0b8', '#c9b47e'), fortB: Textures.stoneTile(6, 3, '#efe0b8', '#c9b47e'), center: Textures.liquid(4, 4, '#1e9fe0', '#7fd4ff'), trim: 0xffffff, layout: 'bloom' },
             poolroom: { sky: 0xdde8f0, fog: 0xdde8f0, cloud: 0xffffff, floor: Textures.stoneTile(18, 18, '#e8ecee', '#9ca3a8'), wall: Textures.stoneTile(16, 4, '#e8ecee', '#9ca3a8'), fortA: Textures.stoneTile(6, 3, '#2a4cc0', '#112a80'), fortB: Textures.stoneTile(6, 3, '#8e3a40', '#4d1d22'), center: Textures.liquid(4, 4, '#00b0ff', '#80d8ff'), trim: 0xffffff, layout: 'poolroom' },
+            sakura: { sky: 0xdde8f0, fog: 0xdde8f0, cloud: 0xffffff, floor: Textures.stoneTile(18, 18, '#e8ecee', '#9ca3a8'), wall: Textures.stoneTile(16, 4, '#e8ecee', '#9ca3a8'), fortA: Textures.stoneTile(6, 3, '#2a4cc0', '#112a80'), fortB: Textures.stoneTile(6, 3, '#8e3a40', '#4d1d22'), center: Textures.liquid(4, 4, '#00b0ff', '#80d8ff'), trim: 0xffffff, layout: 'sakura' },
             cay: { layout: 'cay', sky: 0x7cc8f5, fog: 0xcdeeff, cloud: 0xffffff, floor: Textures.solidNoise('#e8d18a', 18, 18, 18), wall: Textures.woodPlank(16, 4, '#6d4c41'), fortA: Textures.woodPlank(6, 3, '#8d6e63'), fortB: Textures.woodPlank(6, 3, '#6d4c41'), center: Textures.woodPlank(4, 4, '#795548'), trim: 0x5d4037 },
             hellcastle: { sky: 0x2a0503, fog: 0x3a0a05, cloud: 0x7a1a08, floor: Textures.solidNoise('#8c2a28', 18, 18), wall: Textures.brick(16, 4, '#8c2f14', '#35100a'), fortA: Textures.brick(6, 3, '#b8431f'), fortB: Textures.brick(6, 3, '#8c2f14'), center: Textures.liquid(4, 4, '#ff3d00', '#ffea00'), trim: 0xe0a020, layout: 'hellcastle' },
             megalopolis: { sky: 0x5fb0f5, fog: 0xb8dcf8, cloud: 0xffffff, floor: Textures.solidNoise('#8f9298', 18, 18), wall: Textures.solidNoise('#aab0b6', 16, 4), fortA: Textures.solidNoise('#aab0b6', 6, 3), fortB: Textures.solidNoise('#6e7a86', 6, 3), center: Textures.solidNoise('#8f9298', 4, 4), trim: 0xcfd3d7, layout: 'megalopolis' },
@@ -4630,58 +4665,193 @@
                 pad(-30, 0); pad(30, 0);
             },
             castle() {
-                const stone = M.W, dark = K(0x546e7a), roof = K(0x5e35b1), wood = M.wood, gold = K(0xffd740);
-                // curtain wall with a walkable wall-walk (reach it by the two corner stairs)
-                const H = 6;
-                [-1, 1].forEach(s => { b(s * 33, 0, 4, H, 60, stone); b(0, s * 33, 60, H, 4, stone); });
-                for (let i = -7; i <= 7; i++) { deco(i * 4, 34.6, 1.5, 1, 0.8, stone, H); deco(i * 4, -34.6, 1.5, 1, 0.8, stone, H); deco(34.6, i * 4, 0.8, 1, 1.5, stone, H); deco(-34.6, i * 4, 0.8, 1, 1.5, stone, H); }
-                q((a, c) => { b(a * 31, c * 31, 8, H + 4, 8, M.F); b(a * 31, c * 31, 9, 0.6, 9, dark, H + 4); [0, 1, 2].forEach(k => deco(a * 31, c * 31, 7 - k * 2, 1.6, 7 - k * 2, roof, H + 4.6 + k * 1.6)); });
-                R(-24, 24, 0, 1, 3, 7, H, 10, stone); R(24, -24, 0, -1, 3, 7, H, 10, stone);
-                R(24, 24, 1, 0, 3, 7, H, 10, stone); R(-24, -24, -1, 0, 3, 7, H, 10, stone);
-                // the keep: big landmark with a through-hall (loop) and roof reached by two ramps
-                const kx = 0, kz = -8, kw = 16, kd = 12, kh = 7;
-                [-1, 1].forEach(sx => b(kx + sx * (kw / 2 - 0.5), kz, 1, kh, kd, M.G));
-                [-1, 1].forEach(sz => { b(kx - 5.5, kz + sz * (kd / 2 - 0.5), 5, kh, 1, M.G); b(kx + 5.5, kz + sz * (kd / 2 - 0.5), 5, kh, 1, M.G); b(kx, kz + sz * (kd / 2 - 0.5), 6, kh - 4, 1, M.G, 4); });
-                b(kx, kz, kw, 0.6, kd, dark, kh); for (let i = -3; i <= 3; i++) { deco(kx + i * 2.2, kz - kd / 2 + 0.3, 1, 1, 0.6, M.G, kh + 0.6); deco(kx + i * 2.2, kz + kd / 2 - 0.3, 1, 1, 0.6, M.G, kh + 0.6); }
-                b(kx, kz - 3, 5, 5, 5, M.F, kh + 0.6); [0, 1, 2].forEach(k => deco(kx, kz - 3, 5.5 - k * 1.6, 1.4, 5.5 - k * 1.6, roof, kh + 5.6 + k * 1.4)); deco(kx, kz - 3, 0.3, 3, 0.3, gold, kh + 9.8); deco(kx + 1, kz - 3, 2, 1.2, 0.1, K(0xb71c1c), kh + 11.2);
-                R(kx - kw / 2 - 2, kz + kd / 2 + 8, 0, -1, 3, 9, kh + 0.6, 12, stone); R(kx + kw / 2 + 2, kz + kd / 2 + 8, 0, -1, 3, 9, kh + 0.6, 12, stone);
-                // courtyard: well (center landmark), market stalls, hay carts, banners
-                b(0, 22, 3.5, 1.2, 3.5, stone); deco(0, 22, 2.4, 0.1, 2.4, liquid('#0277bd', '#4fc3f7', 1, 1), 1.15); [-1, 1].forEach(s => b(s * 1.5, 22, 0.3, 3, 0.3, wood, 1.2)); deco(0, 22, 3.8, 0.5, 1.4, roof, 4.2);
-                const stall = (x, z, c) => { b(x, z, 4, 1.1, 2, wood); [-1, 1].forEach(s => deco(x + s * 1.8, z - 0.8, 0.25, 2.6, 0.25, wood, 0)); deco(x, z - 0.3, 4.6, 0.3, 3, K(c), 2.6); deco(x - 1, z, 0.8, 0.6, 0.8, K(0xff7043), 1.1); deco(x + 1, z, 0.8, 0.6, 0.8, K(0x66bb6a), 1.1); };
-                stall(-16, 10, 0xc62828); stall(16, 10, 0x1565c0); stall(-16, 20, 0x2e7d32); stall(16, 20, 0xf9a825); stall(-10, -24, 0x6a1b9a); stall(10, -24, 0xef6c00);
-                [[-7, 24], [7, 24], [-22, 0], [22, 0]].forEach(([x, z]) => { b(x, z, 2.4, 1.3, 3.5, M.crate); });
-                [[-12, 4], [12, 4], [-12, -20], [12, -20]].forEach(([x, z]) => b(x, z, 1.4, 4, 1.4, stone));
-                [-1, 1].forEach(s => { deco(s * 31.2, 8, 0.2, 4, 2.2, K(s > 0 ? 0xb71c1c : 0x1565c0), 1.5); deco(8 * s, -31.2, 2.2, 4, 0.2, K(0xffd740), 1.5); });
-                [[-28, 12], [28, 12], [-28, -12], [28, -12], [-6, 30], [6, 30]].forEach(([x, z]) => torch2(x, z, 0xff9100, 0, Math.abs(x) > 20));
-                pad(-20, -20); pad(20, 20);
+                hideWalls(); scene.background = new THREE.Color(0xdcebee); scene.fog = new THREE.Fog(0xc3d9de, 55, 300);
+                const tx = (base, v, draw, o) => new THREE.MeshLambertMaterial(Object.assign({ map: createVoxelTexture(c => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { c.fillStyle = randShade(base, v); c.fillRect(x, y, 1, 1); } if (draw) draw((col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); }); }, 1, 1) }, o));
+                const blocks = (base, line) => tx(base, 9, p => { for (let y = 0; y < 16; y += 4) { p(line, 0, y, 16, 1); for (let x = (y / 4 % 2) * 4; x < 16; x += 8) p(line, x, y, 1, 4); } });
+                const white = blocks('#e6dfce', '#b7ae9a'), hall = blocks('#a8957a', '#6f604c'), slate = tx('#4a5866', 10, p => { for (let y = 0; y < 16; y += 4) p('#2c3742', 0, y, 16, 1); }), wood = tx('#6b4526', 12, p => { for (let x = 0; x < 16; x += 4) p('#3a2412', x, 0, 1, 16); });
+                const checker = tx('#e4d8ba', 8, p => { p('#66794f', 0, 0, 8, 8); p('#66794f', 8, 8, 8, 8); }), cobble = blocks('#8d8a82', '#5e5b55'), grass = tx('#7d8a3c', 20), gold = K(0xd9ab3c), red = K(0xa82a28), blue = K(0x24479a), iron = K(0x222428), win = K(0x26303c), flame = glow(0xffb347), water = glow(0x4fb6d8), leaf = [0xc4461f, 0xe08a1e, 0xe6b92e, 0x8f2f1c, 0x3f6b35].map(K);
+                const uv = (w, h, d) => { const me = arenaMeshes[arenaMeshes.length - 1], g = me.geometry, u = g.attributes.uv; me.userData.tiled = true; const F = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]]; for (let i = 0; i < 24; i++) { const f = F[i >> 2]; u.setXY(i, u.getX(i) * f[0] / 2, u.getY(i) * f[1] / 2); } };
+                const B = (x, z, w, h, d, m, y = 0) => { b(x, z, w, h, d, m, y); uv(w, h, d); };
+                const D = (x, z, w, h, d, m, y = 0) => { deco(x, z, w, h, d, m, y); if (m.map) uv(w, h, d); };
+                const round = (x, z, r0, r1, h, m, y, n = 10) => { const me = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, n), m); me.position.set(x, y + h / 2, z); arenaGroup.add(me); };
+                // fairytale tower: corbelled gallery, battlements, slit windows, spire, gold finial
+                const tower = (x, z, r, h, solid) => { if (solid) b(x, z, r * 1.7, h, r * 1.7, new THREE.MeshBasicMaterial({ visible: false }));
+                    round(x, z, r, r * 1.05, h, K(0xe9e3d3), 0); round(x, z, r * 1.3, r, 0.9, K(0xcfc6b0), h - 0.9); round(x, z, r * 1.3, r * 1.3, 0.7, K(0xe9e3d3), h);
+                    for (let i = 0; i < 8; i++) { const c = Math.cos(i * 0.785), q = Math.sin(i * 0.785); D(x + c * r * 1.25, z + q * r * 1.25, 0.5, 0.7, 0.5, white, h + 0.7); for (let y = 3; y < h - 2; y += 4) if (i % 2 === 0) D(x + c * r, z + q * r, 0.45, 1.4, 0.45, win, y); }
+                    round(x, z, 0.05, r * 1.1, r * 3.2, K(0x45566a), h + 0.7); D(x, z, 0.12, 1.6, 0.12, gold, h + 0.5 + r * 3.2); D(x + 0.5, z, 0.9, 0.5, 0.06, red, h + 1.5 + r * 3.2); };
+                const arch = (x, z, span, y, m, alongX) => { [[0.42, 0, 0.16, 1.6], [0.3, 0.7, 0.2, 0.9], [0.13, 1.15, 0.26, 0.45]].forEach(([o, dy, w, h]) => [-1, 1].forEach(s => D(alongX ? x + s * o * span : x, alongX ? z : z + s * o * span, alongX ? w * span : 1, h, alongX ? 1 : w * span, m, y + dy))); };
+                // ---- GREAT HALL ----
+                D(0, -20, 36, 0.06, 32, checker);
+                B(-11.5, -36.6, 13, 13, 1, hall); B(11.5, -36.6, 13, 13, 1, hall); B(0, -36.6, 10, 13, 1, hall);
+                [-1, 1].forEach(s => {
+                    B(s * 18, -20, 1, 13, 32, hall);
+                    [-32, -26, -20, -14].forEach(q => { B(s * 12, q, 1.3, 4.6, 1.3, white); D(s * 12, q, 1.9, 0.4, 1.9, white); D(s * 12, q, 1.9, 0.4, 1.9, white, 4.2); D(s * 12, q, 0.9, 5, 0.9, white, 5);
+                        D(s * 11.2, q, 0.2, 0.7, 0.2, white, 2.8); D(s * 11.2, q, 0.16, 0.3, 0.16, flame, 3.5);
+                        D(s * 11.45, q, 0.1, 1.5, 1.1, blue, 6.2); D(s * 11.38, q, 0.08, 0.5, 0.4, gold, 6.7); });
+                    [-29, -23, -17].forEach(q => { arch(s * 12, q, 6, 3, hall, false); arch(s * 12, q, 6, 8.6, hall, false); D(s * 17.4, q, 0.15, 3, 1.4, win, 6.5); D(s * 17.3, q, 0.1, 3, 0.12, gold, 6.5); });
+                    D(s * 12, -23, 1, 1, 26, hall, 10.2);
+                    B(s * 15, -25, 5.6, 0.4, 22, wood, 4.6);
+                    for (let q = -35; q <= -14; q += 1) D(s * 12.25, q, 0.25, 0.9, 0.25, white, 5); D(s * 12.25, -24.5, 0.45, 0.2, 21.4, white, 5.9);
+                    R(s * 15, -5, 0, -1, 3, 9, 5, 9, hall);
+                    // fireplace and long table in each aisle
+                    D(s * 17.2, -28, 0.8, 2.6, 3.4, white); D(s * 16.75, -28, 0.15, 1.6, 2.2, iron); D(s * 16.65, -28, 0.12, 0.8, 1.2, flame, 0.1);
+                    B(s * 15, -23, 1.6, 1, 5, wood); for (let k = -2; k <= 2; k++) { D(s * 15, -23 + k, 0.2, 0.3, 0.2, gold, 1); D(s * 13.7, -23 + k, 0.6, 0.55, 0.6, wood); }
+                });
+                // chandeliers, flags on strings, roof with trusses, tall end windows
+                [-30, -22, -14].forEach(q => [-4.5, 4.5].forEach(x => { D(x, q, 0.08, 4.4, 0.08, iron, 9); const t = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.1, 4, 12), iron); t.position.set(x, 9, q); t.rotation.x = Math.PI / 2; arenaGroup.add(t); for (let i = 0; i < 8; i++) { const c = x + Math.cos(i * 0.785) * 1.3, e = q + Math.sin(i * 0.785) * 1.3; D(c, e, 0.12, 0.35, 0.12, white, 9.05); D(c, e, 0.14, 0.2, 0.14, flame, 9.4); } }));
+                [-27, -19, -11].forEach(q => { D(0, q, 24, 0.05, 0.05, iron, 11.6); for (let x = -11, i = 0; x <= 11; x += 1.6, i++) D(x, q, 0.8, 0.9, 0.06, [red, blue, gold][i % 3], 10.7); });
+                D(0, -20.5, 37, 0.5, 33, wood, 13); for (let q = -34; q <= -7; q += 4.5) D(0, q, 36, 0.6, 0.5, wood, 12.4);
+                [-9, -6.5, 6.5, 9].forEach(x => { D(x, -36, 1.5, 7, 0.1, water, 3.5); D(x, -35.9, 0.15, 7, 0.1, iron, 3.5); [5, 7, 9].forEach(y => D(x, -35.9, 1.5, 0.15, 0.1, iron, y)); });
+                // ---- CASTLE FRONT: entrance arch, windows, gable, spires ----
+                [-1, 1].forEach(s => { B(s * 11.5, -4, 13, 13, 1.2, white); for (const y of [3, 7.5]) [7, 10, 13].forEach(x => { D(s * x, -3.35, 1.1, 2, 0.12, win, y); D(s * x, -3.3, 0.12, 2, 0.1, white, y); D(s * x, -3.3, 1.5, 0.25, 0.3, white, y + 2); D(s * x, -3.3, 1.5, 0.2, 0.4, white, y - 0.2); });
+                    D(s * 5.6, -3.2, 0.9, 6, 0.6, white); D(s * 3.4, -3.3, 1.8, 2.8, 0.15, red, 8.2); D(s * 3.4, -3.2, 0.8, 1.2, 0.12, gold, 9); });
+                D(0, -4, 10, 6, 1.2, white, 7); arch(0, -3.5, 10, 4.6, white, true);
+                for (let i = 0; i < 7; i++) D(0, -4, 22 - i * 3.1, 1.2, 1.4, white, 13 + i * 1.2);
+                for (let i = 0; i < 6; i++) D(0, -20.5, 30 - i * 5, 1.3, 32, slate, 13.5 + i * 1.2);
+                tower(-18, -4, 2.2, 18, true); tower(18, -4, 2.2, 18, true); tower(-18, -36, 2.6, 22); tower(18, -36, 2.6, 22); tower(0, -42, 3.4, 33); tower(-7, -38, 1.4, 27); tower(10, -5, 0.9, 19);
+                // ---- COURTYARD: paths, fountain, hedges, autumn trees, stalls ----
+                D(0, 16, 12, 0.05, 40, cobble); D(0, 14, 66, 0.04, 8, cobble); [-20, 20].forEach(x => [3, 27].forEach(q => D(x, q, 20, 0.07, 13, grass)));
+                b(0, 14, 7, 0.9, 7, white); D(0, 14, 6, 0.15, 6, water, 0.9); round(0, 14, 0.6, 0.9, 3, K(0xe9e3d3), 0.9, 8); round(0, 14, 2, 0.5, 0.5, K(0xe9e3d3), 3.6, 8); D(0, 14, 0.5, 1.6, 0.5, gold, 4.1);
+                const tree = (x, z, h, i, solid) => { (solid ? b : deco)(x, z, 0.8, h, 0.8, wood); const m = leaf[i % 5]; [[0,0,3.8,0],[1.2,0.6,2.4,-0.7],[-1.1,-0.7,2.6,0.5],[0,0,2.2,1.6]].forEach(([dx, dz, w, dy]) => D(x + dx, z + dz, w, 1.8, w, m, h + dy - 0.6)); };
+                [[-24,6],[-13,24],[24,6],[13,24],[-27,27],[27,27],[-23,-8],[23,-24]].forEach(([x, z], i) => tree(x, z, 4, i, true));
+                [-1, 1].forEach(s => { [7, 21].forEach(q => B(s * 8, q, 1, 1.1, 7, leaf[4])); [4, 24].forEach(q => { b(s * 6.8, q, 0.3, 3.6, 0.3, iron); D(s * 6.8, q, 0.6, 0.7, 0.6, flame, 3.6); });
+                    B(s * 22, 22, 4, 1.1, 2, wood); for (let i = 0; i < 5; i++) D(s * 22 - 1.8 + i * 0.9, 22, 0.9, 0.3, 3, i % 2 ? white : red, 3); [-2, 2].forEach(o => D(s * 22 + o, 22, 0.2, 3, 0.2, wood)); });
+                // ---- RAMPARTS: walkable walls, stairs, battlements, corner towers ----
+                [-1, 1].forEach(s => { B(s * 34.5, 7, 3, 5, 10, white); B(s * 34.5, 26.5, 3, 5, 11, white); B(s * 34.5, 16.5, 3, 0.4, 9, white, 4.6); if (s < 0) B(-34.5, 16.5, 3, 4.6, 9, white); else B(36.7, 16.5, 1, 4.6, 9, white); R(s * 31.5, -7, 0, 1, 3, 9, 5, 9, white); B(s * 32, 3.5, 2.5, 5, 3, white); for (let q = 3; q <= 31; q += 2.4) D(s * 35.7, q, 0.7, 1.1, 1.2, white, 5); B(s * 20.5, 34.5, 27, 5, 3, white); for (let x = 8; x <= 33; x += 2.4) D(s * x, 35.7, 1.2, 1.1, 0.7, white, 5);
+                    tower(s * 35, 35, 2.4, 11, true); tower(s * 6.5, 36, 1.8, 10); D(s * 14, 32.9, 2, 3.4, 0.1, s > 0 ? red : blue, 1); });
+                // ---- WORLD BEYOND: cliff forest, lake, misty mountains ----
+                D(0, 0, 500, 0.1, 500, grass, -0.2); D(-95, 40, 60, 0.1, 90, water, -0.05);
+                for (let i = 0; i < 130; i++) { const an = i * 2.4, r = 46 + (i * 17 % 50); tree(Math.cos(an) * r, Math.sin(an) * r, 3 + i % 4, i * 7); }
+                [[150, 0x8fb0b4, 34], [205, 0xaecbd1, 70]].forEach(([r, col, h], n) => { const m = new THREE.MeshBasicMaterial({ color: col, fog: false }); for (let i = 0; i < 16; i++) { const an = i * 0.393 + n * 0.2, k = h * (0.7 + (i * 7 % 5) * 0.15); round(Math.cos(an) * r, Math.sin(an) * r, 0.5, k * 1.1, k, m, -2, 6); } });
+                pl2(0, 9, -22, 0xffb765, 1.3, 36); pl2(-15, 3, -28, 0xff8a30, 1.2, 14); pl2(15, 3, -28, 0xff8a30, 1.2, 14);
+                // ---- LIVED-IN DETAIL ----
+                const rn = (i, n) => (Math.abs(Math.sin(i * 91.7 + 2.3) * 43758.5) % 1) * n;
+                const bone = K(0xd8d0bc), straw = K(0xcdab4a), leafG = K(0x3f6b35), green = K(0x5d8a3a), steel = K(0xaab4bd), dkst = blocks('#c3bba7', '#8f8774'), dirty = blocks('#877660', '#574a3a'), pink = K(0xd9607a), purple = K(0x6a3b8f);
+                const barrel = (x, z, y = 0) => { D(x, z, 0.9, 1.2, 0.9, wood, y); [0.15, 0.95].forEach(h => D(x, z, 0.98, 0.1, 0.98, iron, y + h)); };
+                const crate = (x, z) => { b(x, z, 1.1, 1.1, 1.1, M.crate); D(x + 0.15, z + 0.1, 0.6, 0.6, 0.6, M.crate, 1.1); };
+                const candles = (x, z, y) => { D(x, z, 0.5, 0.08, 0.5, gold, y); [-0.18, 0, 0.18].forEach((o, i) => { const h = 0.25 + (i % 2) * 0.2; D(x + o, z, 0.09, h, 0.09, bone, y + 0.08); D(x + o, z, 0.11, 0.14, 0.11, flame, y + 0.08 + h); }); };
+                const armor = (x, z) => { D(x, z, 1, 0.25, 1, dkst); [-0.18, 0.18].forEach(o => D(x, z + o, 0.3, 0.8, 0.26, steel, 0.25)); D(x, z, 0.5, 0.8, 0.7, steel, 1.05); D(x, z, 0.4, 0.4, 0.4, steel, 1.9); D(x, z, 0.42, 0.08, 0.3, iron, 2.05); D(x, z, 0.12, 0.35, 0.12, red, 2.3); D(x, z + 0.55, 0.08, 2.8, 0.08, wood, 0.25); D(x, z + 0.55, 0.1, 0.5, 0.22, steel, 3.05); };
+                // weathered stones, mouldings and moss so no wall is one flat sheet
+                for (let i = 0; i < 260; i++) { const side = i % 2 ? 1 : -1, y = 0.3 + rn(i, 11), m = i % 3 ? dkst : white;
+                    D(side * (6 + rn(i + 1, 11.5)), -3.34, 0.9, 0.45, 0.1, m, y);
+                    D(side * 17.45, -36 + rn(i + 2, 31), 0.1, 0.45, 0.9, i % 3 ? dirty : hall, y);
+                    D(side * (8 + rn(i + 3, 25)), 32.95, 0.9, 0.45, 0.1, m, rn(i + 4, 4.5)); }
+                [-1, 1].forEach(s => { [0.1, 6, 12.4].forEach(y => D(s * 11.5, -3.3, 13.4, 0.35, 0.3, dkst, y));
+                    D(s * 20.5, 32.8, 27, 0.25, 0.25, dkst, 4.6);
+                    // ivy climbing the front and ramparts
+                    for (let i = 0; i < 90; i++) { const y = rn(i + s, 1) * rn(i + 9, 9); D(s * (15.5 + rn(i, 2.4) - y * 0.15), -3.2 - (i % 3) * 0.03, 0.45, 0.4, 0.15, i % 2 ? leafG : green, y); D(s * (25 + rn(i + 40, 6)), 32.85, 0.45, 0.4, 0.12, i % 2 ? leafG : green, rn(i + 7, 3.5)); }
+                    // hall: red runner edges, suits of armor, candles, feast, rugs, paintings
+                    for (let q = -34; q <= -7; q += 2) { D(s * 2.6, q, 0.25, 0.04, 1.9, gold, 0.08); }
+                    [-29, -17].forEach(q => armor(s * 10.7, q)); [-32, -20, -8].forEach(q => { D(s * 10.8, q, 0.14, 1.5, 0.14, iron); candles(s * 10.8, q, 1.5); });
+                    for (let k = -2; k <= 2; k++) { D(s * 15.4, -23 + k, 0.45, 0.08, 0.45, bone, 1); D(s * 15.4, -23 + k, 0.24, 0.18, 0.24, k % 2 ? red : straw, 1.08); D(s * 14.6, -23 + k + 0.4, 0.14, 0.35, 0.14, gold, 1); }
+                    candles(s * 15, -23.5, 1); D(s * 15, -28, 3, 0.04, 4.6, red, 0.1); D(s * 15, -28, 2.4, 0.04, 4, purple, 0.12);
+                    [-31, -22, -16].forEach((q, i) => { D(s * 17.35, q, 0.1, 1.9, 1.6, gold, 1.8); D(s * 17.28, q, 0.08, 1.6, 1.3, [blue, purple, leafG][i], 1.95); D(s * 17.22, q, 0.05, 0.6, 0.5, bone, 2.5); });
+                    barrel(s * 16.6, -34.5); barrel(s * 15.4, -34.7); crate(s * 16.5, -11.5);
+                    // courtyard: flowers, benches, hay, weapon rack, training dummy, barrels
+                    for (let i = 0; i < 110; i++) { const x = s * (11 + rn(i, 18)), q = (i % 2 ? 3 : 27) + rn(i + 60, 11) - 5.5; D(x, q, 0.08, 0.35, 0.08, green); D(x, q, 0.24, 0.18, 0.24, [pink, straw, bone, purple, red][i % 5], 0.35); }
+                    [9, 19].forEach(q => { D(s * 5.3, q, 0.8, 0.15, 2.4, wood, 0.55); [-0.9, 0.9].forEach(o => D(s * 5.3, q + o, 0.6, 0.55, 0.2, dkst)); D(s * 5.7, q, 0.15, 0.6, 2.4, wood, 0.8); });
+                    b(s * 30, 29, 2.4, 1.1, 1.6, straw); D(s * 30.3, 29, 1.4, 0.8, 1.2, straw, 1.1);
+                    for (let i = 0; i < 6; i++) { const q = 8 + i * 0.55; D(s * 32.6, q, 0.1, 2.2, 0.1, wood); D(s * 32.6, q, 0.12, 0.55, 0.3, steel, 2.2); } D(s * 32.6, 9.4, 0.2, 0.15, 3.6, wood, 1.3);
+                    D(s * 17, 9, 0.25, 2.2, 0.25, wood); D(s * 17, 9, 1.4, 0.2, 0.2, wood, 1.5); D(s * 17, 9, 0.7, 0.9, 0.5, straw, 1); D(s * 17, 9, 0.45, 0.45, 0.45, straw, 2.2); D(s * 17, 9.28, 0.4, 0.4, 0.05, red, 1.25);
+                    [[31, 24], [31, 22.8], [30, 3], [12, 31]].forEach(([x, q]) => barrel(s * x, q)); crate(s * 29, 20); crate(s * 10, 31);
+                    for (let i = 0; i < 9; i++) D(s * 22 - 1.6 + i * 0.4, 22, 0.32, 0.3, 0.32, [red, straw, green][i % 3], 1.1);
+                });
+                // throne-end trophies, path pebbles, grass tufts, fallen leaves
+                [-3.8, 3.8].forEach(x => { D(x, -35.4, 1.6, 0.3, 1.2, dkst); D(x, -35.4, 0.9, 1.4, 0.3, red, 0.3); candles(x, -34.8, 0.3); });
+                for (let i = 0; i < 320; i++) { const x = rn(i, 66) - 33, q = rn(i + 500, 35) - 2; if (i % 2) D(x, q, 0.35, 0.03, 0.25, leaf[i % 4], 0.09 + (i % 5) * 0.004); else if (Math.abs(x) > 7) D(x, q, 0.1, 0.25 + rn(i + 2, 0.3), 0.1, green); else D(x, q, 0.5, 0.05, 0.4, dkst, 0.06); }
+                arenaMeshes.slice(5).forEach(me => { const P = me.geometry.parameters; if (me.userData.tiled || !P || !P.depth || !me.material.map || me.material === M.crate) return; const u = me.geometry.attributes.uv, F = [[P.depth,P.height],[P.depth,P.height],[P.width,P.depth],[P.width,P.depth],[P.width,P.height],[P.width,P.height]]; for (let i = 0; i < 24; i++) { const f = F[i >> 2]; u.setXY(i, u.getX(i) * f[0] / 2, u.getY(i) * f[1] / 2); } });
+                pad(-27, 17); pad(27, 17);
             },
             swamp() {
-                scene.fog = new THREE.Fog(0x2f4a22, 10, 75);
-                const bog = liquid('#203d14', '#3e6b22', 6, 6, 0x061400), wood = K(0x6d4c41), woodD = K(0x4e342e), moss = K(0x558b2f), lily = K(0x7cb342);
-                deco(0, 0, 70, 0.06, 70, bog, 0.0);
-                // islands (walkable mud) and a raised boardwalk loop around the middle
-                [[-18, -16, 12, 10], [17, -18, 12, 12], [-20, 17, 12, 12], [18, 16, 10, 12], [0, 0, 12, 12]].forEach(([x, z, w, d]) => b(x, z, w, 0.4, d, M.G));
-                const bw = 3, r = 11;
-                [[0, -r, 2 * r + bw, bw], [0, r, 2 * r + bw, bw], [-r, 0, bw, 2 * r], [r, 0, bw, 2 * r]].forEach(([x, z, w, d]) => b(x, z, w, 0.6, d, wood, 0.6));
-                [-1, 1].forEach(s => { R(s * (r + 6), 0, -s, 0, bw, 4.5, 1.2, 2, wood); R(0, s * (r + 6), 0, -s, bw, 4.5, 1.2, 2, wood); });
-                for (let i = -r; i <= r; i += 4) [[i, -r], [i, r], [-r, i], [r, i]].forEach(([x, z]) => deco(x, z, 0.3, 0.7, 0.3, woodD, 1.2));
-                // the witch hut on stilts in the middle = landmark + high ground (two ladders/ramps)
-                [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([x, z]) => b(x, z, 0.6, 3, 0.6, woodD, 0.4));
-                b(0, 0, 8, 0.5, 8, wood, 3.4); [-1, 1].forEach(s => { b(s * 3.6, -1.2, 0.6, 3, 5.6, wood, 3.9); }); b(0, -3.6, 7.8, 3, 0.6, wood, 3.9); b(0, 1.2, 4, 0.5, 5, woodD, 6.9);
-                deco(0, 0, 8.6, 0.6, 6, K(0x3e2723), 6.9); deco(0, 0, 6, 0.6, 4, K(0x3e2723), 7.5); deco(2, -3.95, 1.2, 1, 0.1, glow(0xc6ff00), 5.2); deco(-2, -3.95, 1.2, 1, 0.1, glow(0xc6ff00), 5.2);
-                R(0, 9, 0, -1, 2.5, 5, 3.9, 6, wood); R(9, 2.8, -1, 0, 2.5, 5, 3.9, 6, wood);
-                b(1.5, -1, 1.4, 1.2, 1.4, K(0x212121), 3.9); deco(1.5, -1, 1, 0.2, 1, glow(0x76ff03), 5.1); pl2(0, 5.5, 0, 0x9cff57, 1.6, 26);
-                // mangroves with roots, a sunken boat, reeds, lily pads, logs
-                const mangrove = (x, z, h) => { [[-0.8, 0], [0.8, 0], [0, 0.8], [0, -0.8]].forEach(([dx, dz]) => deco(x + dx, z + dz, 0.35, 1.2, 0.35, woodD, 0)); b(x, z, 1.1, h, 1.1, woodD, 0.6); deco(x, z, 5, 1.6, 5, moss, h); deco(x, z, 3.2, 1.4, 3.2, K(0x33691e), h + 1.4); for (let k = 0; k < 3; k++) deco(x - 1.5 + k * 1.5, z + 1.8, 0.15, 1.6, 0.15, K(0x8bc34a), h - 1.4); };
-                [[-28, -6], [28, 4], [-8, 27], [9, -27], [-29, 29], [29, -29], [-30, -29], [29, 28]].forEach(([x, z]) => mangrove(x, z, 6 + ((x * z) % 3 + 3) % 3));
-                b(-24, 4, 6, 1.4, 2.4, woodD, 0); deco(-21, 4, 1.4, 2, 2.4, woodD, 1.0); deco(-24, 4, 0.2, 3, 0.2, K(0x8d6e63), 1.4);
-                [[8, 24, 0], [-14, -27, 1], [26, -8, 0]].forEach(([x, z, rot]) => b(x, z, rot ? 1.4 : 6, 1, rot ? 6 : 1.4, woodD));
-                scatter(26, (x, z) => deco(x, z, 1.2, 0.05, 1.2, lily, 0.07));
-                scatter(14, (x, z) => { for (let k = 0; k < 3; k++) deco(x + k * 0.3, z, 0.12, 1.4 + k * 0.3, 0.12, K(0x9e9d24), 0); });
-                [[-18, -16], [17, -18], [-20, 17], [18, 16]].forEach(([x, z]) => { b(x + 3, z + 2, 2.4, 1.6, 2.4, M.crate, 0.4); b(x - 2, z - 2, 3, 1.2, 1, woodD, 0.4); });
-                [[-14, 10], [14, -10], [-10, -14], [10, 14]].forEach(([x, z]) => torch2(x, z, 0x76ff03, 1.2, false));
-                [[-20, 17], [17, -18]].forEach(([x, z]) => pl2(x, 3, z, 0x76ff03, 1.1, 18));
-                pad(-28, 16); pad(28, -16);
+                hideWalls(); scene.background = new THREE.Color(0x102b2e); scene.fog = new THREE.Fog(0x1a3a3a, 12, 100);
+                // 16px voxel textures, tiled by world size so big blocks never stretch
+                const tx = (base, v, draw, o) => new THREE.MeshLambertMaterial(Object.assign({ map: createVoxelTexture(c => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { c.fillStyle = randShade(base, v); c.fillRect(x, y, 1, 1); } if (draw) draw((col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); }); }, 1, 1) }, o));
+                const rn = (i, n) => (Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5) % 1) * n;
+                const specks = (cols, n, w, h) => p => { for (let i = 0; i < n; i++) p(cols[i % cols.length], rn(i, 16) | 0, rn(i + 50, 16) | 0, w, h); };
+                const planks = (base, line) => tx(base, 14, p => { for (let y = 0; y < 16; y += 4) { p(line, 0, y, 16, 1); const x = rn(y, 14) | 0; p(line, x, y, 1, 4); p('#1b120a', x + 1, y + 2); p('#9a7650', (x + 5) % 16, y + 2, 4, 1); } });
+                const wood = planks('#76512f', '#3a2716'), woodD = planks('#4a3320', '#21160c'), bark = tx('#33261b', 12, p => { for (let x = 0; x < 16; x += 3) { p('#1a120c', x, 0, 1, 16); p('#55412e', x + 1, rn(x, 10) | 0, 1, 6); } p('#4f6b32', 3, 11, 3, 2); });
+                const shingle = tx('#3d5a46', 12, p => { for (let y = 0; y < 16; y += 4) { p('#14231a', 0, y + 3, 16, 1); for (let x = (y / 4 % 2) * 2; x < 16; x += 4) p('#1d3024', x, y, 1, 4); } });
+                const mud = tx('#4b3624', 10, specks(['#382818', '#6a5034', '#2c1f13', '#59713a'], 30, 2, 1)), moss = tx('#4a6330', 16, specks(['#6f8c3c', '#2f4420', '#8aa04a'], 34, 1, 2)), stone = tx('#68716d', 12, p => { [[0,7,16,1],[5,0,1,7],[11,8,1,8]].forEach(r => p('#3c4340', ...r)); specks(['#56703c'], 14, 2, 1)(p); });
+                const bone = tx('#d6d0b6', 10), iron = tx('#22272a', 8), cloth = tx('#bdb394', 12, specks(['#8d8468'], 20, 3, 1)), amber = glow(0xffa53a), sick = glow(0x9cff3a), teal = glow(0x35e0c0), inv = new THREE.MeshBasicMaterial({ visible: false });
+                const water = liquid('#0a2b30', '#1b5254', 80, 80, 0x02100f);
+                const uv = (w, h, dp) => { const g = arenaMeshes[arenaMeshes.length - 1].geometry, u = g.attributes.uv, F = [[dp,h],[dp,h],[w,dp],[w,dp],[w,h],[w,h]]; for (let i = 0; i < 24; i++) { const f = F[i >> 2]; u.setXY(i, u.getX(i) * f[0] / 2, u.getY(i) * f[1] / 2); } };
+                const B = (x, z, w, h, dp, m, y = 0) => { b(x, z, w, h, dp, m, y); uv(w, h, dp); };
+                const D = (x, z, w, h, dp, m, y = 0) => { deco(x, z, w, h, dp, m, y); if (m.map) uv(w, h, dp); };
+                deco(0, 0, 260, 0.04, 260, water);
+                // ground: ragged mud banks with mossy tufts, pebbles and grass blades
+                [[0,0,8],[-20,-11,11],[20,-19,10],[-20,19,11],[20,20,10],[0,-27,7],[0,27,7],[-28,0,6],[28,0,6],[-11,9,5],[11,-9,5],[-29,-18,5],[29,17,5]].forEach(([cx, cz, r], n) => {
+                    for (let x = -r; x <= r; x += 2) for (let z = -r; z <= r; z += 2) { const i = n * 997 + x * 31 + z, q = Math.hypot(x, z) / r; if (q > 0.8 + rn(i, 0.4)) continue; const px = cx + x, pz = cz + z;
+                        D(px, pz, 2, 0.08 + rn(i, 0.05), 2, q > 0.7 || rn(i + 1, 1) < 0.2 ? moss : mud);
+                        if (rn(i + 2, 1) < 0.3) for (let k = 0; k < 3; k++) D(px + rn(i + k, 1.4) - 0.7, pz + rn(i + k + 5, 1.4) - 0.7, 0.09, 0.3 + rn(k + i, 0.5), 0.09, moss, 0.1);
+                        if (rn(i + 3, 1) < 0.08) D(px + 0.5, pz, 0.5, 0.25, 0.4, stone, 0.1); }
+                });
+                const lamp = (x, z, y = 0) => { D(x, z, 0.22, 2.6, 0.22, woodD, y); D(x + 0.35, z, 0.8, 0.14, 0.14, woodD, y + 2.5); D(x + 0.65, z, 0.06, 0.35, 0.06, iron, y + 2.15); D(x + 0.65, z, 0.34, 0.44, 0.34, amber, y + 1.7); [1.62, 2.14].forEach(h => D(x + 0.65, z, 0.48, 0.09, 0.48, iron, y + h)); };
+                const shroom = (x, z, y = 0) => { for (let k = 0; k < 4; k++) { const px = x + rn(x + k, 1.6) - 0.8, pz = z + rn(z + k, 1.6) - 0.8, h = 0.25 + rn(k + x, 0.7); D(px, pz, 0.14, h, 0.14, bone, y); D(px, pz, 0.6, 0.16, 0.6, k % 2 ? sick : teal, y + h); D(px, pz, 0.3, 0.12, 0.3, k % 2 ? sick : teal, y + h + 0.16); } };
+                const skull = (x, z, y = 0) => { D(x, z, 0.55, 0.45, 0.5, bone, y + 0.12); D(x, z + 0.05, 0.35, 0.14, 0.4, bone, y); [-0.13, 0.13].forEach(o => D(x + o, z + 0.26, 0.14, 0.14, 0.03, iron, y + 0.28)); };
+                const barrel = (x, z, y = 0) => { B(x, z, 1.1, 1.4, 1.1, wood, y); [0.2, 1.1].forEach(h => D(x, z, 1.18, 0.13, 1.18, iron, y + h)); };
+                // mangrove: arched stilt roots, textured trunk, layered canopy, hanging moss
+                const tree = (x, z, h, i) => { D(x, z, 1.1, h - 1.6, 1.1, bark, 1.6); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dz]) => { D(x + dx * 0.7, z + dz * 0.7, 0.45, 0.45, 0.45, bark, 1.5); D(x + dx * 1.15, z + dz * 1.15, 0.35, 1.6, 0.35, bark); });
+                    [[0,0,5,h],[1.6,1,3,h - 1],[-1.5,-0.8,3.2,h + 0.6],[0,0,2.8,h + 1]].forEach(([dx, dz, w, y]) => D(x + dx, z + dz, w, 1, w, moss, y));
+                    for (let k = 0; k < 6; k++) { const l = 1 + rn(i + k, 3); D(x + rn(i + k * 3, 4.6) - 2.3, z + rn(i + k * 7, 4.6) - 2.3, 0.14, l, 0.14, moss, h - l); } };
+                // shoreline: blockers hidden behind roots, rocks, logs, reeds; spawn gates left clear
+                [[0,-1],[0,1],[-1,0],[1,0]].forEach(([sx, sz], n) => { for (let t = -33, i = n * 20; t <= 33; t += 5, i++) {
+                    if (Math.abs(t) < 5 || (sx && Math.abs(t - sx * 16.5) < 5)) continue;
+                    const e = 32 + rn(i, 3), x = sx ? sx * e : t, z = sz ? sz * e : t;
+                    b(sx ? sx * (e + 3) : t, sz ? sz * (e + 3) : t, 5, 14, 5, inv);
+                    if (i % 3 === 0) tree(x, z, 7 + rn(i, 6), i);
+                    else if (i % 3 === 1) { D(x, z, 2.6, 1.2 + rn(i, 1.4), 2.2, stone); D(x + 1.3, z + 0.9, 1.3, 0.8, 1.4, stone); D(x, z, 1.8, 0.2, 1.6, moss, 1.2 + rn(i, 1.4)); shroom(x - 1.6, z); }
+                    else { D(x, z, sz ? 5 : 1.1, 1, sx ? 5 : 1.1, bark, 0.1); D(x, z, sz ? 3 : 1.15, 0.2, sx ? 3 : 1.15, moss, 1.1); }
+                    for (let k = 0; k < 9; k++) { const px = x + rn(i + k, 5) - 2.5, pz = z + rn(i + k + 9, 5) - 2.5, h = 0.8 + rn(k + i, 1.6); D(px, pz, 0.1, h, 0.1, moss); if (k % 3 === 0) D(px, pz, 0.24, 0.5, 0.24, woodD, h); }
+                } });
+                for (let i = 0; i < 70; i++) { const an = i * 2.4, r = 42 + rn(i, 45); tree(Math.cos(an) * r, Math.sin(an) * r, 9 + rn(i + 5, 13), i); }
+                // LANDMARK: colossal hollow-faced tree carrying the witch's house
+                B(0, 0, 3.6, 12, 3.6, bark);
+                for (let k = 0; k < 8; k++) { const an = k * 0.785, c = Math.cos(an), q = Math.sin(an); D(c * 2, q * 2, 1, 9 + rn(k, 4), 1, bark, 3.9); D(c * 2.4, q * 2.4, 0.8, 1.4, 0.8, bark, 10); }
+                D(0, 1.85, 1.6, 2.2, 0.1, iron, 4.4); [-0.4, 0.4].forEach(o => D(o, 1.93, 0.35, 0.3, 0.05, sick, 6)); D(0, 1.93, 1, 0.25, 0.05, sick, 4.9);
+                B(0, 0, 8, 4.5, 8, wood, 11.5); [-4, 4].forEach(x => [-4, 4].forEach(q => D(x, q, 0.6, 4.6, 0.6, woodD, 11.5))); D(0, 0, 10, 0.4, 10, woodD, 11.1);
+                for (let i = 0; i < 6; i++) D(0, 0, 10 - i * 1.6, 0.8, 9.6 - i * 0.8, shingle, 16 + i * 0.75);
+                D(2.5, 0, 1.1, 5, 1.1, stone, 17); [0,1,2].forEach(k => D(2.5 + k * 0.5, 0, 0.8 + k * 0.4, 0.7, 0.8 + k * 0.4, cloth, 22.4 + k * 1.3));
+                [-1, 1].forEach(q => [-2, 2].forEach(o => { [[o, q * 4.05, 1.3, 0.1], [q * 4.05, o, 0.1, 1.3]].forEach(([x, z, w, dp]) => { D(x, z, w + 0.3 * (w > 1), 1.7, dp + 0.3 * (dp > 1), woodD, 12.7); D(x * (w > 1 ? 1 : 1.012), z * (dp > 1 ? 1 : 1.012), w, 1.4, dp, amber, 12.85); D(x * (w > 1 ? 1 : 1.025), z * (dp > 1 ? 1 : 1.025), w > 1 ? 0.12 : dp * 0 + 0.1, 1.4, w > 1 ? 0.1 : 0.12, woodD, 12.85); }); }));
+                [[9,19,1,0],[-10,21,-1,0],[8,23,0,1],[-9,18,0,-1]].forEach(([l, y, dx, dz], i) => { const L = Math.abs(l); for (let k = 1; k <= 4; k++) D(dx * L * k / 4, dz * L * k / 4, dx ? L / 4 : 0.9 - k * 0.12, 0.8, dz ? L / 4 : 0.9 - k * 0.12, bark, y + k * 0.6 - 1); D(dx * L, dz * L, 0.12, 4, 0.12, moss, y - 2.6); D(dx * L * 0.6, dz * L * 0.6, 0.45, 0.6, 0.45, i % 2 ? sick : amber, y - 3); });
+                B(0, 0, 10, 0.5, 10, wood, 3.4);
+                [-4.6, 4.6].forEach(x => [-4.6, 4.6].forEach(q => { B(x, q, 0.6, 3.4, 0.6, bark); lamp(x, q, 3.9); }));
+                const rail = (x, z, len, ax, y) => { for (let t = -len / 2; t <= len / 2; t += 1.5) D(ax ? x + t : x, ax ? z : z + t, 0.18, 1, 0.18, woodD, y); D(x, z, ax ? len : 0.12, 0.12, ax ? 0.12 : len, wood, y + 1); };
+                rail(0, -4.9, 9.6, true, 3.9); rail(4.9, -3.2, 3, false, 3.9);
+                R(0, 11, 0, -1, 2.8, 6, 3.9, 6, wood); R(11, 0, -1, 0, 2.8, 6, 3.9, 6, wood);
+                // STILT VILLAGE: two shingled huts, railings, rope bridge
+                B(-20, -10, 10, 0.5, 16, wood, 3.4);
+                [-24.5, -15.5].forEach(x => [-17, -10, -3].forEach(q => { B(x, q, 0.6, 3.4, 0.6, bark); D(x, q, 0.9, 0.4, 0.9, moss); }));
+                B(-10, -3, 10, 0.5, 2.6, woodD, 3.4); for (let x = -14.5; x <= -5.5; x += 1) D(x, -3, 0.12, 0.06, 2.7, iron, 3.9); [-4.3, -1.7].forEach(q => rail(-10, q, 9, true, 3.9));
+                rail(-24.9, -10, 15.6, false, 3.9); rail(-20, -17.9, 9.6, true, 3.9);
+                [[-22.5,-14],[-22.5,-6]].forEach(([x, z]) => { B(x, z, 4, 2.8, 4, woodD, 3.9); [-2, 2].forEach(o => [-2, 2].forEach(p => D(x + o, z + p, 0.35, 2.9, 0.35, bark, 3.9))); for (let i = 0; i < 4; i++) D(x, z, 5.4 - i * 1.3, 0.55, 5, shingle, 6.7 + i * 0.5);
+                    D(x + 2.05, z - 0.8, 0.1, 2, 1.1, iron, 3.9); D(x + 2.05, z + 0.9, 0.08, 1.1, 1.1, amber, 4.9); D(x + 2.12, z + 0.9, 0.05, 1.1, 0.1, woodD, 4.9); D(x + 2.12, z + 0.9, 0.05, 0.1, 1.1, woodD, 5.4); });
+                barrel(-17, -12, 3.9); barrel(-16.2, -9, 3.9); lamp(-16, -16, 3.9); lamp(-16, -5, 3.9);
+                R(-20, 4, 0, -1, 2.8, 6, 3.9, 6, wood);
+                // SHIPWRECK: deck, stepped hull, ribs, torn sails, cargo
+                B(20, -20, 14, 2.6, 6, wood); [-23.3, -16.7].forEach(q => { B(18, q, 10, 0.9, 0.6, woodD, 2.6); for (let x = 14; x <= 26; x += 2) D(x, q, 0.35, 3.2 + rn(x, 1.4), 0.5, bark); D(20, q, 14.4, 0.25, 0.7, iron, 1.4); [16, 20, 24].forEach(x => D(x, q + (q < -20 ? -0.05 : 0.05), 0.7, 0.7, 0.6, iron, 1.7)); });
+                [[28,4.4,2.2],[29.5,2.6,1.8],[30.6,1,1.4]].forEach(([x, w, h]) => B(x, -20, 1.6, h, w, woodD));
+                B(17, -20, 0.8, 12, 0.8, bark, 2.6); [[11, 8, 3.6], [7, 6, 2.4]].forEach(([y, w, h], k) => { D(17, -20, 0.35, 0.35, w, woodD, y); for (let i = 0; i < w; i++) { const l = h - rn(i + k, 1.6); D(17.3, -20 - w / 2 + 0.5 + i, 0.1, l, 0.95, cloth, y - l); } }); D(17.9, -20, 1.6, 1, 0.08, iron, 13.6); skull(17.9, -20.2, 13.8);
+                barrel(23, -18, 2.6); barrel(25, -22, 2.6); B(14.5, -18.5, 1.4, 1.4, 1.4, M.crate, 2.6); lamp(26, -18, 2.6);
+                R(20, -12, 0, -1, 2.8, 5, 2.6, 4, woodD);
+                // SINKING GRAVEYARD: leaning stones, mounds, iron fence, crypt
+                for (let i = 0; i < 16; i++) { const x = -27 + (i % 4) * 4.3 + rn(i, 0.8), q = 13 + Math.floor(i / 4) * 4.2, h = 0.8 + rn(i, 1.1); B(x, q, 1.2, h, 0.4, stone); D(x, q, 0.8, 0.3, 0.4, stone, h); D(x, q + 0.23, 0.6, 0.1, 0.03, iron, h * 0.7); D(x, q + 0.23, 0.1, 0.5, 0.03, iron, h * 0.45); D(x, q + 1.3, 1.2, 0.25, 1.8, mud); if (i % 3 === 0) skull(x + 0.9, q + 1.2); if (i % 4 === 1) shroom(x - 1, q + 0.5); }
+                for (let x = -29; x <= -12; x += 0.8) if (Math.abs(x + 20) > 2.5) { D(x, 11, 0.1, 1.2 + rn(x, 0.3), 0.1, iron); D(x, 11, 0.8, 0.08, 0.06, iron, 0.9); }
+                B(-25, 29, 5, 3, 3.4, stone); for (let i = 0; i < 3; i++) D(-25, 29, 6 - i * 1.8, 0.5, 4.2, stone, 3 + i * 0.5); [-2.2, -1, 1, 2.2].forEach(o => D(-25 + o, 27.1, 0.45, 3, 0.45, stone)); D(-25, 27.26, 1.3, 2.2, 0.06, sick);
+                // WITCH'S CAMP: cauldrons over fires, potion shelf, drying rack, tent
+                const pot = (x, z, k) => { [[0.9,0],[-0.9,0],[0,0.9],[0,-0.9]].forEach(([a, c]) => D(x + a * k, z + c * k, 0.5, 0.3, 0.5, stone)); D(x, z, 1.8 * k, 0.15, 0.3, bark, 0.1); D(x, z, 1.2 * k, 0.4, 1.2 * k, amber, 0.15); B(x, z, 1.6 * k, 1.3 * k, 1.6 * k, iron, 0.55); D(x, z, 1.9 * k, 0.2, 1.9 * k, iron, 0.55 + 1.3 * k); D(x, z, 1.5 * k, 0.1, 1.5 * k, sick, 0.72 + 1.3 * k); for (let i = 0; i < 5; i++) D(x + rn(i, k) - k / 2, z + rn(i + 4, k) - k / 2, 0.2, 0.2, 0.2, sick, 1 + 1.3 * k + i * 0.4); };
+                pot(20, 20, 1.6); pot(25.5, 16, 0.9); pot(14.5, 25, 0.9);
+                for (let i = 0; i < 4; i++) D(26, 26, 5.6 - i * 1.4, 0.4, 4.4, cloth, 3 + i * 0.4); [23.6, 28.4].forEach(x => [24, 28].forEach(q => D(x, q, 0.25, 3, 0.25, woodD)));
+                B(26, 27, 4, 1.1, 0.9, woodD); for (let i = 0; i < 9; i++) { const x = 24.3 + i * 0.42, g = [sick, teal, amber][i % 3]; D(x, 27, 0.26, 0.34, 0.26, g, 1.1); D(x, 27, 0.1, 0.18, 0.1, bone, 1.44); }
+                [13, 17].forEach(x => D(x, 14, 0.25, 2.6, 0.25, woodD)); D(15, 14, 4.2, 0.15, 0.15, woodD, 2.5); for (let i = 0; i < 7; i++) D(13.5 + i * 0.5, 14, 0.2, 0.5 + rn(i, 0.6), 0.2, i % 3 ? moss : bone, 1.9 - rn(i, 0.5));
+                barrel(27, 21); B(14, 17, 1.5, 1.5, 1.5, M.crate); skull(27, 21, 1.4); lamp(17, 17); lamp(24, 29);
+                // broken boats, lily pads, lanterns, mushrooms, bubbles
+                [[-8,22],[10,-28],[29,7],[-28,-27]].forEach(([x, z]) => { B(x, z, 4.6, 0.3, 1.8, woodD); [-1, 1].forEach(q => B(x, z + q, 4, 0.8, 0.25, wood)); D(x + 2.5, z, 0.6, 0.7, 1.4, wood); D(x - 0.5, z, 0.4, 0.15, 1.8, wood, 0.55); D(x + 0.5, z + 1.5, 3, 0.1, 0.18, wood, 0.2); });
+                const pad2 = K(0x3f8a52), pink = glow(0xe890c8);
+                for (let i = 0; i < 150; i++) { const x = rn(i, 66) - 33, z = rn(i + 200, 66) - 33, y = 0.05 + (i % 5) * 0.003; D(x, z, 0.9, 0.03, 0.6, pad2, y); D(x, z + 0.4, 0.6, 0.03, 0.25, pad2, y); if (i % 9 === 0) { D(x, z, 0.4, 0.16, 0.4, pink, y); D(x, z, 0.18, 0.18, 0.18, amber, y + 0.16); } if (i % 6 === 0) [0, 1, 2].forEach(k => D(x + 1 + k * 0.3, z + k % 2 * 0.4, 0.18, 0.14, 0.18, teal, 0.06)); }
+                [[-9,-20],[9,12],[-29,8],[29,-8],[-11,11],[11,-9],[-3,-14],[29,28],[6,-23],[4,4],[-5,28]].forEach(([x, z]) => shroom(x, z));
+                [[-6,-26],[6,26],[-27,4],[27,-4],[8,8],[-8,-8],[-13,15],[13,-13]].forEach(([x, z]) => lamp(x, z));
+                pl2(0, 8, 7, 0xffa53a, 1.5, 32); pl2(20, 4, 20, 0x9cff3a, 1.7, 26); pl2(-19, 6, -10, 0xffa53a, 1.4, 24); pl2(20, 6, -18, 0xffa53a, 1.2, 22); pl2(-20, 3, 20, 0x35e0c0, 1.3, 24);
+                pad(-9, -13); pad(9, 17);
             },
             hell() {
                 scene.fog = new THREE.Fog(0x3a0500, 14, 95);
@@ -6281,6 +6451,7 @@
                     });
                 };
                 looking(-35.2, 20, 18, 6.6); looking(35.2, 10, 9, 6.6);
+                MirrorKing.watch();
 
                 // ---- drifting shards and far islands out in the void ----
                 for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283 + rnd() * 0.3, r = 46 + rnd() * 30, y = -12 + rnd() * 40; const m = crystal(Math.cos(a) * r, y, Math.sin(a) * r, 0.6 + rnd() * 1.8, i % 2 ? CYD : ROD); m.scale.set(0.5, 1.8, 0.5); m.rotation.z = rnd() - 0.5; bob(m, y, 1, 0.3 + rnd() * 0.5, i); }
@@ -6556,6 +6727,80 @@
                     deco(x, z, 1, 0.8, 1, gold, h + 0.8);
                 });
             };
+            // ---------------- SAKURA RAVINE (PvP only): blue dojo (west) vs red dojo (east) ----------------
+            MAPS2.sakura = function () {
+                hideWalls(); scene.background = new THREE.Color(0x8fcdf5); scene.fog = new THREE.Fog(0xd8e6f2, 60, 240);
+                const tx = (base, v, draw) => new THREE.MeshLambertMaterial({ map: createVoxelTexture(c => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { c.fillStyle = randShade(base, v); c.fillRect(x, y, 1, 1); } if (draw) draw((col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); }); }, 1, 1) });
+                const rock = tx('#77706e', 14, p => { p('#544e4d', 0, 7, 16, 1); p('#544e4d', 5, 0, 1, 7); p('#544e4d', 12, 8, 1, 8); }), grass = tx('#6f9a46', 18), wood = tx('#8a5a34', 12, p => { for (let x = 0; x < 16; x += 4) p('#4e301a', x, 0, 1, 16); }), paper = tx('#ece4d0', 6, p => { p('#5a3a24', 0, 0, 16, 1); p('#5a3a24', 0, 8, 16, 1); p('#5a3a24', 0, 0, 1, 16); p('#5a3a24', 8, 0, 1, 16); }), tile = tx('#3b4654', 10, p => { for (let x = 0; x < 16; x += 4) p('#232b36', x, 0, 1, 16); });
+                const red = K(0xc0342b), dk = K(0x3a2418), blue = K(0x2756b8), crim = K(0xb3262e), lit = glow(0xffc46b), petal = [K(0xf5a9c6), K(0xe57fa8), K(0xffd3e2)], white = K(0xf2f6f8), moss = K(0x55803a);
+                const river = liquid('#12b5b0', '#6fe0d4', 60, 60, 0x06504c), fall = new THREE.MeshBasicMaterial({ color: 0x8fe4ee, transparent: true, opacity: 0.7 });
+                const rn = (i, n) => (Math.abs(Math.sin(i * 78.2 + 1.9) * 43758.5) % 1) * n;
+                const tiled = () => { const me = arenaMeshes[arenaMeshes.length - 1], P = me.geometry.parameters, u = me.geometry.attributes.uv, F = [[P.depth,P.height],[P.depth,P.height],[P.width,P.depth],[P.width,P.depth],[P.width,P.height],[P.width,P.height]]; for (let i = 0; i < 24; i++) { const f = F[i >> 2]; u.setXY(i, u.getX(i) * f[0] / 2, u.getY(i) * f[1] / 2); } };
+                const B = (x, z, w, h, d, m, y = 0) => { b(x, z, w, h, d, m, y); if (m.map) tiled(); };
+                const D = (x, z, w, h, d, m, y = 0) => { deco(x, z, w, h, d, m, y); if (m.map && !m.transparent) tiled(); };
+                D(0, 0, 320, 0.06, 320, river);
+                const lantern = (x, z, y) => { D(x, z, 0.16, 2.2, 0.16, dk, y); D(x, z, 0.7, 0.8, 0.7, red, y + 2.2); D(x, z, 0.72, 0.4, 0.72, lit, y + 2.4); D(x, z, 0.5, 0.15, 0.5, dk, y + 3); };
+                const sakura = (x, z, y, h, i) => { D(x, z, 0.8, h, 0.8, dk, y); D(x + 0.8, z, 1.4, 0.35, 0.35, dk, y + h * 0.7); [[0,0,4.4,0],[1.8,0.8,2.6,-0.6],[-1.7,-0.9,2.8,0.3],[0.3,-0.2,2.8,1.3]].forEach(([dx, dz, w, dy], k) => D(x + dx, z + dz, w, 1.4, w, petal[(i + k) % 3], y + h + dy - 0.5)); for (let k = 0; k < 14; k++) D(x + rn(i * 20 + k, 6) - 3, z + rn(i * 30 + k, 6) - 3, 0.22, 0.04, 0.22, petal[k % 3], y + 0.08 + (k % 3) * 0.004); };
+                const H = 12, m0 = arenaMeshes.length, c0 = colliders.length;
+                [-1, 1].forEach(s => {
+                    const team = s < 0 ? blue : crim;
+                    // cliff plateau, grass cap, stairs from the river at both ends
+                    B(s * 27.5, 0, 17, 3.8, 64, rock); B(s * 27.5, 0, 17, 0.2, 64, grass, 3.8);
+                    // front rampart with firing gaps, open where the bridge lands, plus a pavilion at each end of the base
+                    for (let z = 7; z <= 31; z += 4) [-z, z].forEach(q => { B(s * 19.6, q, 0.8, 1.2, 2.8, wood, 4); D(s * 19.6, q, 1, 0.2, 3, tile, 5.2); });
+                    [-24, 24].forEach(z => { B(s * 33.5, z, 0.5, 3.4, 8, paper, 4); B(s * 31, z + Math.sign(z) * 4, 5, 3.4, 0.5, paper, 4); [-3.6, 3.6].forEach(o => D(s * 28.6, z + o, 0.5, 3.4, 0.5, red, 4));
+                        [[8, 10.5, 7.4], [6, 8.5, 7.9], [3.5, 6.5, 8.4], [1, 6.8, 8.9]].forEach(([w, d, y]) => D(s * 31, z, w, 0.5, d, tile, y)); B(s * 26, z, 1.4, 1.4, 1.4, M.crate, 4); lantern(s * 22, z, 4); });
+                    for (let i = 0; i < 70; i++) D(s * (19.9 + (i % 3) * 0.04), rn(i + s, 27) - 13.5, 0.2, 0.3 + rn(i, 0.9), 0.5 + rn(i + 3, 1), i % 4 ? rock : moss, rn(i + 7, 3));
+                    // dojo: paper walls, open front and sides, two-tier curved roof
+                    B(s * 34, 0, 0.5, 4, 13, paper, 4);
+                    [-6.5, 6.5].forEach(z => { B(s * 32, z, 4, 4, 0.5, paper, 4); B(s * 26.5, z, 1.4, 4, 0.5, paper, 4); });
+                    [-4, 4].forEach(z => B(s * 26, z, 0.6, 4, 5, paper, 4));
+                    [-6.5, -1.5, 1.5, 6.5].forEach(z => D(s * 26, z, 0.6, 4.1, 0.6, red, 4));
+                    D(s * 30, 0, 10, 0.4, 16, wood, 8); [[11, 17, 8.4], [8.6, 14.6, 8.9]].forEach(([w, d, y]) => D(s * 30, 0, w, 0.5, d, tile, y));
+                    D(s * 30, 0, 5, 1.8, 9, paper, 9.4); [[8, 12, 11.2], [5.6, 10, 11.7], [3, 8, 12.2], [0.8, 8.4, 12.7]].forEach(([w, d, y]) => D(s * 30, 0, w, 0.5, d, tile, y));
+                    [-8.2, 8.2].forEach(z => [-5.4, 5.4].forEach(o => D(s * 30 + o, z, 0.7, 0.6, 0.7, tile, 8.8)));
+                    [-4, 4].forEach(z => { D(s * 25.6, z, 0.12, 2.8, 1.6, team, 4.8); D(s * 25.52, z, 0.06, 0.8, 0.8, white, 6); });
+                    B(s * 31, -3, 1.2, 1, 3, wood, 4); B(s * 31, 4, 1.4, 1.4, 1.4, M.crate, 4);
+                    // torii gate at the bridge head, team banner, lanterns, fence posts
+                    [-2.8, 2.8].forEach(z => b(s * 20.6, z, 0.6, 4.6, 0.6, red, 4)); D(s * 20.6, 0, 0.9, 0.5, 7.8, dk, 8.6); D(s * 20.6, 0, 0.6, 0.35, 6.6, red, 7.7);
+                    [-12, -6, 6, 12].forEach(z => lantern(s * 21, z, 4));
+                    for (let z = 3.6; z <= 13.6; z += 2) [-1, 1].forEach(q => D(s * 20.3, q * z, 0.25, 0.9, 0.25, red, 4));
+                    sakura(s * 34, 13.5, 4, 3, s + 2); sakura(s * 34, -13.5, 4, 3, s + 5);
+                    // two sniper towers per side: stairs from the back, firing slits toward the enemy
+                    [-11, 11].forEach(z => {
+                        for (let k = 1; k <= 8; k++) B(s * (33 - (k - 1) * 0.9), z, 0.9, k * 0.45, 2.4, wood, 4);
+                        B(s * 24.5, z, 3.6, 0.4, 3.6, wood, 7.2);
+                        [-1.6, 1.6].forEach(o => [22.9, 26.1].forEach(x => { D(s * x, z + o, 0.35, x < 24 || o * z > 0 ? 3.4 : 3.2, 0.35, red, 4); D(s * x, z + o, 0.25, 2.2, 0.25, red, 7.6); }));
+                        [-1.3, 0, 1.3].forEach(o => B(s * 22.85, z + o, 0.3, 1.1, 0.8, wood, 7.6));
+                        [-1.8, 1.8].forEach(o => B(s * 24.5, z + o, 3.6, 0.9, 0.2, wood, 7.6));
+                        D(s * 24.5, z, 4.6, 0.4, 4.6, tile, 9.8); D(s * 24.5, z, 3, 0.4, 3, tile, 10.2); D(s * 22.6, z, 0.08, 1.4, 1.2, team, 5.6);
+                    });
+                });
+                // ONE BIG RED BRIDGE: the only way across (the river is deadly)
+                const rise = x => 4 + Math.cos(Math.PI * x / 38);
+                for (let x = -18; x <= 18; x += 2) { const top = rise(x);
+                    B(x, 0, 2.05, 0.5, 10, wood, top - 0.5); [-5.1, 5.1].forEach(z => { D(x, z, 2.05, 0.45, 0.35, red, top - 0.55); D(x, z, 0.3, 1.2, 0.3, red, top); D(x, z, 2.05, 0.2, 0.2, red, top + 1.15); D(x, z, 0.45, 0.16, 0.45, dk, top + 1.35); }); }
+                [[-12, -2.6], [-5, 2.6], [0, -1], [5, -2.6], [12, 2.6]].forEach(([x, z]) => B(x, z, 1.4, 1.4, 2.4, M.crate, rise(x) - 0.05));
+                [-12, 0, 12].forEach(x => [-4, 4].forEach(z => { D(x, z, 0.9, rise(x) - 0.5, 0.9, red); D(x, z, 1.6, 0.35, 1.6, rock); }));
+                [-16, 16].forEach(x => [-5.1, 5.1].forEach(z => lantern(x, z, rise(x))));
+                // lift bases and bridge high above the river, then fill the cliffs and supports underneath
+                arenaMeshes.slice(m0).forEach(me => { me.position.y += H; }); colliders.slice(c0).forEach(k => { k.minY += H; k.maxY += H; });
+                [-1, 1].forEach(s => { B(s * 27.5, 0, 17, H, 64, rock); for (let q = -29; q <= 29; q += 7) D(s * 18.8, q, 0.6, H - 2 - Math.abs(q % 3), 2.2, rock); D(s * 18.9, 0, 0.3, 0.6, 64, moss, H - 0.6); });
+                [-12, 0, 12].forEach(x => [-4, 4].forEach(z => D(x, z, 0.9, H, 0.9, red))); [-6, 6].forEach(x => D(x, 0, 0.5, 0.5, 9, dk, H + 1));
+                const inv = new THREE.MeshBasicMaterial({ visible: false }); [-36.6, 36.6].forEach(v => { b(v, 0, 1, 45, 74, inv); b(0, v, 74, 45, 1, inv); });
+                // waterfall at the north end (scenery)
+                B(0, -36, 14, 24, 2, rock); D(0, -34.7, 9, 26, 0.3, fall);
+                for (let i = 0; i < 60; i++) D(rn(i, 9) - 4.5, -34.45, 0.18, 0.6 + rn(i + 2, 2), 0.08, white, rn(i + 4, 12));
+                for (let i = 0; i < 50; i++) D(rn(i, 12) - 6, -34 + rn(i + 9, 2), 0.6, 0.15 + rn(i, 0.4), 0.6, white, 0.04);
+                for (let i = 0; i < 60; i++) D(rn(i, 34) - 17, rn(i + 100, 62) - 31, 0.3, 0.04, 0.3, petal[i % 3], 0.08);
+                // ravine walls, mountain peaks and blossom forest beyond
+                for (let i = 0; i < 64; i++) { const an = i / 64 * 6.283, c = Math.cos(an), q = Math.sin(an), r = 39 / Math.max(Math.abs(c), Math.abs(q)) + rn(i, 5), h = 22 + rn(i + 3, 14);
+                    D(c * r, q * r, 7, h, 7, rock); D(c * r, q * r, 7.3, 0.8, 7.3, grass, h); D(c * r, q * r, 7.2, 0.5, 7.2, petal[2], h * 0.55); if (i % 2) sakura(c * r, q * r, h + 0.8, 2.5, i); }
+                const far = new THREE.MeshBasicMaterial({ color: 0x9fb8d4, fog: false });
+                for (let i = 0; i < 12; i++) { const an = i * 0.524, h = 45 + (i * 7 % 5) * 9; [[1, far], [0.28, new THREE.MeshBasicMaterial({ color: 0xf4f8fc, fog: false })]].forEach(([k, m]) => { const me = new THREE.Mesh(new THREE.ConeGeometry(h * 0.8 * k, h * k, 5), m); me.position.set(Math.cos(an) * 170, h - h * k / 2 + (k < 1 ? 0.3 : 0), Math.sin(an) * 170); arenaGroup.add(me); }); }
+                pl2(-28, 19, 0, 0xffc46b, 0.9, 18); pl2(28, 19, 0, 0xffc46b, 0.9, 18);
+            };
+
             MAPS2.poolroom = function () {
                 scene.background = new THREE.Color(0x6fb2f2); scene.fog = new THREE.Fog(0xcfe4f6, 60, 190);
                 const tile = (base, grout, n = 6) => LAMt(tx(c => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = ((x * 7 + y * 13) % 11) / 11 * n; const m = base.match(/\w\w/g).map(h => Math.max(0, Math.min(255, parseInt(h, 16) + v - n / 2))); dot(c, 'rgb(' + m.join(',') + ')', x, y); } dot(c, grout, 0, 0, 16, 1); dot(c, grout, 0, 8, 16, 1); dot(c, grout, 0, 0, 1, 16); dot(c, grout, 8, 0, 1, 16); }));
@@ -6979,7 +7224,7 @@
         buildNav();
         buildSpawnGates(p);
         MapFX.build(layout);
-        const DARK = { glitch: 0.9, bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.34, cemetery: 0.62, hospital: 0.38, school: 0.3, prison: 0.28, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
+        const DARK = { sakura: 1.0, glitch: 0.9, bloom: 0.86, poolroom: 1.0, megalopolis: 1.0, citadel: 0.95, hellcastle: 0.5, forest: 0.34, cemetery: 0.62, hospital: 0.38, school: 0.3, prison: 0.28, area52: 0.9, swamp: 0.68, hell: 0.75, castle: 0.82, city: 0.85, bridge: 0.8, space: 0.85, code: 0.9, virtual_boss: 0.6, parallel: 0.9, beyond: 0.6, winter: 0.95, desert: 0.85, farm: 0.62, village: 0.85, sky: 1.0, pool: 0.8 };
         const dk = DARK[layout] !== undefined ? DARK[layout] : 0.8;
         scene.background.multiplyScalar(dk); scene.fog.color.multiplyScalar(dk);
         hemiLight.intensity = 0.85 * dk; dirLight.intensity = 0.95 * dk;
@@ -9772,7 +10017,7 @@
     // ================= 3D WORLD MAP (mission select) =================
     const worldMapGroup = new THREE.Group(); worldMapGroup.visible = false; scene.add(worldMapGroup);
     let mapBuiltFor = -1, mapNodes = [], mapPts = [], selNode = -1, mapWas = false;
-    const MAP_TINT = { glitch: 0x6a3fb5, farm: 0x6bb04a, village: 0x58a845, cemetery: 0x5d6b5a, city: 0x6d7378, hospital: 0x7a8a7a, bridge: 0x8a8a7a, prison: 0x8d8d8d, forest: 0x1f5a2c, area52: 0xc9b878, school: 0x5fae52, desert: 0xe6c36a, sky: 0xdff3ff, winter: 0xeaf6ff, hell: 0x4a2020, parallel: 0x5a3a7a, swamp: 0x4f6b2a, castle: 0x8a8f99, space: 0x3a3f5a, code: 0x103a2a, virtual_boss: 0x153f4a, beyond: 0xcfa94a, hellcastle: 0x3a1410, megalopolis: 0x8f9298, citadel: 0x1a1038 };
+    const MAP_TINT = { sakura: 0xd9789c, glitch: 0x6a3fb5, farm: 0x6bb04a, village: 0x58a845, cemetery: 0x5d6b5a, city: 0x6d7378, hospital: 0x7a8a7a, bridge: 0x8a8a7a, prison: 0x8d8d8d, forest: 0x1f5a2c, area52: 0xc9b878, school: 0x5fae52, desert: 0xe6c36a, sky: 0xdff3ff, winter: 0xeaf6ff, hell: 0x4a2020, parallel: 0x5a3a7a, swamp: 0x4f6b2a, castle: 0x8a8f99, space: 0x3a3f5a, code: 0x103a2a, virtual_boss: 0x153f4a, beyond: 0xcfa94a, hellcastle: 0x3a1410, megalopolis: 0x8f9298, citadel: 0x1a1038 };
     function buildWorldMap(wIdx) {
         while (worldMapGroup.children.length) { const c = worldMapGroup.children[0]; worldMapGroup.remove(c); if (c.geometry) c.geometry.dispose(); }
         mapBuiltFor = wIdx; mapRise = 0;
@@ -9895,6 +10140,7 @@
         if (MAP_SHOTS[theme] || (typeof Coop !== 'undefined' && Coop.party)) return MAP_SHOTS[theme];
         const prev = activeTheme, held = Music.hold, bg = scene.background, fog = scene.fog, lights = [hemiLight.intensity, dirLight.intensity, playerLight.intensity];
         Music.hold = true;
+        const wasLobby = arenaGroup.userData.lobby;
         try {
             buildThemedArena(theme);
             const hidden = scene.children.filter(o => o !== arenaGroup && !o.isLight && o.visible), box = new THREE.Box3(), groupWas = arenaGroup.visible;
@@ -9914,7 +10160,7 @@
             hidden.forEach(o => o.visible = true); arenaGroup.visible = groupWas;
         } catch (e) { console.warn('map preview failed', theme, e); }
         finally {
-            buildThemedArena(prev);
+            if (wasLobby) buildLobbyScene(); else buildThemedArena(prev);
             scene.background = bg; scene.fog = fog; [hemiLight.intensity, dirLight.intensity, playerLight.intensity] = lights;
             Music.hold = held;
         }
@@ -10735,6 +10981,7 @@
 
         const hasHat = saveData.hasCubicHat && saveData.equipCubicHat;
         player.pos.set(0, 1.5, 16);
+        if (activeTheme === 'sakura') player.pos.set(-23, 17.6, -6);
         player.vel.set(0, 0, 0);
         player.yaw = 0;
         player.pitch = 0;
@@ -11180,6 +11427,7 @@
         }
 
         player.fireCooldown = w.fireRate;
+        MirrorKing.heard();
         if (w.mag !== Infinity) {
             w.mag--;
             updateHUD();
@@ -12039,26 +12287,238 @@
 
     function makeMini(m) { m.mini = true; m.group.scale.setScalar(0.6); m.height *= 0.6; m.radius *= 0.6; m.maxHp = m.hp = Math.round(m.maxHp * 0.35); m.score = Math.round(m.score * 0.3); m.speed *= 1.25; }
     function e_reach(st) { return st.atk === 'leap' || st.atk === 'dash' ? 2.3 : st.atk === 'slash' ? 2.0 : 1.55; }
-    // ---- Throne King voice lines (Inferno Keep only). Each plays at most once per run of the level ----
+    // ---- Boss phases (Throne King + Void Overlord): at 66% and 33% he shields up, then fights a new way ----
+    const BossPhases = {
+        AT: [0.66, 0.33], SHIELD: 3.5,
+        of(e) { return e.bossPhase || 0; },
+        shielded(e) { return (e.king || e.mirror) && e.invulnT > 0; },
+        // health can never jump past the next gate, however big the hit
+        gate(e) {
+            if (!e.king && !e.mirror) return;
+            const at = this.AT[this.of(e)]; if (at === undefined || e.hp > e.maxHp * at) return;
+            e.hp = e.maxHp * at; e.bossPhase = this.of(e) + 1; e.invulnT = e.shieldT = this.SHIELD; e.entered = false;
+        },
+        // host: run from the boss's think()
+        tick(e, dt) {
+            if (e.invulnT > 0) {
+                e.invulnT -= dt; e.shieldT = Math.max(0, e.invulnT); ensureShield(e, e.invulnT > 0);
+            }
+        }
+    };
+
+    // ---- Void Overlord: your own reflection. Watches from the Great Mirror, then breaks out and fights with a copy of your gun ----
+    const MirrorKing = {
+        idle: null, queued: 0, sinceShot: 0, victim: null, swapT: 0, fakes: [],
+        SWAP: 15,   // co-op: seconds before he takes someone else's face
+        // the gun a player is holding (null or yourself = your own)
+        defOf(uid) {
+            const p = Coop.active && uid && uid !== Coop.uid ? Coop.players[uid] : null;
+            if (p) return DEF_BY_ID[p.w] || null;
+            const w = weapons[player.currentWeapon]; return (w && w.def) || null;
+        },
+        // co-op, host only: choose whose reflection he is, and tell everyone
+        pickVictim(dt) {
+            const list = (Coop.downed ? [] : [Coop.uid]).concat(Object.keys(Coop.players).filter(u => { const p = Coop.players[u]; return p.m && !p.d; }));
+            if (!list.length) return null;
+            this.swapT -= dt;
+            if (this.swapT <= 0 || !list.includes(this.victim)) {
+                const next = list[(list.indexOf(this.victim) + 1) % list.length], changed = next !== this.victim;
+                this.victim = next; this.swapT = this.SWAP; this.queued = 0;
+                Coop.send('mirror', { v: next });
+                if (changed && list.length > 1) showBanner(`HE TAKES THE FACE OF ${next === Coop.uid ? Coop.name : Coop.players[next].n || 'A PLAYER'}!`);
+            }
+            return this.victim;
+        },
+        heard() { if (!Coop.active || !this.victim || this.victim === Coop.uid) this.queued = 1; },
+        // blocky reflection of a fighter, facing +z, about 2.1 tall
+        model(boss) {
+            const g = new THREE.Group(), L = c => new THREE.MeshLambertMaterial({ color: c }), B = c => new THREE.MeshBasicMaterial({ color: c });
+            const dark = L(0x1b1d3a), coat = L(0x2a2f5c), silver = L(0xaab8d8), cy = B(0x39f3ff), ro = B(0xff4fb0), white = B(0xffffff);
+            const bx = (p, w, h, d, m, x, y, z) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z); p.add(me); return me; };
+            const legs = [-1, 1].map(s => { const l = new THREE.Group(); l.position.set(s * 0.18, 0.75, 0); g.add(l); bx(l, 0.28, 0.75, 0.32, dark, 0, -0.375, 0); bx(l, 0.3, 0.1, 0.34, s < 0 ? cy : ro, 0, -0.7, 0.01); return l; });
+            const torso = bx(g, 0.72, 0.72, 0.4, coat, 0, 1.11, 0);
+            bx(g, 0.04, 0.72, 0.02, white, 0, 1.11, 0.21); bx(g, 0.22, 0.08, 0.02, cy, -0.18, 1.3, 0.21); bx(g, 0.22, 0.08, 0.02, ro, 0.18, 1.3, 0.21);
+            bx(g, 0.54, 0.52, 0.5, silver, 0, 1.73, 0); bx(g, 0.46, 0.18, 0.02, dark, 0, 1.74, 0.26); bx(g, 0.13, 0.07, 0.02, cy, -0.12, 1.74, 0.275); bx(g, 0.13, 0.07, 0.02, ro, 0.12, 1.74, 0.275);
+            [[-0.2, 0.22, cy], [0, 0.36, white], [0.2, 0.22, ro]].forEach(([x, h, m]) => bx(g, 0.1, h, 0.1, m, x, 1.99 + h / 2, 0)); // shard crown
+            [-1, 1].forEach(s => { bx(g, 0.28, 0.2, 0.46, silver, s * 0.52, 1.42, 0); bx(g, 0.1, 0.3, 0.1, s < 0 ? cy : ro, s * 0.6, 1.64, -0.08); });
+            bx(g, 0.2, 0.62, 0.22, coat, -0.48, 1.05, 0); bx(g, 0.2, 0.2, 0.55, coat, 0.46, 1.22, 0.2); bx(g, 0.2, 0.2, 0.2, silver, 0.42, 1.2, 0.52);
+            const hand = new THREE.Group(); hand.position.set(0.36, 1.24, 0.62); hand.rotation.y = Math.PI; g.add(hand);
+            let gunId = null, px = 0, pz = 0, step = 0;
+            torso.frustumCulled = false;
+            torso.onBeforeRender = () => {
+                const def = this.defOf(boss ? this.victim : null);   // the statue copies whoever is looking; the boss copies his victim
+                if (def && def.parts && def.id !== gunId) { gunId = def.id; hand.clear(); const gun = buildGunGroup(def, false); gun.scale.setScalar(1.5); hand.add(gun); } // whatever you are holding, he holds
+                const p = g.parent ? g.parent.position : g.position, moved = Math.min(0.5, Math.hypot(p.x - px, p.z - pz)); px = p.x; pz = p.z; step += moved * 2.2;
+                const sw = Math.sin(step) * Math.min(1, moved * 12) * 0.7; legs[0].rotation.x = sw; legs[1].rotation.x = -sw;
+            };
+            g.userData.mats = [dark, coat, silver];
+            return g;
+        },
+        // waves: a giant reflection standing in the Great Mirror, copying you
+        watch() { const g = this.model(); g.scale.setScalar(5); g.position.set(0, 7, -33.6); arenaGroup.add(g); this.idle = g; this.queued = 0; this.fakes = []; },
+        dress(e) {
+            e.group.children.forEach(c => { if (c !== e.hitbox) c.visible = false; });
+            const g = this.model(true); e.group.add(g); g.scale.setScalar(2 / (e.group.scale.x || 1));
+            Object.assign(e, { mirror: true, ranged: true, mats: g.userData.mats, height: 4.2, radius: 1.1, cd: 2.5, burst: 0, burstT: 0, rushT: 0, stuckT: 0, cracked: false });
+            this.queued = 0; this.sinceShot = 0; this.victim = null; this.swapT = 0;
+            if (this.idle) this.idle.visible = false;
+            // he steps out of the Great Mirror, not through a side gate
+            e.pos.set(0, 0.2, -29); e.group.position.copy(e.pos); e.centerPos.set(0, 2.2, -29); e.vel.set(0, 0, 0);
+            // the glass breaks as he steps through
+            const at = new THREE.Vector3();
+            for (let i = 0; i < 10; i++) { at.set((Math.random() - 0.5) * 16, 8 + Math.random() * 12, -33.5); spawnVoxelBurst(at, [0xffffff, 0x39f3ff, 0xff4fb0][i % 3], 9, 12); }
+            flashScreen('rgba(190, 235, 255, 0.7)', 0.6); sfx.explosion();
+            setTimeout(() => { if (!isSessionEnded && enemies.includes(e)) showBanner('THE MIRROR BREAKS!', true); }, 1800);
+        },
+        update() {
+            if (Coop.active && !Coop.isHost) { if (this.fakes.length) enemies.forEach(e => { if (!e.decoy && this.fakes.includes(e.id)) this.makeDecoy(e); }); }
+            else if (!enemies.some(e => e.mirror)) enemies.filter(e => e.decoy).forEach(d => damageEnemy(d, 1e9));   // the copies die with him
+            const g = this.idle; if (!g || !g.parent || !g.visible) return;
+            const t = performance.now() * 0.001;
+            g.position.x = Math.max(-6, Math.min(6, player.pos.x * 0.5)); g.position.y = 7 + Math.sin(t * 1.3) * 0.15 + Math.max(0, player.pos.y) * 0.6;
+            g.rotation.y = Math.max(-0.6, Math.min(0.6, Math.atan2(player.pos.x - g.position.x, player.pos.z + 33.6)));
+        },
+        // one of four places around the player, so the real one can't be picked out by where he goes
+        post(tp, slot) {
+            const a = Math.atan2(-tp.x || 0.01, -tp.z) + slot * Math.PI / 2;
+            return [tp.x + Math.sin(a) * 14, tp.z + Math.cos(a) * 14];
+        },
+        // turn a plain enemy into a copy: one hit pops it, and it lacks the white shard in the crown
+        makeDecoy(d) {
+            d.group.children.forEach(c => { if (c !== d.hitbox) c.visible = false; });
+            const g = this.model(true); d.group.add(g); g.scale.setScalar(2 / (d.group.scale.x || 1));
+            g.children.forEach(c => { if (c.geometry && c.geometry.parameters.height === 0.36) c.visible = false; });
+            d.hitbox.scale.setScalar(1.7); d.hitbox.position.y *= 1.7;
+            Object.assign(d, { decoy: true, ranged: true, mats: g.userData.mats, height: 4.2, radius: 1.1, score: 0, cd: 1.5 + Math.random() * 2 });
+        },
+        // host: top up to three copies and shuffle which place everyone takes
+        split(e) {
+            enemies.filter(d => d.decoy).forEach(d => damageEnemy(d, 1e9));
+            const slots = [0, 1, 2, 3].sort(() => Math.random() - 0.5), ids = [];
+            const spots = [[-18, -6], [18, -6], [-18, 18], [18, 18], [0, -16], [0, 10], [-9, 0], [9, 0]].filter(([x, z]) => spotIsClear(x, z)).sort(() => Math.random() - 0.5);
+            const place = (b, i) => { const [x, z] = spots[i % spots.length]; spawnVoxelBurst(b.centerPos, 0x39f3ff, 16, 8); b.pos.set(x, 0.2, z); b.vel.set(0, 0, 0); b.group.position.copy(b.pos); b.centerPos.set(x, 2.2, z); spawnVoxelBurst(b.centerPos, 0xff4fb0, 16, 8); };
+            e.slot = slots[0]; e.stuckT = 0; place(e, 0);
+            for (let i = 1; i < 4; i++) {
+                const n = enemies.length; spawnEnemy('soldier'); if (enemies.length === n) continue;
+                const d = enemies[enemies.length - 1]; this.makeDecoy(d); d.hp = d.maxHp = 1; d.slot = slots[i]; place(d, i); ids.push(d.id);
+            }
+            if (Coop.active) Coop.send('mirror', { f: ids });
+        },
+        decoyThink(d, dt, tgt) {
+            const tp = tgt.pos, [gx, gz] = this.post(tp, d.slot), dx = Math.max(-30, Math.min(30, gx)) - d.pos.x, dz = Math.max(-30, Math.min(30, gz)) - d.pos.z, L = Math.hypot(dx, dz);
+            d.vel.x = L > 0.6 ? dx / L * 9 : 0; d.vel.z = L > 0.6 ? dz / L * 9 : 0; d.vel.y -= 25 * dt;
+            const ox = d.pos.x, oz = d.pos.z; resolveEntityCollisions(d, dt);
+            if (L > 2 && d.grounded && Math.hypot(d.pos.x - ox, d.pos.z - oz) < 9 * dt * 0.3) d.vel.y = 9;
+            if (d.pos.y < -3) d.pos.set(0, 0.2, -16);
+            d.group.position.copy(d.pos); d.centerPos.set(d.pos.x, d.pos.y + 2, d.pos.z); d.group.rotation.y = Math.atan2(tp.x - d.pos.x, tp.z - d.pos.z);
+            if ((d.cd -= dt) > 0) return;
+            d.cd = 2.5 + Math.random() * 1.5;
+            fireEnemyBolt(new THREE.Vector3(d.pos.x, d.pos.y + 2.5, d.pos.z), new THREE.Vector3(tp.x, tp.y + 1.1, tp.z), 4, 22, 0x39f3ff);
+        },
+        // host side: stand where your reflection would be, copy your jumps, and answer your shots with the same kind of weapon
+        think(e, dt, tgt) {
+            let def = this.defOf(null);
+            if (Coop.active) {   // solo skips all of this
+                const v = this.pickVictim(dt);
+                if (v) {
+                    def = this.defOf(v);
+                    const p = v === Coop.uid ? null : Coop.players[v];
+                    tgt = p ? p.tgt : Coop.localTgt();
+                    if (p && (p.fi & 1)) this.queued = 1;
+                }
+            }
+            const phase = BossPhases.of(e), rage = phase > 0, tp = tgt.pos;
+            BossPhases.tick(e, dt);
+            if (phase && !e.entered) {
+                e.entered = true; e.splitT = 0.6; e.rainT = BossPhases.SHIELD; e.cd = 2;
+                showBanner(phase === 1 ? 'WHICH ONE IS REAL?' : 'THE SKY IS SHATTERING!');
+            }
+            if (phase && (e.splitT -= dt) <= 0) { e.splitT = 14; this.split(e); }
+            // phase three: glass falls on every player and around the island
+            if (phase === 2 && (e.rainT -= dt) <= 0) {
+                e.rainT = 4.5;
+                const spots = [[player.pos.x, player.pos.z]].concat(Coop.active ? Object.values(Coop.players).filter(p => p.m && !p.d).map(p => [p.x, p.z]) : []);
+                for (let i = 0; i < 8; i++) spots.push([tp.x + (Math.random() - 0.5) * 22, tp.z + (Math.random() - 0.5) * 22]);
+                const a = { c: 0x7fe8ff, spots };
+                ThroneKing.cast(a); if (Coop.active) Coop.send('kbeam', { a });
+            }
+            let gx = -tp.x * 0.75, gz = -tp.z * 0.75;
+            if (phase) [gx, gz] = this.post(tp, e.slot || 0);   // once split, he moves exactly like his copies
+            if (Math.hypot(gx - tp.x, gz - tp.z) < 12) { const a = Math.atan2(e.pos.x - tp.x, e.pos.z - tp.z); gx = tp.x + Math.sin(a) * 12; gz = tp.z + Math.cos(a) * 12; }
+            const w = def || {}, melee = w.type === 'melee';
+            if (e.rushT > 0) { e.rushT -= dt; gx = tp.x; gz = tp.z; }
+            gx = Math.max(-30, Math.min(30, gx)); gz = Math.max(-30, Math.min(30, gz));
+            const dx = gx - e.pos.x, dz = gz - e.pos.z, d = Math.hypot(dx, dz), spd = e.rushT > 0 ? 13 : (rage ? 9 : 7);
+            e.vel.x = d > 0.6 ? dx / d * spd : 0; e.vel.z = d > 0.6 ? dz / d * spd : 0; e.vel.y -= 25 * dt;
+            if (e.grounded && tp.y > 1 && tgt.pos.y > e.pos.y + 1) e.vel.y = 9;
+            const ox = e.pos.x, oz = e.pos.z;
+            resolveEntityCollisions(e, dt);
+            // snagged on a spire: hop, then step through the glass to where he wants to be
+            if (d > 2 && Math.hypot(e.pos.x - ox, e.pos.z - oz) < spd * dt * 0.3) { e.stuckT += dt; if (e.grounded) e.vel.y = 9; } else e.stuckT = Math.max(0, e.stuckT - dt);
+            if (e.stuckT > 1.2 || e.pos.y < -3) {
+                const spot = [[gx, gz], [gx + 4, gz], [gx - 4, gz], [gx, gz + 4], [gx, gz - 4], [0, -18], [0, 10]].find(([x, z]) => spotIsClear(x, z) && Math.hypot(x - tp.x, z - tp.z) > 7) || [0, -18];
+                spawnVoxelBurst(e.centerPos, 0x39f3ff, 14, 7); e.pos.set(spot[0], 0.2, spot[1]); e.vel.set(0, 0, 0); e.stuckT = 0;
+            }
+            e.group.position.copy(e.pos); e.centerPos.set(e.pos.x, e.pos.y + 2, e.pos.z);
+            e.group.rotation.y = Math.atan2(tp.x - e.pos.x, tp.z - e.pos.z);
+
+            // attacks
+            this.sinceShot += dt; e.cd -= dt;
+            const from = () => new THREE.Vector3(e.pos.x + Math.sin(e.group.rotation.y) * 1.6, e.pos.y + 2.5, e.pos.z + Math.cos(e.group.rotation.y) * 1.6);
+            const shoot = (off, dmg, speed, color, fx) => {
+                const f = from(), a = Math.atan2(tp.x - f.x, tp.z - f.z) + off, L = Math.hypot(tp.x - f.x, tp.z - f.z);
+                fireEnemyBolt(f, new THREE.Vector3(f.x + Math.sin(a) * L, tp.y + 1.1, f.z + Math.cos(a) * L), dmg, speed, color, fx);
+            };
+            if (e.burst > 0 && (e.burstT -= dt) <= 0) { e.burst--; e.burstT = 0.13; shoot((Math.random() - 0.5) * 0.08, 7, 26, e.burst % 2 ? 0x39f3ff : 0xff4fb0); }
+            if (melee && e.rushT > 0 && Math.hypot(tp.x - e.pos.x, tp.z - e.pos.z) < 3 && Math.abs(tp.y - e.pos.y) < 2.5) { e.rushT = 0; if (tgt.uid) Coop.sendHit(tgt.uid, 22); else damagePlayer(22); sfx.knifeSlash(); }
+            if (e.cd > 0 || (!this.queued && this.sinceShot < 2.5)) return;
+            this.queued = 0; this.sinceShot = 0; e.cd = rage ? 1.1 : 1.6;
+            if (BossVoice.said.imYou && !BossVoice.cur && !BossVoice.said.grunt) { BossVoice.say('grunt'); if (Coop.active) Coop.send('mirror', { g: 1 }); }
+            if (melee) { e.rushT = 1.4; sfx.bossRoar(); return; }
+            if (w.type === 'rocket' || w.type === 'grenade') shoot(0, 18, 17, 0xaa00ff, { puddle: true });
+            else if (w.type === 'sniper') { e.cd += 0.8; shoot(0, 22, 46, 0xffffff); }
+            else if (w.pellets > 1) [-0.2, -0.1, 0, 0.1, 0.2].forEach((o, i) => shoot(o, 8, 22, i % 2 ? 0xff4fb0 : 0x39f3ff));
+            else if (w.auto) { e.burst = rage ? 6 : 4; e.burstT = 0; }
+            else shoot(0, 13, 27, 0x39f3ff);
+            if (rage && !w.auto) [-0.35, 0.35].forEach(o => shoot(o, 8, 20, 0xff4fb0));
+            sfx.pistolShot();
+        }
+    };
+
+    // ---- Boss voice lines (Inferno Keep and Mirror Realm). Each plays at most once per run of the level ----
     const BossVoice = {
-        DIR: 'VoiceLines/InfernoBoss/',
-        // [file, seconds until the talking is over (the files have silent tails)]
-        LINES: {
-            sting: ['DidThatSting..mp3', 4.4], grunt: ['Grunt.mp3', 2.7], keepFiring: ['KeepFiring.mp3', 6.6], mess: ['MakingAMess.mp3', 4.2],
-            pathetic: ['Pathetic.mp3', 4.6], stepIn: ['StepIn.mp3', 7.3], death: ['Death.wav', 6.4]
+        // [file, seconds until the talking is over]
+        BOSSES: {
+            throne_king: {
+                dir: 'VoiceLines/InfernoBoss/',
+                lines: {
+                    sting: ['DidThatSting..mp3', 4.4], grunt: ['Grunt.mp3', 2.7], keepFiring: ['KeepFiring.mp3', 6.6], mess: ['MakingAMess.mp3', 4.2],
+                    pathetic: ['Pathetic.mp3', 4.6], stepIn: ['StepIn.mp3', 7.3], death: ['Death.wav', 6.4],
+                    phase2: ['TheFloorIsLavaPhase2.mp3', 3.5], phase3: ['IwontLetYouWinphase3.mp3', 4.2]
+                }
+            },
+            overlord: {
+                dir: 'VoiceLines/VoidOverlord/',
+                lines: {
+                    here: ['OverlordIsHere.mp3', 3.7], comingOut: ['ComingOut.mp3', 3.1], imYou: ['ImYou.mp3', 4], niceGun: ['NiceGun.mp3', 3.1],
+                    grunt: ['Grunt.mp3', 1.1], pathetic: ['YourDead.mp3', 3.4], death: ['Death.mp3', 1.2],
+                    phase2: ['WhichOneIsRealPhase2.mp3', 3.3], phase3: ['RainDownphase3.mp3', 4.7]
+                }
+            }
         },
         LOW_HP: 0.35, TAUNT_WAVE: 2, TAUNT_DELAY: 5,
-        el: new Audio(), said: {}, cur: null, unlocked: false, held: false, waveT: 0, sawKing: false, dead: false,
+        el: new Audio(), said: {}, cur: null, len: 0, unlocked: false, held: false, waveT: 0, levelT: 0, fightT: 0, gun: null, sawKing: false, dead: false,
         stage() {
             if (gameMode !== 'campaign') return null;
             const s = CAMPAIGN_WORLDS[activeWorldIdx].stages[activeStageIdx];
-            return s && s.boss && s.boss.type === 'throne_king' ? s : null;
+            return s && s.boss && this.BOSSES[s.boss.type] ? s : null;
         },
         // urgent lines cut off whatever he is saying; the others wait for him to finish
         say(id, urgent) {
-            if (this.said[id] || !this.stage() || (this.cur && !urgent)) return;
-            this.said[id] = true; this.cur = id; this.held = false;
-            this.el.muted = false; this.el.src = this.DIR + this.LINES[id][0];
+            const stage = this.stage(), boss = stage && this.BOSSES[stage.boss.type], line = boss && boss.lines[id];
+            if (!line || this.said[id] || (this.cur && !urgent)) return;
+            this.said[id] = true; this.cur = id; this.len = line[1]; this.held = false;
+            this.el.muted = false; this.el.src = boss.dir + line[0];
             const p = this.el.play(); if (p && p.catch) p.catch(() => { if (this.cur === id) this.done(); });
             this.duck(true);
         },
@@ -12069,15 +12529,31 @@
         },
         done() { if (!this.cur) return; this.cur = null; this.el.pause(); this.duck(false); },
         stop() { this.done(); this.held = false; },
-        reset() { this.stop(); this.said = {}; this.waveT = 0; this.sawKing = false; this.dead = false; },
+        reset() { this.stop(); this.said = {}; this.waveT = 0; this.levelT = 0; this.fightT = 0; this.gun = null; this.sawKing = false; this.dead = false; },
         // runs every game frame (host and co-op guest alike)
         update(dt) {
             const s = this.stage();
             if (!s || isSessionEnded) return;
-            const king = enemies.some(e => e.king);
+            const king = enemies.some(e => e.king || e.mirror);
             if (king) this.sawKing = true;
             else if (this.sawKing && !this.dead) { this.dead = true; this.say('death', true); }
             if (this.dead) return;
+            // phase lines, read from his health so co-op guests hear them too
+            const boss = enemies.find(e => e.king || e.mirror);
+            if (boss) BossPhases.AT.forEach((at, i) => { if (boss.hp <= boss.maxHp * at + 1) this.say('phase' + (i + 2), true); });
+            if (s.boss.type === 'overlord') {
+                const w = weapons[player.currentWeapon];
+                if (!this.sawKing) {
+                    this.levelT += dt;
+                    if (currentWave === 1 && this.levelT >= 2) this.say('here');
+                    if (currentWave === s.waves && enemiesToSpawn <= 0 && !enemies.length) this.say('comingOut', true);
+                } else {
+                    this.fightT += dt;
+                    if (this.fightT >= 4) this.say('imYou');
+                    if (w && !this.gun) this.gun = w.id; else if (w && w.id !== this.gun) this.say('niceGun');
+                }
+                return;
+            }
             if (currentWave === s.waves && !king) this.say('mess', true);
             if (currentWave === this.TAUNT_WAVE) { this.waveT += dt; if (this.waveT >= this.TAUNT_DELAY) this.say('keepFiring'); }
             if (player.hp > 0 && player.hp <= player.maxHp * this.LOW_HP) this.say('sting');
@@ -12087,7 +12563,7 @@
             if (!this.cur) return;
             if (isPaused) { if (!this.held) { this.held = true; this.el.pause(); } return; }
             if (this.held) { this.held = false; this.el.play().catch(() => this.done()); return; }
-            if (this.el.ended || this.el.error || this.el.currentTime >= this.LINES[this.cur][1]) this.done();
+            if (this.el.ended || this.el.error || this.el.currentTime >= this.len) this.done();
         },
         unlock() {
             if (this.unlocked || this.cur) return;
@@ -12158,16 +12634,39 @@
         // host side: sit still and pick attacks
         think(e, dt, tgt) {
             e.pos.set(0, 3.1, -32.8); e.vel.set(0, 0, 0); e.group.position.copy(e.pos); e.centerPos.set(0, 4.8, -32.3); e.group.rotation.y = 0;
-            const rage = e.hp < e.maxHp * 0.5;
+            const phase = BossPhases.of(e), rage = phase > 0;
+            BossPhases.tick(e, dt);
+            const aim = Math.atan2(tgt.pos.x, tgt.pos.z + 32.8);
+            const fire = a => { this.cast(a); if (Coop.active && Coop.isHost) Coop.send('kbeam', { a }); };
+            // entering a phase: announce it with a shockwave
+            if (phase && !e.entered) { e.entered = true; e.queue = [{ t: 1.8, a: 'ring' }]; this.cd = BossPhases.SHIELD + 0.5; this.n = 0; showBanner(phase === 1 ? 'THE FLOOR BOILS!' : 'THE KING UNLEASHES HIS STAFF!'); fire('ring'); }
+            if (e.queue) e.queue = e.queue.filter(q => { if ((q.t -= dt) > 0) return true; fire(q.a); return false; });
             if ((this.cd -= dt) > 0) return;
-            this.cd = rage ? 2.1 : 3.2;
-            const aim = Math.atan2(tgt.pos.x, tgt.pos.z + 32.8), k = this.n++ % 3;
-            const a = k === 2 ? 'ring' : (k === 1 || rage ? [-0.36, -0.18, 0, 0.18, 0.36].map(o => aim + o) : [aim]);
-            this.cast(a);
-            if (Coop.active && Coop.isHost) Coop.send('kbeam', { a });
+            this.cd = rage ? 2.6 : 3.2;
+            const k = this.n++;
+            // lava bursts under the player and around them
+            const lava = () => fire({ c: 0xff5a00, spots: [[tgt.pos.x, tgt.pos.z]].concat([0, 1, 2, 3, 4, 5].map(i => { const an = i * 1.047 + Math.random(), r = 4 + Math.random() * 5; return [tgt.pos.x + Math.cos(an) * r, tgt.pos.z + Math.sin(an) * r]; })) });
+            // beams that sweep across the hall one after another
+            const sweep = () => { const d = Math.random() < 0.5 ? 1 : -1; e.queue = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75].map((o, i) => ({ t: i * 0.28, a: [aim + o * d] })); this.cd = 3.8; };
+            if (phase === 2) [sweep, lava, () => fire('ring')][k % 3]();
+            else if (phase === 1 && k % 2 === 0) lava();
+            else fire(k % 3 === 2 ? 'ring' : (k % 3 === 1 || rage ? [-0.36, -0.18, 0, 0.18, 0.36].map(o => aim + o) : [aim]));
         },
         floorY(x, z) { return Math.abs(x) > 6.5 || z > -20 ? 0 : z > -21.5 ? 0.5 : z > -23 ? 1 : 1.5; },
+        // warning squares on the ground, then a pillar bursts out of each (lava for the King, glass for the Overlord)
+        blast(a) {
+            const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+            sfx.bossRoar();
+            a.spots.forEach(([x, z]) => {
+                const g = new THREE.Group(), y = activeTheme === 'hellcastle' ? this.floorY(x, z) : 0; g.position.set(x, y + 0.12, z);
+                const warn = new THREE.Mesh(new THREE.BoxGeometry(4, 0.06, 4), mat(a.c, 0.5)); g.add(warn);
+                const col = new THREE.Mesh(new THREE.BoxGeometry(2.8, 7, 2.8), mat(a.c, 0.55)); col.position.y = 3.5; col.visible = false; g.add(col);
+                const core = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7.4, 0.5), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })); col.add(core);
+                arenaGroup.add(g); this.fx.push({ m: g, t: 0, hit: false, spot: true, x, z, y, warn, col });
+            });
+        },
         cast(a) {
+            if (a && a.spots) { this.blast(a); return; }
             const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
             const solid = c => new THREE.MeshBasicMaterial({ color: c, fog: false });
             const box = (g, w, h, d, m) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.add(me); return me; };
@@ -12201,7 +12700,14 @@
             for (let i = this.fx.length - 1; i >= 0; i--) {
                 const f = this.fx[i]; f.t += dt;
                 let done = !f.m.parent;
-                if (f.ring) {
+                if (f.spot) {
+                    if (f.t <= 1.3) f.warn.material.opacity = 0.25 + 0.45 * Math.abs(Math.sin(f.t * 11));
+                    else {
+                        if (!f.col.visible) { f.col.visible = true; sfx.explosion(); }
+                        if (!f.hit && f.t < 1.75 && Math.abs(player.pos.x - f.x) < 2 && Math.abs(player.pos.z - f.z) < 2 && player.pos.y < f.y + 3) { f.hit = true; damagePlayer(24); }
+                    }
+                    done = done || f.t > 1.9;
+                } else if (f.ring) {
                     const r = 2 + Math.max(0, f.t - 0.8) * 17, d = Math.hypot(player.pos.x, player.pos.z + 32.8);
                     f.bits.forEach(q => {
                         const x = Math.sin(q.rotation.y) * r, z = -32.8 + Math.cos(q.rotation.y) * r, wide = r * Math.PI / 60 * 1.05;
@@ -12316,6 +12822,7 @@
         if (isDragon) { Object.assign(enemyObj, { dragon: true, model: rig.model, wings: rig.wings, tail: rig.tail, leftLeg: rig.leftLeg, rightLeg: rig.rightLeg, flashMats: rig.flashMats }); enemyObj.radius = 1.7; }
         enemies.push(enemyObj);
         if (bossConfig && bossConfig.type === 'throne_king') ThroneKing.dress(enemyObj);
+        if (bossConfig && bossConfig.type === 'overlord') MirrorKing.dress(enemyObj);
         if (bossConfig) {
             activeBoss = enemyObj;
             sfx.bossRoar();
@@ -12328,11 +12835,13 @@
     function damageEnemy(enemy, amount, knockbackVel, by) {
         const proxy = !!(enemy.remote && Coop.active && !Coop.isHost);
         if (enemy.burrowed) return false;
+        if (!(enemy.remote && Coop.active && !Coop.isHost) && BossPhases.shielded(enemy)) { spawnVoxelBurst(enemy.centerPos, 0x40c4ff, 2, 3); return false; }
         if (enemy.shieldT > 0 && amount < 1e6) { amount *= 0.1; spawnVoxelBurst(enemy.centerPos, 0x40c4ff, 2, 3); }
         if (proxy) Coop.queueDmg(enemy, amount);
         else {
             if (enemy.isBoss) amount *= 0.75;
             enemy.hp -= amount;
+            BossPhases.gate(enemy);
             if (knockbackVel) enemy.vel.add(knockbackVel.multiplyScalar(enemy.isBoss ? 0.25 : 1.0));
         }
 
@@ -12369,7 +12878,7 @@
                     document.getElementById('boss-hud').style.display = 'none';
                 }
 
-                if (Math.random() < 0.58) {
+                if (!enemy.decoy && Math.random() < 0.58) {
                     const types = ['health', 'armor', 'ammo'];
                     spawnPickup(enemy.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), types[Math.floor(Math.random() * types.length)]);
                 }
@@ -12580,6 +13089,7 @@
     }
 
     function spawnArenaPickups() {
+        if (activeTheme === 'sakura') { [[0, 18.1, 2, 'armor'], [-24.5, 20.7, 11, 'ammo'], [24.5, 20.7, -11, 'ammo'], [-31, 17.1, -20, 'health'], [31, 17.1, 20, 'health']].forEach(([x, y, z, t]) => spawnPickup(new THREE.Vector3(x, y, z), t)); return; }
         if (activeTheme === 'cay') {
             [[0, 8, 'armor'], [-22, 14, 'ammo'], [22, -6, 'ammo'], [6, 26, 'health'], [28, 4, 'health']].forEach(([x, z, t]) => spawnPickup(new THREE.Vector3(x, (GROUND_Y ? GROUND_Y(x, z) : 0) + 1.1, z), t));
             return;
@@ -12761,7 +13271,8 @@
         else if (activeTheme === 'megalopolis') window.__MetroFX && window.__MetroFX.update(dt);
 
         // Orbit camera gracefully around the Voxel Diorama when in Main Menu / Lobby
-        if (gameMode !== 'lobby') { clouds.forEach(c => c.visible = true); arenaGroup.visible = true; worldMapGroup.visible = false; }
+        if (gameMode !== 'lobby') { clouds.forEach(c => c.visible = activeTheme !== 'parallel');   // no clouds in the Mirror Realm void
+            arenaGroup.visible = true; worldMapGroup.visible = false; }
         if (gameMode === 'lobby') {
             const t = now * 0.001;
             const mapOn = mapBuiltFor >= 0 && document.getElementById('campaign-menu').style.display !== 'none';
@@ -12803,6 +13314,7 @@
     }
 
     function updatePlayer(dt) {
+        if (activeTheme === 'sakura' && player.pos.y < 2.6 && Math.abs(player.pos.x) < 37 && !isSessionEnded) { if (gameMode === 'ffa') damagePlayer(99999); player.pos.set(player.pos.x < 0 ? -23 : 23, 17.6, -6); player.vel.set(0, 0, 0); }
         if (player.pos.y < -18 || Math.abs(player.pos.x) > 38.5 || Math.abs(player.pos.z) > 38.5) rescuePlayer();
         if (!VR.active) { camera.rotation.y = player.yaw; camera.rotation.x = player.pitch; camera.rotation.z = 0; }
 
@@ -13399,6 +13911,7 @@
     function updateEnemies(dt) {
         if (gameMode === 'ffa') return;
         ThroneKing.update(dt);
+        MirrorKing.update();
         BossVoice.update(dt);
         if (Coop.active && !Coop.isHost) { Coop.updateClientEnemies(dt); return; }
         // World 3 Allied Dragon Fire Support
@@ -13444,7 +13957,8 @@
                         startCampaignWave(currentWave + 1);
                     }
                 } else if (stage.boss && !bossSpawnedThisStage) {
-                    bossSpawnedThisStage = true;
+                    if (stage.boss.type === 'overlord' && (waveCooldown += dt) < 3.2) return;   // "I'm coming out" plays first
+                    waveCooldown = 0; bossSpawnedThisStage = true;
                     showBanner(`WARNING: ${stage.boss.name}!`);
                     spawnEnemy('soldier', stage.boss);
                     updateHUD();
@@ -13466,6 +13980,8 @@
             const distXZ = toPlayer.length();
             if (distXZ > 0.01) toPlayer.normalize();
             if (e.king) { ThroneKing.think(e, dt, tgt); continue; }
+            if (e.mirror) { MirrorKing.think(e, dt, tgt); continue; }
+            if (e.decoy) { MirrorKing.decoyThink(e, dt, tgt); continue; }
 
             const sep = new THREE.Vector3();
             for (let j = 0; j < enemies.length; j++) {
@@ -14055,6 +14571,7 @@
             if (ev.u === this.uid) return;
             const d = ev.d || {}, live = this.active && !isSessionEnded;
             if (ev.t === 'kbeam') { if (live && !this.isHost) ThroneKing.cast(d.a); return; }
+            if (ev.t === 'mirror') { if (this.meta && ev.u === this.meta.host) if (d.f) MirrorKing.fakes = d.f; else if (d.g) BossVoice.say('grunt'); else MirrorKing.victim = d.v; return; }
             // only the host may send world events; anyone may send damage reports (the host validates them)
             if (ev.t === 'pvp') { if (live && gameMode === 'ffa') { if (d.to === this.uid) this.ffaHit(d.b || ev.u, d); else if (this.isHost && !d.b) Bots.hurt(d.to, ev.u, Math.min(120, +d.d || 0), d.w); } return; }
             if (ev.t === 'gad') { if (live) Gadgets.netRecv(ev.u, d); return; }
@@ -14198,10 +14715,10 @@
             if (e.isBoss) { activeBoss = null; this.$('boss-hud').style.display = 'none'; }
         },
         onKill(d) {
-            const e = this.byId.get(d.id);
+            const e = this.byId.get(d.id), fake = e && e.decoy;
             if (e) this.removeProxy(e, true);
             if (d.by === this.uid) { player.score += d.sc || 0; player.kills++; }
-            if (Math.random() < 0.58) { const t = ['health', 'armor', 'ammo']; spawnPickup(new THREE.Vector3(d.x, d.y + 0.6, d.z), t[Math.floor(Math.random() * 3)]); }
+            if (!fake && Math.random() < 0.58) { const t = ['health', 'armor', 'ammo']; spawnPickup(new THREE.Vector3(d.x, d.y + 0.6, d.z), t[Math.floor(Math.random() * 3)]); }
             updateHUD();
         },
         updateClientEnemies(dt) {
@@ -14242,10 +14759,11 @@
         ffaBegin() {
             if (!NAV.ready) { buildNav(); NAV.ready = true; }
             const s = this.pickSpawn();
-            player.pos.set(s.x, 1.5 + (GROUND_Y ? GROUND_Y(s.x, s.z) : 0), s.z); player.yaw = Math.atan2(s.x, s.z);
+            player.pos.set(s.x, (activeTheme === 'sakura' ? 17.6 : 1.5) + (GROUND_Y ? GROUND_Y(s.x, s.z) : 0), s.z); player.yaw = Math.atan2(s.x, s.z);
             this.sendState(); updateHUD();
         },
         pickSpawn() {
+            if (activeTheme === 'sakura') { let far = null, fd = -1; for (const [x, z] of [[-29,-18],[-29,18],[-23,-6],[-23,28],[29,-18],[29,18],[23,6],[23,-28]]) { let md = 1e9; for (const u in this.players) { const p = this.players[u]; if (!p.m || p.d) continue; md = Math.min(md, Math.hypot(x - p.x, z - p.z)); } md += Math.random() * 6; if (md > fd) { fd = md; far = { x, z }; } } return far; }
             let best = null, bd = -1;
             for (let k = 0; k < 24; k++) {
                 const x = (Math.random() * 2 - 1) * 32, z = (Math.random() * 2 - 1) * 32;
@@ -14361,7 +14879,7 @@
             player.hp = player.maxHp; player.armor = Math.round(player.maxArmor / 2);
             weapons.forEach(w => { if (w.magSize !== Infinity) { w.mag = w.magSize; w.reserve = w.startReserve; } });
             player.reloading = false; document.getElementById('reload-indicator').style.display = 'none';
-            const s = this.pickSpawn(); player.pos.set(s.x, 1.5 + (GROUND_Y ? GROUND_Y(s.x, s.z) : 0), s.z); player.vel.set(0, 0, 0); player.yaw = Math.atan2(s.x, s.z); player.pitch = 0;
+            const s = this.pickSpawn(); player.pos.set(s.x, (activeTheme === 'sakura' ? 17.6 : 1.5) + (GROUND_Y ? GROUND_Y(s.x, s.z) : 0), s.z); player.vel.set(0, 0, 0); player.yaw = Math.atan2(s.x, s.z); player.pitch = 0;
             weaponHolder.visible = true; this.$('coop-spectate').style.display = 'none';
             flashScreen('rgba(0, 176, 255, 0.5)', 0.3); updateHUD(); this.sendState();
         },
