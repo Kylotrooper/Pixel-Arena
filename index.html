@@ -59,6 +59,12 @@
         5. Never edit/delete old entries. Never type the version anywhere else - everything reads from here.
     */
     window.GAME_CHANGELOG = [
+        { version: 116, date: "2026-12-27", title: "Faster level start", changes: ["Change: Levels no longer draw a hidden comic page before the cutscene."] },
+        { version: 115, date: "2026-12-27", title: "Clearer cutscene cameras", changes: ["Fix: Characters no longer block the camera or crowd each other in cutscenes."] },
+        { version: 114, date: "2026-12-27", title: "Every level restaged", changes: ["Change: All level cutscenes have new staging, acting, lighting and subtitles."] },
+        { version: 113, date: "2026-12-27", title: "1-1 restaged", changes: ["Change: The level 1 cutscene has new staging, acting, lighting and subtitles."] },
+        { version: 112, date: "2026-12-27", title: "Game feel", changes: ["New: Settings screen on the main menu and pause menu, with mouse sensitivity, field of view, music and sound effects.", "New: A red arc shows where damage comes from.", "New: Damage numbers, a kill thump and multi-kill callouts.", "Change: Five second break between waves, with a countdown and an ammo drop."] },
+        { version: 111, date: "2026-12-27", title: "Bug squash", changes: ["Fix: Next Stage no longer skips past a star-locked world.", "Fix: Pickups from an earlier run no longer appear after a retry or level change.", "Fix: Shotgun blasts no longer stack hit sounds.", "Fix: Banners no longer disappear early."] },
         { version: 110, date: "2026-12-26", title: "The whole story", changes: ["Change: Worlds 2 to 5 now follow the backup and Admin story."] },
         { version: 109, date: "2026-12-26", title: "The jump", changes: ["Fix: The Broken Span van now drives off and leaps the gap."] },
         { version: 108, date: "2026-12-26", title: "Life size", changes: ["Fix: Cutscene characters match the size of the maps.", "Change: Newbie no longer questions a zombie in Ghost Ward."] },
@@ -1514,6 +1520,18 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
 <style>.comic-panel.art { min-height: 0 !important; overflow: hidden; } .comic-panel.art::before { display: none; } .comic-panel.art canvas { display: block; width: 100%; height: auto; }</style>
+<style id="feel-css">
+#settings-screen{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(5,8,14,.85);overflow:auto;}
+#settings-screen.open{display:flex;}
+#settings-screen .result-box{max-height:94vh;overflow:auto;}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:9px;color:#cfd8dc;}
+.set-row span{width:150px;text-align:left;} .set-row input{flex:1;min-width:110px;} .set-row b{width:44px;text-align:right;color:#fff;}
+#settings-screen #gfx-btn{margin:8px 0 16px;}
+.dmg-arc{position:fixed;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;pointer-events:none;z-index:40;}
+.dmg-num{position:fixed;pointer-events:none;z-index:40;font-size:14px;color:#fff;text-shadow:2px 2px 0 #000;transform:translate(-50%,-50%);}
+#kill-callout{position:fixed;left:50%;top:32%;transform:translateX(-50%);pointer-events:none;z-index:41;font-size:22px;color:#ffd740;text-shadow:3px 3px 0 #000;white-space:nowrap;opacity:0;transition:opacity .2s;}
+#kill-callout.show{opacity:1;}
+</style>
 </head>
 <body>
 
@@ -1667,9 +1685,7 @@
         }
     </style>
     <div id="screen-flash"></div>
-    <div id="music-vol" style="position:fixed;right:10px;bottom:8px;z-index:60;display:flex;align-items:center;gap:6px;background:rgba(10,14,22,.8);border:3px solid #000;padding:5px 8px;font-size:9px;color:#fff;">
-        🎵 <input type="range" id="music-vol-range" min="0" max="50" step="1" style="width:90px;cursor:pointer;">
-    </div>
+    
     <div id="sniper-scope"><div class="scope-ring"></div></div>
     <!-- Changelog window (filled from window.GAME_CHANGELOG) -->
     <div id="changelog-modal" aria-hidden="true">
@@ -1747,6 +1763,7 @@
                 </button>
                 <div class="mm-save-row">
                     <button class="mm-save-btn" id="open-gadgets-btn" style="border-color:#ffd740;color:#ffd740" title="Pick your grenade and tool gadgets">🧰 GADGETS</button>
+                    <button class="mm-save-btn" id="open-settings-btn">⚙ SETTINGS</button>
                     <button class="mm-save-btn" id="export-save-btn" title="Download your progress as a file">⬇ EXPORT SAVE</button>
                     <button class="mm-save-btn" id="import-save-btn" title="Load progress from a save file">⬆ IMPORT SAVE</button>
                     <span id="save-xfer-msg"></span>
@@ -1987,6 +2004,7 @@
         </div>
 
         <div id="wave-banner">STAGE START!</div>
+        <div id="kill-callout"></div>
         <div id="ally-banner">🐉 DRAGON ALLY: AIRSTRIKE INBOUND!</div>
         <div id="reload-indicator">RELOADING...</div>
 
@@ -2015,12 +2033,8 @@
                 WASD: Move | SPACE: Jump | SHIFT: Sprint<br>
                 LMB: Shoot | RMB: Sniper Zoom | R: Reload | 1-6 / Wheel: Weapons
             </div>
-            <div id="tc-pause-extra">
-                LOOK SENSITIVITY: <span id="tc-sens-val">100%</span><br>
-                <input type="range" id="tc-sens" min="40" max="250" value="100"><br>
-                <button class="pg-btn btn-dark" id="tc-fs-btn">FULLSCREEN</button>
-            </div>
-            <button class="pg-btn btn-dark" id="gfx-btn" style="margin-bottom:16px;">GRAPHICS</button>
+            
+            <button class="pg-btn btn-blue" id="pause-settings-btn" style="margin-bottom:16px;">⚙ SETTINGS</button>
             <div id="pause-online-note" style="display:none; font-size:9px; color:#ffab91; margin-bottom:16px;">ONLINE: the game keeps running while you are in this menu!</div>
             <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
                 <button class="pg-btn btn-green" id="resume-btn">RESUME</button>
@@ -2028,6 +2042,20 @@
             </div>
         </div>
     </div>
+
+    <div id="settings-screen">
+<div class="pg-panel result-box">
+<div style="font-size:22px;color:#ffd740;margin-bottom:16px;text-shadow:3px 3px 0 #000;">SETTINGS</div>
+<label class="set-row"><span>MOUSE SENSITIVITY</span><input type="range" id="set-mouse" min="20" max="300" step="1"><b id="set-mouse-val"></b></label><label class="set-row"><span>FIELD OF VIEW</span><input type="range" id="set-fov" min="60" max="100" step="1"><b id="set-fov-val"></b></label><label class="set-row"><span>MUSIC VOLUME</span><input type="range" id="music-vol-range" min="0" max="50" step="1"><b id="music-vol-range-val"></b></label><label class="set-row"><span>SOUND EFFECTS</span><input type="range" id="set-sfx" min="0" max="100" step="1"><b id="set-sfx-val"></b></label>
+<div id="tc-pause-extra">
+                LOOK SENSITIVITY: <span id="tc-sens-val">100%</span><br>
+                <input type="range" id="tc-sens" min="40" max="250" value="100"><br>
+                <button class="pg-btn btn-dark" id="tc-fs-btn">FULLSCREEN</button>
+            </div>
+<button class="pg-btn btn-dark" id="gfx-btn" style="margin-bottom:16px;">GRAPHICS</button>
+<div><button class="pg-btn btn-green" id="settings-back-btn">BACK</button></div>
+</div>
+</div>
 
     <div id="victory-screen" class="center-modal">
         <div class="pg-panel result-box">
@@ -2078,7 +2106,7 @@
                 this.ctx = new AudioCtx();
                 const comp = this.ctx.createDynamicsCompressor();
                 const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
-                const master = this.ctx.createGain(); master.gain.value = 0.5;
+                const master = this.ctx.createGain(); this.master = master; master.gain.value = 0.5 * Settings.sfx / 100;
                 lp.connect(comp); comp.connect(master); master.connect(this.ctx.destination);
                 this.out = lp;
             }
@@ -2220,6 +2248,68 @@
     // =========================================================================
     // 2. PERSISTENT SAVE DATA (LOCALSTORAGE)
     // =========================================================================
+    // ===== player settings (saved in this browser) =====
+    const Settings = (() => {
+        const v = { mouse: 100, fov: 75, sfx: 100 };
+        try { Object.assign(v, JSON.parse(localStorage.getItem('pa3d_settings')) || {}); } catch (e) { }
+        v.save = () => { try { localStorage.setItem('pa3d_settings', JSON.stringify({ mouse: v.mouse, fov: v.fov, sfx: v.sfx })); } catch (e) { } };
+        return v;
+    })();
+
+    // ===== hit feedback: damage direction, damage numbers, kill sound and multi-kill =====
+    const Feel = {
+        attacker: null, arcs: [], nums: [], streak: 0, streakT: 0, callT: 0,
+        hurtFrom(src) {
+            if (!src || VR.active) return;
+            const el = document.createElement('div'); el.className = 'dmg-arc';
+            el.innerHTML = '<svg viewBox="0 0 260 260" width="260" height="260"><path d="M 70 39 A 109 109 0 0 1 190 39" fill="none" stroke="#ff1744" stroke-width="14" stroke-linecap="round"/></svg>';
+            document.body.appendChild(el);
+            this.arcs.push({ el, x: src.x, z: src.z, t: 1.2 });
+            if (this.arcs.length > 5) this.arcs.shift().el.remove();
+        },
+        number(at, amount, key) {
+            if (VR.active || !(amount >= 0.5)) return;
+            let n = key && this.nums.find(q => q.key === key && q.t > 0.65);   // pellets and fast hits add up in one number
+            if (!n) {
+                const el = document.createElement('div'); el.className = 'dmg-num'; document.body.appendChild(el);
+                n = { el, key, total: 0, pos: at.clone(), t: 0.8 };
+                n.pos.x += (Math.random() - 0.5) * 0.5;
+                this.nums.push(n);
+                if (this.nums.length > 24) this.nums.shift().el.remove();
+            }
+            n.total += amount; n.t = 0.8; n.el.textContent = Math.round(n.total);
+        },
+        kill() {
+            if (soundOnce('thunk')) { sfx.playTone('triangle', 170, 45, 0.16, 0.4); sfx.playNoise(0.1, 500, 'lowpass', 0.35); }
+            this.streak = this.streakT > 0 ? this.streak + 1 : 1; this.streakT = 3;
+            if (this.streak < 2) return;
+            const el = document.getElementById('kill-callout');
+            el.textContent = this.streak >= 6 ? 'RAMPAGE x' + this.streak : ['DOUBLE KILL', 'TRIPLE KILL', 'MULTI KILL', 'MULTI KILL'][this.streak - 2];
+            el.classList.add('show'); this.callT = 1.2;
+        },
+        update(dt) {
+            this.streakT -= dt;
+            if (this.callT > 0 && (this.callT -= dt) <= 0) document.getElementById('kill-callout').classList.remove('show');
+            const hidden = gameMode === 'lobby' || isSessionEnded || isPaused;
+            for (let i = this.arcs.length - 1; i >= 0; i--) {
+                const a = this.arcs[i]; if (!isPaused) a.t -= dt;
+                if (a.t <= 0) { a.el.remove(); this.arcs.splice(i, 1); continue; }
+                const dx = a.x - player.pos.x, dz = a.z - player.pos.z, sn = Math.sin(player.yaw), cs = Math.cos(player.yaw);
+                a.el.style.transform = `rotate(${Math.atan2(dx * cs - dz * sn, -dx * sn - dz * cs)}rad)`;
+                a.el.style.opacity = hidden ? 0 : Math.min(1, a.t * 2);
+            }
+            for (let i = this.nums.length - 1; i >= 0; i--) {
+                const n = this.nums[i]; if (!isPaused) { n.t -= dt; n.pos.y += dt * 0.9; }
+                if (n.t <= 0) { n.el.remove(); this.nums.splice(i, 1); continue; }
+                const p = n.pos.clone().project(camera);
+                n.el.style.display = (hidden || p.z > 1) ? 'none' : 'block';
+                n.el.style.left = (p.x + 1) / 2 * window.innerWidth + 'px'; n.el.style.top = (1 - p.y) / 2 * window.innerHeight + 'px';
+                n.el.style.opacity = Math.min(1, n.t * 3);
+            }
+        },
+        reset() { this.arcs.forEach(a => a.el.remove()); this.nums.forEach(n => n.el.remove()); this.arcs.length = 0; this.nums.length = 0; this.streak = 0; this.streakT = 0; this.callT = 0; this.attacker = null; const c = document.getElementById('kill-callout'); if (c) c.classList.remove('show'); }
+    };
+
     const SAVE_KEY = 'pixel_arena_3d_save_v1';
     const defaultSave = {
         gadgets: { throw: 'frag', tool: 'medkit' },
@@ -3002,7 +3092,7 @@
         const dir = to.clone().sub(from).normalize();
         const m = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.8), new THREE.MeshBasicMaterial({ color }));
         m.position.copy(from); m.lookAt(from.clone().add(dir)); scene.add(m);
-        enemyBullets.push({ m, vel: dir.multiplyScalar(speed), dmg, life: 3.2, fx: fx || null });
+        enemyBullets.push({ m, vel: dir.multiplyScalar(speed), dmg, life: 3.2, fx: fx || null, from: { x: from.x, z: from.z } });
     }
     function clearBolts() { enemyBullets.forEach(b => scene.remove(b.m)); enemyBullets.length = 0; }
     function updateEnemyBolts(dt) {
@@ -3010,7 +3100,7 @@
             const b = enemyBullets[i], p = b.m.position; b.life -= dt; p.addScaledVector(b.vel, dt);
             let dead = b.life <= 0 || p.y < 0.05;
             if (!dead) dead = colliders.some(c => p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ && p.y > c.minY && p.y < c.maxY);
-            if (!dead && Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 0.75 && p.y > player.pos.y - 0.2 && p.y < player.pos.y + 1.9) { damagePlayer(b.dmg); dead = true; if (b.fx && b.fx.slow) applyPlayerFx({ k: 'slow', m: b.fx.slow, t: b.fx.t || 2 }); }
+            if (!dead && Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 0.75 && p.y > player.pos.y - 0.2 && p.y < player.pos.y + 1.9) { damagePlayer(b.dmg, b.from); dead = true; if (b.fx && b.fx.slow) applyPlayerFx({ k: 'slow', m: b.fx.slow, t: b.fx.t || 2 }); }
             if (dead) { if (b.fx && b.fx.puddle) addPuddle(p.x, p.z, 1.6, 10, 4.5, 0xaa00ff, true); scene.remove(b.m); enemyBullets.splice(i, 1); }
         }
     }
@@ -9988,6 +10078,7 @@
         document.getElementById('comic-overlay').style.display = 'none';
         hud.style.display = 'none';
 
+        document.getElementById('settings-screen').classList.remove('open');
         if (menuId) {
             BossVoice.stop();
             Music.play(menuId === 'armory-menu' ? 'shop' : 'lobby');
@@ -10197,7 +10288,7 @@
 
     document.addEventListener('mousemove', (e) => {
         if (!isLocked) return;
-        const sens = player.ads ? 0.0015 : player.scoped ? 0.00085 : 0.0022;
+        const sens = (player.ads ? 0.0015 : player.scoped ? 0.00085 : 0.0022) * Settings.mouse / 100;
         player.yaw -= e.movementX * sens;
         player.pitch -= e.movementY * sens;
         const maxPitch = Math.PI / 2 - 0.03;
@@ -11876,42 +11967,17 @@
             };
             requestAnimationFrame(frame);
         }
-        // walk in, stop, wind up, react
-        function act(a, type, t, i, loud, v) {
-            const u = a.userData, part = n => a.getObjectByName(n);
-            if (!u.base) { u.base = { p: a.position.clone(), r: a.rotation.y, s: a.scale.x, arm: part('armL')?.rotation.x || 0 }; }
-            const b = u.base, cl = v => Math.min(1, Math.max(0, v)), pop = v => { v = cl(v); return 1 + 2.7 * (v - 1) ** 3 + 1.7 * (v - 1) ** 2; };
-            const way = v % 4 === 2 ? 0 : v % 4, walk = way < 2 ? 1 - cl((t - 1.1) / .25) : 0, dir = way === 1 ? -1 : 1, ph = t * 9 + i * 2, wind = Math.sin(cl((t - 1.35) / .3) * Math.PI), react = pop((t - 1.65) / .45), talk = t > 2 ? Math.sin(t * 7 + i) * Math.exp(-(t - 2) * .5) : 0;
-            let x = b.p.x, y = 0, z = b.p.z, sq = 0;
-            if (type === 'dog') {
-                const run = 1 - cl((t - 1.4) / .3); x -= (1 - cl(t / 1.4)) * 4;
-                y = Math.abs(Math.sin(t * 9)) * (.45 * run) + (t > 1.7 && loud ? Math.abs(Math.sin((t - 1.7) * 7)) * .4 : 0);
-                a.children.filter(c => c.name === 'paw').forEach((l, n) => l.rotation.x = Math.sin(t * 16 + (n % 2) * Math.PI) * .8 * run);
-                const tl = part('tail'), hd = a.children.find(c => c.children.length > 2 && !c.name); if (tl) tl.rotation.z = Math.sin(t * 18) * .7; if (hd) hd.rotation.z = Math.sin(t * 2.3) * .22 * (1 - run);
-            } else {
-                const zom = type === 'z', L = part('legL'), R = part('legR'), A = part('armL'), B = part('armR'), H = part('head'); if (!L) return;
-                const stride = zom ? Math.sin(t * 4 + i) : Math.sin(ph) * walk;
-                L.rotation.x = stride * (zom ? .45 : .75); R.rotation.x = -L.rotation.x;
-                if (zom) {
-                    const lunge = loud ? pop((t - 2) / .35) : 0; const go = (way === 1 ? 0 : -2 + Math.min(t, 3) * .65) + lunge * .9; x += Math.sin(b.r) * go; z += Math.cos(b.r) * go; y = Math.abs(stride) * .1 - (way === 1 ? (1 - cl((t - i * .25) / 1.3)) * 3.6 : way === 2 ? -(1 - cl((t - i * .2) / .6) ** 2) * 6 : 0); a.rotation.z = stride * .12; a.rotation.x = lunge * .28;
-                    if (A) { A.rotation.x = -1.4 + Math.sin(t * 4 + i) * .25 - wind * .7; B.rotation.x = -1.5 - Math.sin(t * 4 + i) * .25 - wind * .7; }
-                    if (H) { H.rotation.z = Math.sin(t * 2 + i * 3) * .3; H.rotation.x = -lunge * .3; }
-                } else {
-                    x -= dir * (way < 2 ? (1 - cl(t / 1.25)) * 3.5 : 0); a.rotation.y = b.r * (1 - walk) + dir * walk * 1.45; y = (way === 3 ? (1 - cl(t / .55) ** 2) * 6 : 0) + Math.abs(Math.sin(ph)) * .14 * walk + (loud ? Math.sin(cl((t - 1.65) / .5) * Math.PI) * .7 : 0); sq = wind * .14 + (way === 3 && t > .55 ? Math.max(0, .3 - (t - .55)) : 0);
-                    const up = react * (1 - cl((t - 2.5) / .6)); // arms come back down after the shout
-                    if (A) { A.rotation.x = b.arm * (1 - cl((t - 2.5) / .6)) - stride * .8 - (loud ? up * 2 : up * .3) - talk * .2; B.rotation.x = b.arm * (1 - cl((t - 2.5) / .6)) + stride * .8 - (loud ? up * 2 : up * 1.1) + talk * .3; A.rotation.z = loud ? -up * .4 - .08 : -.08; B.rotation.z = -A.rotation.z; }
-                    if (H) { H.rotation.x = wind * .35 - (loud ? up * .2 : 0) + talk * .12; H.rotation.y = Math.sin(t * 2.2) * .5 * cl(t - .9) * (1 - cl((t - 1.5) * 4)); }
-                }
-            }
-            a.position.set(x, y, z); a.scale.set(b.s * (1 + sq * .6), b.s * (1 - sq), b.s * (1 + sq * .6));
-        }
+        // lines said by someone other than Newbie, and sounds that get big lettering
+        const SPEAKER = { 'GET HIM!': 'Royal Guard', 'MINE!': 'The King', 'HALT!': 'Guard', 'LOOKING FOR THIS?': 'The Principal', 'Who are YOU?': 'The Girl', 'DELETE THE BUGS': 'The Admin', 'I see you.': 'The Admin', 'YOU ARE A BUG.': 'The Admin', 'INTRUDER!': 'Security' };
+        const SOUND = /^(GULP|Grrr|BEEP|WOOF|RATTLE|Brrr|JUMP|\*|FWOOSH|ROOOAR|SNIFF|KERNEL|ACCESS|\.\.\.$)/;
         function movie(done, panels, theme) {
             buildThemedArena(theme);
             const ov = document.createElement('div'); ov.id = 'cutscene';
-            ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;cursor:pointer;font-family:Bangers,Impact,sans-serif;color:#fff;text-shadow:2px 2px 0 #000,0 0 8px #000;text-align:center';
-            ov.innerHTML = '<canvas style="width:100%;height:100%"></canvas><div style="position:absolute;left:5%;right:5%;top:11%;font-size:clamp(30px,7vw,64px);color:#ffe23a"></div><div style="position:absolute;left:5%;right:5%;bottom:10%;font-size:clamp(19px,3.5vw,30px)"></div><button class="pg-btn btn-green" style="position:absolute;right:16px;top:16px">SKIP ▶</button>';
-            document.body.appendChild(ov);
-            const [cv, shout, cap, btn] = ov.children, x = cv.getContext('2d'), cam = new THREE.PerspectiveCamera(46, 1, .3, 400);
+            ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;cursor:pointer;font-family:Bangers,Impact,sans-serif;color:#fff';
+            ov.innerHTML = '<canvas style="width:100%;height:100%;display:block"></canvas><div style="position:absolute;font-size:clamp(30px,6vw,60px);color:#ffe23a;text-shadow:3px 3px 0 #000,0 0 10px #000;white-space:nowrap"></div><div style="position:absolute;left:0;right:0;bottom:4%;text-align:center;padding:0 16px"><span style="display:inline-block;max-width:760px;background:rgba(8,8,14,.82);border-radius:10px;padding:10px 20px;font:600 clamp(16px,2.6vw,24px)/1.35 system-ui,sans-serif"><b style="display:block;color:#ffd740;font-size:.7em;letter-spacing:2px"></b><span></span></span></div><button style="position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);font:16px Bangers,Impact,sans-serif;padding:8px 16px;cursor:pointer">SKIP</button>';
+            const [cv, word, sub, btn] = ov.children, x = cv.getContext('2d'), cam = new THREE.PerspectiveCamera(42, 1, .2, 400);
+            const who = sub.querySelector('b'), line = sub.querySelector('b + span');
+
             if (theme === 'hospital') {
                 scene.updateMatrixWorld(true);
                 const all = [], solid = [], q = new THREE.Box3(), room = new THREE.Box3(), spots = [];
@@ -11927,103 +11993,407 @@
                 const found = spots.sort((m, n) => m.score - n.score).find(inside);
                 SPOT.hospital = found ? [found.x, found.z] : [0, -9];
             }
-            const [ox, oz, oy = 0] = SPOT[theme] || [0, 0], stage = new THREE.Group(); scene.add(stage);
-            for (const [c, i, lx] of [['#ffc27a', .45, 5], ['#5a8bff', .4, -6]]) { const l = new THREE.PointLight(c, i, 24); l.position.set(ox + lx, oy + 5, oz + 11); stage.add(l); }
+            let [ox, oz, oy = 0] = SPOT[theme] || [0, 0];
+            // find an open patch: flat floor under the actors and nothing between them and the cameras
+            if (theme !== 'hospital' && theme !== 'bridge') {
+                scene.updateMatrixWorld(true);
+                const solid = []; scene.traverse(o => { if (o.isMesh && o.visible) solid.push(o); });
+                const ray = new THREE.Raycaster(), a = new THREE.Vector3(), b = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
+                const score = (cx, cz, stop) => {
+                    let bad = 0;
+                    for (const dx of [-2, 0, 2]) for (const dz of [-2.4, -.6, 1]) {
+                        a.set(cx + dx, oy + 2.5, cz + dz); ray.set(a, down); ray.near = 0; ray.far = 4;
+                        const floor = ray.intersectObjects(solid, false)[0];
+                        if (!floor || Math.abs(floor.point.y - oy) > .45) bad += 3;
+                        a.y = oy + 1;
+                        for (const [ex, ez] of [[-3.2, 4.2], [0, 5.5], [3.2, 4.2]]) {
+                            b.set(cx + ex, oy + 1.7, cz + ez).sub(a); const len = b.length(); ray.set(a, b.normalize()); ray.far = len + .4;
+                            if (ray.intersectObjects(solid, false).length) bad++;
+                        }
+                        if (bad >= stop) return bad;
+                    }
+                    return bad;
+                };
+                const spots = []; for (let x = -15; x <= 15; x += 3) for (let z = -15; z <= 15; z += 3) spots.push([x, z]);
+                spots.sort((m, n) => Math.hypot(m[0], m[1]) - Math.hypot(n[0], n[1]));
+                let best = Infinity, pick = [0, 0];
+                for (const [x, z] of spots) { const v = score(ox + x, oz + 7 + z, best); if (v < best) { best = v; pick = [x, z]; if (!v) break; } }
+                ox += pick[0]; oz += pick[1];
+            }
+            const S = .58, pivot = new THREE.Vector3(ox, oy, oz + 7), W3 = v => v.clone().sub(pivot).multiplyScalar(S).add(pivot);
+            const V = (a, b, c) => new THREE.Vector3(a, b, c), C = V(ox, oy, oz + 7);
+            scene.updateMatrixWorld(true);
+            const walls = []; scene.traverse(o => { if (o.isMesh && o.visible) walls.push(o); });
+            const stage = new THREE.Group(); stage.scale.setScalar(S); stage.position.copy(pivot).multiplyScalar(1 - S); scene.add(stage);
+            const local = w => w.clone().sub(stage.position).divideScalar(S);
+            const ink = new THREE.MeshBasicMaterial({ color: '#0c0a12', side: THREE.BackSide });
+            const outline = root => { const list = []; root.traverse(o => { if (o.isMesh && o.geometry.type === 'BoxGeometry' && !o.userData.ink && !o.material.transparent) list.push(o); });
+                for (const o of list) { const p = o.geometry.parameters, m = new THREE.Mesh(o.geometry, ink); m.userData.ink = true; m.scale.set(1 + .07 / p.width, 1 + .07 / p.height, 1 + .07 / p.depth); o.add(m); } };
+
+            const LIVE = ['h', 'girl', 'z', 'dog'], PROPS = ['paper', 'collar', 'cage', 'core', 'crown', 'portal', 'tall', 'ball', 'dragon', 'van', 'fire', 'sandwich'];
+            const bridge = theme === 'bridge';
             const shots = panels.map((pn, n) => {
-                const g = new THREE.Group(); stage.add(g); g.visible = false;
-                const seed = [...pn.cap].reduce((n, c) => n + c.charCodeAt(0), 0);
+                const g = new THREE.Group(); stage.add(g);
+                const speech = pn.sfx && !SOUND.test(pn.sfx) && pn.sfx !== '?' ? pn.sfx : '';
                 const actors = pn.items.map(raw => {
-                    const opt = raw[4] && !Array.isArray(raw[4]) ? { ...raw[4], back: false } : raw[4], item = [raw[0], raw[1], raw[2], raw[3], opt];
-                    const other = pn.items.find(q => q !== raw && q[0] !== raw[0] && q[1] !== undefined); const root = new THREE.Group(); g.add(root); auto({ items: [item], wide: !n, bare: true }, theme).set(root);
-                    const who = root.children[0]?.children[0];
-                    if (who && other && (raw[0] === 'h' || raw[0] === 'girl')) who.rotation.y = Math.sign(other[1] - raw[1]) * .6;
-                    if (who && raw[0] === 'paper') who.scale.multiplyScalar(.75);
-                    return { t: item[0], holder: root.children[0] }; });
-                const LIVE = ['h', 'girl', 'z', 'dog'], hasHero = pn.items.some(q => q[0] === 'h');
-                pn.items.forEach((it, j) => {
-                    const who = actors[j].holder?.children[0]; if (!who || !LIVE.includes(it[0])) return;
-                    const others = pn.items.filter(q => q !== it && q[1] !== undefined && q[0] !== 'fog');
-                    const aim = others.find(q => it[0] === 'z' && hasHero ? q[0] === 'h' : it[0] === 'dog' ? q[0] === 'dig' : q[0] !== it[0]) || others[0];
-                    const side = aim ? Math.sign(aim[1] - it[1]) || 1 : (n % 2 ? -1 : 1);
-                    who.rotation.order = 'YXZ'; who.rotation.y = side * (aim ? 1.15 : .75);
-                });
-                const bounds = new THREE.Box3().setFromObject(g), mid = (bounds.min.x + bounds.max.x) / 2 - ox, span = Math.min(11, Math.max(3.5, bounds.max.x - bounds.min.x));
-                const dig = pn.items.some(q => q[0] === 'dig');
-                return { pn, g, actors, seed, mid, span, dig, dur: Math.max(4.4, 1.8 + pn.cap.length * .06) };
+                    const opt = raw[4] && !Array.isArray(raw[4]) ? { ...raw[4], back: false } : raw[4];
+                    const root = new THREE.Group(); g.add(root); auto({ items: [[raw[0], raw[1], raw[2], raw[3], opt]], bare: true }, theme).set(root);
+                    const holder = root.children[0], obj = holder && holder.children[0];
+                    return obj ? { t: raw[0], skin: !!(opt && opt.skin), holder, obj } : null;
+                }).filter(Boolean);
+                outline(g);
+                const hero = actors.find(a => a.t === 'h' && !a.skin), live = actors.filter(a => a !== hero && LIVE.includes(a.t));
+                const prop = PROPS.map(p => actors.find(a => a.t === p)).find(q => q && !(q.t === 'crown' && live.length));
+                const villain = SPEAKER[pn.sfx] && live.find(a => a.t !== 'dog');
+                const subject = villain || (prop && !(prop.t === 'van' && live.length) ? prop : live[0] || prop) || hero || actors[0];
+
+                stage.updateMatrixWorld(true);
+                const centre = a => local(new THREE.Box3().setFromObject(a.holder).getCenter(new THREE.Vector3()));
+                const move = (a, px, pz) => { if (!a) return; const c = centre(a); a.holder.position.x += C.x + px - c.x; a.holder.position.z += C.z + pz - c.z; };
+                if (!bridge) {
+                    const others = actors.filter(a => a !== hero && (LIVE.includes(a.t) || (PROPS.includes(a.t) && !(a.t === 'crown' && live.length))));
+                    if (subject && others.includes(subject)) { others.splice(others.indexOf(subject), 1); others.unshift(subject); }
+                    const spots = hero ? [[-1.3, -.8], [.3, -2.9], [-3, -2.4], [1.3, -4], [-1.8, -4.4]] : [[0, .5], [-2.1, -1.1], [2.2, -.8], [-1, -2.8], [1.3, -3]];
+                    others.forEach((a, i) => { const [px, pz] = spots[i % spots.length]; move(a, px, a.t === 'tall' || a.t === 'van' || a.t === 'dragon' ? pz - 2.2 : pz); });
+                    move(hero, others.length ? 1.7 : 0, others.length ? 1.8 : 0);
+                    const king = live.find(a => a.t === 'z'), crown = actors.find(a => a.t === 'crown');
+                    if (king && crown) { const c = centre(king); move(crown, c.x - C.x, c.z - C.z); }
+                    for (const a of actors) {
+                        if (a.t === 'bars') a.holder.position.z -= 6.2; else if (a.t === 'fog') move(a, -.5, -4);
+                        else if (a.t === 'grave') move(a, -2.6, -3); else if (a.t === 'trunk') move(a, -3.2, -1.5);
+                        else if (a.t === 'gap') move(a, -1, 0); else if (a.t === 'paws') move(a, -.9, .4);
+                    }
+                }
+                const look = a => (a === hero ? subject : hero) || null;
+                for (const a of actors) {
+                    if (!LIVE.includes(a.t)) continue;
+                    a.obj.rotation.order = 'YXZ';
+                    const to = look(a) && look(a) !== a ? centre(look(a)) : C.clone().add(V(0, 0, 6)), from = centre(a);
+                    a.obj.rotation.y = Math.atan2(to.x - from.x, to.z - from.z) * (hero ? 1 : .35);
+                    a.base = { p: a.obj.position.clone(), r: a.obj.rotation.y };
+                    a.reach = look(a) && look(a) !== a ? Math.max(0, from.distanceTo(to) - 3) : 1.5;
+                }
+                g.visible = false;
+                const type = bridge ? 'bridge' : n === 0 && panels.length > 1 ? 'wide'
+                    : prop && subject === prop && (prop.t === 'paper' || prop.t === 'collar') ? 'insert'
+                        : hero && subject !== hero ? (n % 2 && !['tall', 'dragon', 'fire', 'portal'].includes(subject?.t) ? 'ots' : 'two') : (villain || (speech || pn.sfx) && LIVE.includes(subject?.t)) && (hero || live.length < 2) ? 'close' : 'two';
+                return { pn, g, actors, hero, subject, prop, speech, type, dur: Math.max(4.4, 2.4 + (pn.cap.length + (speech.length || 0)) * .06) };
             });
-            let ac; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-            const blip = loud => { if (!ac || ac.state !== 'running') return; const o = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime; o.type = loud ? 'sawtooth' : 'square'; o.frequency.setValueAtTime(loud ? 220 : 520, n); o.frequency.exponentialRampToValueAtTime(loud ? 60 : 260, n + .4); v.gain.setValueAtTime(.1, n); v.gain.exponentialRampToValueAtTime(.001, n + .4); o.connect(v).connect(ac.destination); o.start(n); o.stop(n + .4); };
-            let k = 0, start = 0, over = false, said = false;
-            const S = .58, pivot = new THREE.Vector3(ox, oy, oz + 7); // characters were nearly twice the map's scale
-            stage.scale.setScalar(S); stage.position.copy(pivot).multiplyScalar(1 - S);
-            const finish = () => { if (over) return; over = true; scene.remove(stage); ov.remove(); if (ac) ac.close(); done(); };
-            const next = () => { if (k >= shots.length - 1) return finish(); k++; start = 0; said = false; };
+
+            // camera for a shot, in actor space; swings round the subject if a wall is in the way
+            const ray = new THREE.Raycaster();
+            const frame3 = s => {
+                stage.updateMatrixWorld(true);
+                const box3 = a => new THREE.Box3().setFromObject(a.holder);
+                const mid = a => local(box3(a).getCenter(new THREE.Vector3()));
+                const headOf = a => { const h = a.obj.getObjectByName('head'); return h ? local(h.getWorldPosition(new THREE.Vector3())) : mid(a); };
+                const { type, hero, subject } = s;
+                let eye, at;
+                if (!subject) { at = C.clone().add(V(0, 1.8, 0)); eye = at.clone().add(V(3, 1, 8)); }
+                else if (type === 'insert') { at = mid(subject); eye = at.clone().add(V(.9, .3, 4.6)); }
+                else if (type === 'ots') { const H = headOf(hero), T = headOf(subject), d = T.clone().sub(H).setY(0).normalize(), side = V(-d.z, 0, d.x);
+                    if (side.z < 0) side.negate(); at = H.clone().lerp(T, .75); eye = H.clone().addScaledVector(d, -3.8).addScaledVector(side, 2.7).add(V(0, 1, 0)); }
+                else if (type === 'close') { at = headOf(subject); const r = subject.obj.rotation.y + .35; eye = at.clone().add(V(Math.sin(r) * 3.8, subject.t === 'z' ? -.5 : .25, Math.cos(r) * 3.8)); }
+                else {
+                    const all = new THREE.Box3(); for (const a of s.actors) if (LIVE.includes(a.t) || PROPS.includes(a.t)) all.union(box3(a));
+                    const c = local(all.getCenter(new THREE.Vector3())), size = all.getSize(new THREE.Vector3()).divideScalar(S);
+                    const d = Math.min(11, Math.max(type === 'wide' ? 8 : 6, size.x * 1.05 + 3, size.y * 1.5)), yaw = type === 'wide' ? -.45 : hero && subject !== hero ? -.12 : .5;
+                    at = V(c.x, Math.max(oy + 1.5, Math.min(oy + 2.8, c.y)), c.z); eye = at.clone().add(V(Math.sin(yaw) * d, type === 'wide' ? 1.6 : .5, Math.cos(yaw) * d));
+                }
+                // try many angles and distances; never move in close to dodge a wall
+                const offset = eye.clone().sub(at), UP = V(0, 1, 0);
+                const cast = s.actors.filter(a => LIVE.includes(a.t) || (PROPS.includes(a.t) && a.t !== 'crown'));
+                const moments = [.15, s.dur * .5, s.dur].map(t => {
+                    perform(s, t); stage.updateMatrixWorld(true);
+                    return { t, list: cast.map(a => {
+                        const w = box3(a), lo = local(w.min), hi = local(w.max), box = new THREE.Box3(lo, hi);
+                        const face = a.obj.getObjectByName('head') ? headOf(a) : mid(a);
+                        return { a, box, face, chest: mid(a) };
+                    }) };
+                });
+                const probe = new THREE.PerspectiveCamera(), sight = new THREE.Ray(), spot = new THREE.Vector3();
+                const aspect = (renderer.domElement.width / renderer.domElement.height) || 16 / 9;
+                probe.fov = theme === 'hospital' ? 66 : aspect < 1 ? 62 : 42; probe.aspect = aspect; probe.updateProjectionMatrix();
+                const judge = (p, limit) => {
+                    let bad = 0;
+                    for (const m of moments) {
+                        const e = p.clone().sub(at).multiplyScalar(Math.max(1, 1.1 / aspect) * (1 - .09 * ease(m.t / s.dur))).add(at);
+                        if (theme === 'hospital') { e.x = ox + Math.max(-3, Math.min(3, e.x - ox)); e.y = Math.min(3, e.y); e.z = Math.min(oz + 13, e.z); }
+                        probe.position.copy(e); probe.lookAt(at); probe.updateMatrixWorld(true);
+                        for (const q of m.list) {
+                            const near = q.box.distanceToPoint(e); if (near < 2.2) bad += 100 * (2.2 - near) + 40;
+                            if (q.a.base && (q.a === subject || q.a === hero)) {   // prefer faces to backs
+                                const r = q.a.base.r, dx = e.x - q.face.x, dz = e.z - q.face.z, front = (Math.sin(r) * dx + Math.cos(r) * dz) / (Math.hypot(dx, dz) || 1);
+                                if (front < .1) bad += (q.a === subject ? 12 : 4) * (.1 - front);
+                            }
+                            const main = q.a === subject, needed = main || (q.a === hero && type !== 'close') || (LIVE.includes(q.a.t) && (type === 'two' || type === 'wide'));
+                            if (!needed) continue;
+                            for (const [point, weight] of [[q.face, main ? 30 : 18], [q.chest, main ? 12 : 7]]) {
+                                const reach = e.distanceTo(point); sight.origin.copy(e); sight.direction.copy(point).sub(e).normalize();
+                                if (m.list.some(o => o !== q && !(o.a.t === 'cage' || q.a.t === 'cage') && sight.intersectBox(o.box, spot) && spot.distanceTo(e) < reach - .6)) bad += weight;
+                            }
+                            spot.copy(q.face).project(probe);
+                            if (spot.z > 1 || Math.abs(spot.x) > .86 || spot.y > .86 || spot.y < -.55) bad += main ? 30 : 12;
+                        }
+                        if (bad >= limit) return bad;
+                    }
+                    const from = W3(at), dir = W3(p).sub(from), len = dir.length();
+                    ray.set(from, dir.normalize()); ray.near = .4; ray.far = len + .3;
+                    return bad + (ray.intersectObjects(walls, false).length ? 80 : 0);
+                };
+                let best = null;
+                for (const turn of [0, .35, -.35, .7, -.7, 1.1, -1.1, 1.6, -1.6]) for (const far of [1, 1.25, 1.55]) for (const lift of [0, 1.1, 2.4]) {
+                    const p = at.clone().add(offset.clone().applyAxisAngle(UP, turn).multiplyScalar(far)); p.y += lift;
+                    const cost = Math.abs(turn) * 4 + (far - 1) * 16 + lift * 3;
+                    if (best && cost >= best.score) continue;
+                    const score = cost + judge(p, best ? best.score - cost : Infinity);
+                    if (!best || score < best.score) best = { p, score };
+                }
+                ov.dataset.score = Math.round(best.score);
+                return [best.p, at];
+            };
+
+            const bgc = scene.background, dark0 = bgc && bgc.isColor && bgc.r * .3 + bgc.g * .6 + bgc.b * .1 < .18;
+            const dimmed = []; scene.traverse(o => { if (o.isLight) { dimmed.push([o, o.intensity]); o.intensity *= dark0 ? 1 : .55; } });
+            const aim = new THREE.Object3D(); aim.position.copy(C).add(V(0, 1, 0)); stage.add(aim);
+            const sun = (c, i, px, py, pz) => { const l = new THREE.DirectionalLight(c, i); l.position.copy(C).add(V(px, py, pz)); l.target = aim; stage.add(l); };
+            sun('#ffd2a0', dark0 ? 1.15 : .65, 7, 8, 9); if (dark0) sun('#8090c0', .5, 0, 4, 14); sun('#6fb4ff', 1, -8, 7, -11); sun('#9fd0ff', .45, 9, 3, -7);
+            const bg0 = scene.background, fg0 = scene.fog, night = new THREE.Color('#1b2450');
+            const sky = (bg0 && bg0.isColor ? bg0.clone() : new THREE.Color('#5a78b0')).lerp(night, dark0 ? 0 : .4);
+            const haze = fg0 ? fg0.clone() : null; if (haze) haze.color.lerp(night, dark0 ? 0 : .4);
+
+            document.body.appendChild(ov);
+            let ac; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
+            const blip = loud => { if (!ac || ac.state !== 'running') return; const o = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime; o.type = loud ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(loud ? 260 : 520, n); o.frequency.exponentialRampToValueAtTime(loud ? 80 : 340, n + .22); v.gain.setValueAtTime(.12 * (typeof Settings === 'object' ? Settings.sfx / 100 : 1) + .0001, n); v.gain.exponentialRampToValueAtTime(.001, n + .24); o.connect(v).connect(ac.destination); o.start(n); o.stop(n + .25); };
+
+            const cl = v => Math.min(1, Math.max(0, v)), ease = v => { v = cl(v); return v * v * (3 - 2 * v); }, bump = (t, a, d) => Math.sin(cl((t - a) / d) * Math.PI);
+            // one clear action per shot; everyone else breathes and watches
+            const perform = (s, t) => {
+                const { pn, hero, subject, speech } = s, say = s.dur * .42, cue = speech ? say : .9;
+                const loud = /!/.test(pn.sfx || ''), run = /RUN|HIDE|Move|Hide/i.test(pn.sfx || ''), no = /NO|Nooo/.test(pn.sfx || '');
+                const talker = SPEAKER[pn.sfx] ? subject : hero || subject;
+                s.actors.forEach((a, i) => {
+                    const o = a.obj, part = n => o.getObjectByName(n);
+                    if (LIVE.includes(a.t) && a.base) {
+                        const b = a.base; o.position.copy(b.p); o.rotation.set(0, b.r, 0);
+                        const L = part('legL'), R = part('legR'), A = part('armL'), B = part('armR'), H = part('head');
+                        const act = bump(t, cue, .9), breathe = Math.sin(t * 2 + i) * .03;
+                        if (a.t === 'dog') {
+                            part('tail') && (part('tail').rotation.z = Math.sin(t * 12 + i) * .6);
+                            if (/WOOF/.test(pn.sfx || '')) o.position.y += bump(t, .9, .35) * .6 + bump(t, 1.35, .35) * .45;
+                        } else if (a.t === 'z' && /waved/.test(pn.cap)) {
+                            const up = ease((t - 1) / .5); if (B) { B.rotation.set(-2.7 * up, 0, Math.sin(t * 7) * .45 * up); A.rotation.x = -.15; } if (H) H.rotation.z = .3 * up;
+                        } else if (a.t === 'z' && !SPEAKER[pn.sfx]) {
+                            const step = Math.sin(t * (2.4 + i % 3 * .4) + i * 2), go = Math.min(a.reach, Math.min(t, s.dur) * (s.type === 'close' ? .06 : .14) + (a === subject && loud ? ease((t - cue) / .25) * .35 : 0));;
+                            o.position.x += Math.sin(b.r) * go; o.position.z += Math.cos(b.r) * go; o.rotation.z = step * .09;
+                            if (L) { L.rotation.x = step * .45; R.rotation.x = -step * .12; }
+                            if (A) { A.rotation.x = -1.45 + step * .12 - act * .4; B.rotation.x = [-.5, -1.3, -.2][i % 3] - act * .5; }
+                            if (H) H.rotation.z = [.35, -.25, .2][i % 3];
+                        } else {
+                            if (A) { A.rotation.x = breathe; B.rotation.x = -breathe; }
+                            if (L) { L.rotation.x = 0; R.rotation.x = 0; }
+                            if (H) H.rotation.set(0, 0, 0);
+                            if (s.type === 'wide' && a === hero) { const walk = 1 - ease((t - 1.2) / .5); o.position.x += Math.sin(b.r + Math.PI) * (1 - ease(t / 1.7)) * 2.6; o.position.z += Math.cos(b.r + Math.PI) * (1 - ease(t / 1.7)) * 2.6; if (L) { L.rotation.x = Math.sin(t * 8) * .65 * walk; R.rotation.x = -L.rotation.x; } }
+                            if (a === talker && speech && H) { H.rotation.x = Math.sin(t * 9) * .08 * cl(t - say) * cl(say + 1.6 - t); if (A) { A.rotation.x += -act * (loud ? 2 : .8); B.rotation.x += -act * (loud ? 2 : .2); } o.rotation.x = -act * .08; }
+                            else if (a === hero && H) H.rotation.y = bump(t, .5, 1.4) * .35;
+                            if (a === hero && run) { const k = ease((t - cue - .5) / 1.4); o.position.z += k * 2.5; if (L && k > 0 && k < 1) { L.rotation.x = Math.sin(t * 14) * .8; R.rotation.x = -L.rotation.x; } }
+                            if (a === hero && no) { o.position.y += act * .5; }
+                        }
+                    }
+                    const h = a.holder;
+                    if (a.y0 === undefined) a.y0 = h.position.y;
+                    if (a.t === 'fog') h.children.forEach((c, j) => { if (c.userData.fog) c.position.y = c.scale.y * .5 + Math.sin(t * 2 + j) * .25; });
+                    else if (a.t === 'dragon') { a.base = a.base || h.position.y; h.position.y = a.base + .5 + Math.sin(t * 3) * .3; o.children.forEach(p => { if (p.name.startsWith('wing')) p.rotation.z = Math.sin(t * 7) * .5 * (p.position.x < 0 ? -1 : 1); }); }
+                    else if (a.t === 'tall') h.position.y = a.y0 - 5 * (1 - ease(t / 2.4));
+                    else if (a.t === 'portal') { o.rotation.z = t * 2.5; o.scale.setScalar(ease(t / .9) * (1 + Math.sin(t * 6) * .05)); }
+                    else if (a.t === 'core' || a.t === 'fire') { o.rotation.y = t * 3; o.scale.setScalar(1 + Math.sin(t * 7) * .12); }
+                    else if (['paper', 'collar', 'ball', 'sandwich'].includes(a.t)) h.position.y = a.y0 + (1 - ease(t / .9)) * 2.5 + Math.sin(t * 2.2) * .06;
+                });
+                if (!bridge) return;
+                // the van and the two jumps over the gap
+                const van = s.actors.find(a => a.t === 'van'), man = s.actors.find(a => a.t === 'h');
+                if (van) { const h = van.holder, a = van.obj; a.rotation.y = Math.PI;
+                    if (pn.cap.includes('leapt')) { const run = cl((t - .3) / 1.3), u = cl((t - 1.6) / 1.6); h.position.x = 4 + run * run * 9 + u * 26 - a.position.x; h.position.y = 36 * u * (1 - u); a.rotation.z = u > 0 && u < 1 ? -(1 - 2 * u) * .35 : 0; }
+                    else if (pn.cap.includes('jumped')) h.position.x = 3 + Math.max(0, t - 1) * 2.2;
+                    else h.position.x = -(1 - ease(t / 1.6)) * 14; }
+                if (man) { if (pn.cap.includes('jumped')) { const u = cl((t - 1.3) / 1.1); man.holder.position.x = u * 3.5; man.holder.position.y = Math.sin(u * Math.PI) * 2.2; man.obj.rotation.x = u * .5; }
+                    if (pn.cap.includes('leapt')) man.holder.position.x = ease((t - .3) / 1.8) * 10; }
+            };
+
+            let k = 0, start = 0, over = false, sounded = false, view = null;
+            const finish = () => { if (over) return; over = true; scene.remove(stage); dimmed.forEach(([l, i]) => l.intensity = i); ov.remove(); if (ac) ac.close(); done(); };
+            const next = () => { if (k >= shots.length - 1) return finish(); k++; start = 0; sounded = false; view = null; };
             btn.onclick = e => { e.stopPropagation(); finish(); };
             ov.onclick = next;
-            const ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
             const frame = now => {
                 if (over) return;
                 start = start || now; let t = (now - start) / 1000;
-                if (t > shots[k].dur) { if (k < shots.length - 1) { next(); start = now; t = 0; } else btn.textContent = 'CLICK TO PLAY ▶'; }
-                const { pn, g, actors, dur } = shots[k], loud = /!/.test(pn.sfx || ''), inn = ease(t / 1.1);
-                shots.forEach((s, i) => s.g.visible = i === k);
-                actors.forEach(({ t: type, holder }, i) => {
-                    if (!holder) return;
-                    const a = holder.children[0]; if (!a) return;
-                    const w = t * 6 + i * 2;
-                    if (['h', 'girl', 'z', 'dog'].includes(type)) if (shots[k].dig && type === 'dog') { a.rotation.x = .32 + Math.sin(t * 7) * .05; a.children.filter(c => c.name === 'paw').forEach((l, n) => l.rotation.x = n % 2 ? Math.sin(t * 18 + n) * .9 - .5 : 0); const tl = a.getObjectByName('tail'); if (tl) tl.rotation.z = Math.sin(t * 16) * .7; }
-                    else act(a, type, t, i, loud, shots[k].seed + (type === 'z' ? 0 : i));
-                    if (type === 'fog') holder.children.forEach((b, j) => { if (b.userData.fog) b.position.y = b.scale.y * .5 + Math.sin(t * 2 + j) * .25; });
-                    else if (type === 'dragon') { holder.position.y = .5 + Math.sin(t * 3) * .35; a.children.forEach(p => { if (p.name.startsWith('wing')) p.rotation.z = Math.sin(t * 9) * .5 * (p.name === 'wing1' ? 1 : -1); }); }
-                    else if (type === 'van') {
-                        if (theme !== 'bridge') { holder.position.x = (1 - ease(t / 1.8)) * 9; return; }
-                        a.rotation.y = Math.PI; // nose toward the gap
-                        if (pn.cap.includes('leapt')) {
-                            // local units: deck edge is about 13 ahead, the far side about 37
-                            const run = Math.min(1, Math.max(0, (t - .3) / 1.3)), u = Math.min(1, Math.max(0, (t - 1.6) / 1.6));
-                            holder.position.x = 4 + run * run * 9 + u * 26 - a.position.x; holder.position.y = 36 * u * (1 - u);
-                            a.rotation.z = u > 0 && u < 1 ? -(1 - 2 * u) * .35 : 0;
-                        } else if (pn.cap.includes('jumped')) holder.position.x = 3 + Math.max(0, t - 1) * 2.2;
-                        else holder.position.x = -(1 - ease(t / 1.6)) * 14;
-                    }
-                    else if (type === 'tall') holder.position.y = -5 * (1 - ease(t / 2.2));
-                    else if (type === 'portal') { a.rotation.z = t * 3; a.scale.setScalar(inn * (1 + Math.sin(t * 6) * .05)); }
-                    else if (type === 'core' || type === 'fire') { a.rotation.y = t * 4; a.scale.setScalar(1 + Math.sin(t * 9) * .15); }
-                    else if (['paper', 'collar', 'ball', 'crown', 'cage', 'sandwich'].includes(type)) { holder.position.y = (1 - inn) * 4 + Math.sin(t * 2.5) * .08; }
-                });
-                const man = actors.find(o => o.t === 'h')?.holder;
-                if (theme === 'bridge' && man) {
-                    if (pn.cap.includes('jumped')) { const u = Math.min(1, Math.max(0, (t - 1.3) / 1.1)); man.position.x = u * 3.5; man.position.y = Math.sin(u * Math.PI) * 2.2; man.children[0].rotation.x = Math.sin(u * Math.PI) * .7; }
-                    if (pn.cap.includes('leapt')) man.position.x = ease((t - .3) / 1.8) * 10;
-                }
-                if (!said && t > .5) { said = true; if (pn.sfx) blip(loud); }
-                shout.textContent = said ? pn.sfx || '' : '';
-                shout.style.transform = `scale(${1 + Math.max(0, .9 - t) * 1.5}) rotate(-3deg)`;
-                cap.textContent = pn.cap.slice(0, Math.floor(t * 40));
-                const p = t / dur, shake = loud && t > .5 && t < 1 ? Math.sin(t * 70) * .1 : 0;
-                const { mid, span, dig } = shots[k], e = ease(p), mv = (shots[k].seed + k) % 3;
-                if (pn.items[0][0] === 'bed') { cam.position.set(-3 + p, 3.6, 12.5 - p * 1.2); cam.lookAt(0, 1.6, 7); }
-                else {
-                    const aspect = renderer.domElement.width / renderer.domElement.height, fit = Math.max(6.5, (span / 2 + 1) / (.42 * aspect));
-                    const yaw = (dig ? -.75 : (k % 2 ? .42 : -.42)) * (1 - e * .25), d = fit * (1.12 - e * .12);
-                    const hgt = dig ? 2.6 : [1.5, 3, 4.6][mv];
-                    cam.position.set(ox + mid + Math.sin(yaw) * d + shake, oy + hgt + shake, oz + 7 + Math.cos(yaw) * d); cam.lookAt(ox + mid, oy + (dig ? 1 : 2), oz + 7);
-                }
-                cam.up.set(0, 1, 0);
-                if (theme === 'hospital') { cam.position.x = ox + Math.max(-3, Math.min(3, cam.position.x - ox)); cam.position.y = Math.min(3, cam.position.y); cam.position.z = Math.min(oz + 13, cam.position.z); cam.up.set(0, 1, 0); cam.lookAt(ox, 2, oz + 7); }
+                if (t > shots[k].dur) { if (k < shots.length - 1) { next(); start = now; t = 0; } else btn.textContent = 'PLAY ▶'; }
+                const s = shots[k], { pn, speech } = s, loud = /!/.test(pn.sfx || '');
+                shots.forEach((q, i) => q.g.visible = i === k);
+                if (!view) { perform(s, bridge ? 1.6 : 2); view = frame3(s); }   // frame on where people end up
+                perform(s, t);
+                if (!sounded && pn.sfx && t > (speech ? s.dur * .42 : .8)) { sounded = true; blip(loud); }
+
                 const c = renderer.domElement; cv.width = c.width; cv.height = c.height;
-                cam.aspect = c.width / c.height; cam.fov = theme === 'hospital' || cam.aspect < 1 ? 72 : 46; cam.updateProjectionMatrix();
-                const hidden = [], bb = new THREE.Box3(), bg = scene.background, fg = scene.fog;
-                scene.updateMatrixWorld();
-                for (const o of scene.children) if (o !== stage && o.visible && (o.isCamera || o.isPoints || (o.isGroup && (o.children.length <= 3 || bb.setFromObject(o).min.y > 14)))) { hidden.push(o); o.visible = false; }
-                scene.background = new THREE.Color('#12414a'); scene.fog = new THREE.Fog('#1b5257', 18, 90);
-                if (theme === 'bridge' && pn.cap.includes('leapt')) { cam.position.set(ox + 13, oy + 8, oz + 7 + 34 * Math.max(1, 1.6 / cam.aspect)); cam.lookAt(ox + 17, oy + 3, oz + 6); }
-                cam.position.sub(pivot).multiplyScalar(S).add(pivot);
+                cam.aspect = c.width / c.height; cam.fov = theme === 'hospital' ? 66 : cam.aspect < 1 ? 62 : 42; cam.updateProjectionMatrix();
+                const at = view[1].clone(), eye = view[0].clone().sub(at).multiplyScalar(Math.max(1, 1.1 / cam.aspect) * (1 - .09 * ease(t / s.dur))).add(at);
+                if (bridge) {
+                    if (pn.cap.includes('leapt')) { eye.set(ox + 13, oy + 8, oz + 7 + 34 * Math.max(1, 1.6 / cam.aspect)); at.set(ox + 17, oy + 3, oz + 6); }
+                    else { eye.set(ox + (k % 2 ? 4 : -4), oy + 2.6, oz + 7 + 10 * Math.max(1, 1.1 / cam.aspect)); at.set(ox, oy + 2, oz + 6); }
+                }
+                if (theme === 'hospital') { eye.x = ox + Math.max(-3, Math.min(3, eye.x - ox)); eye.y = Math.min(3, eye.y); eye.z = Math.min(oz + 13, eye.z); }
+                const shake = loud && !speech && t > .8 && t < 1.2 ? Math.sin(t * 60) * .07 : 0;
+                cam.position.copy(W3(eye)); cam.position.y += shake; cam.lookAt(W3(at));
+                const hidden = []; for (const o of scene.children) if (o !== stage && o.visible && (o.isCamera || (o.isGroup && o.children.length <= 3))) { hidden.push(o); o.visible = false; }
+                scene.background = sky; if (haze) scene.fog = haze;
                 renderer.render(scene, cam); x.drawImage(c, 0, 0);
-                scene.background = bg; scene.fog = fg; hidden.forEach(o => o.visible = true);
-                const W = c.width, H = c.height;
-                x.fillStyle = `rgba(0,0,0,${Math.max(0, 1 - t / .3, k < shots.length - 1 ? 1 - (dur - t) / .3 : 0)})`; x.fillRect(0, 0, W, H);
-                x.fillStyle = '#000'; x.fillRect(0, 0, W, H * .08); x.fillRect(0, H * .92, W, H * .08);
+                scene.background = bg0; scene.fog = fg0; hidden.forEach(o => o.visible = true);
+                const dark = Math.max(k === 0 ? 1 - t / .5 : 0, k === shots.length - 1 ? 0 : 0);
+                if (dark > 0) { x.fillStyle = `rgba(0,0,0,${cl(dark)})`; x.fillRect(0, 0, c.width, c.height); }
+
+                const sound = pn.sfx && !speech;
+                word.textContent = sound && t > .8 && t < 2.4 ? pn.sfx : ''; word.style.left = k % 2 ? '62%' : '10%'; word.style.top = '18%';
+                const talking = speech && (!pn.cap || t > s.dur * .42);
+                who.textContent = talking ? (SPEAKER[speech] || 'Newbie').toUpperCase() : ''; line.textContent = talking ? speech : pn.cap;
+                sub.style.display = line.textContent ? '' : 'none';
+                requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
+        }
+        // 1-1 opening, staged shot by shot: depth, one subject per shot, one action at a time
+        function opening(done) {
+            buildThemedArena('farm');
+            const S = .58, pivot = new THREE.Vector3(0, 0, 7), W3 = v => v.clone().sub(pivot).multiplyScalar(S).add(pivot);
+            const stage = new THREE.Group(); stage.scale.setScalar(S); stage.position.copy(pivot).multiplyScalar(1 - S); scene.add(stage);
+            const room = new THREE.Group(), yard = new THREE.Group(); stage.add(room, yard);
+            const ink = new THREE.MeshBasicMaterial({ color: '#0c0a12', side: THREE.BackSide });
+            const outline = root => { const list = []; root.traverse(o => { if (o.isMesh && o.geometry.type === 'BoxGeometry' && !o.userData.ink) list.push(o); });
+                for (const o of list) { const p = o.geometry.parameters, m = new THREE.Mesh(o.geometry, ink); m.userData.ink = true; m.scale.set(1 + .07 / p.width, 1 + .07 / p.height, 1 + .07 / p.depth); o.add(m); } return root; };
+
+            auto({ items: [['bed']], bare: true }, 'farm').set(room);
+            const bedRoot = room.children[0], sleeper = bedRoot.children.find(o => o.isGroup);
+            const awake = newbie(); put(room, awake, -.4, 6.9, .35, 1.2); outline(awake);
+
+            const hero = newbie(); put(yard, hero, 0, 0); outline(hero);
+            const pup = dog(); put(yard, pup, 0, 0, 0, 1.2); outline(pup);
+            const gemMat = new THREE.MeshBasicMaterial({ color: '#3ae8ff' });
+            const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(.24, 0), gemMat), hole = new THREE.Group();
+            box(hole, 1.5, .16, 1.2, '#5a3a22', 0, .08, 0); yard.add(hole, gem);
+            const belly = box(pup, .36, .36, .1, 0, 0, .72, .57, gemMat);
+            const mist = new THREE.Group(); yard.add(mist); fog(mist, 0, 0, 4.5, 70);
+            const zeds = [[-1.8, -6], [.6, -7], [2.8, -5.5]].map(([x, z]) => { const q = person({ zombie: true, arms: true, mood: 'mad' }); put(yard, q, x, z, 0, 1.15); return outline(q); });
+            const rip = new THREE.Group(), ripMat = new THREE.MeshBasicMaterial({ color: '#b6ffb0', fog: false }); yard.add(rip);
+            [[0, 9.6, .5], [.5, 8.2, -.7], [-.1, 6.8, .6], [.4, 5.4, -.5]].forEach(([px, py, a]) => box(rip, .34, 2, .2, 0, px, py, -14, ripMat).rotation.z = a);
+            const paws = new THREE.Group(); yard.add(paws);
+            for (let i = 0; i < 9; i++) box(paws, .38, .06, .46, 0, (i % 2) * .6 + i * .12, .07, -i * .8, gemMat);
+
+            // evening grade over the farm's own sky, then warm key and cool rim light
+            const dimmed = []; scene.traverse(o => { if (o.isLight) { dimmed.push([o, o.intensity]); o.intensity *= .5; } });
+            const aim = new THREE.Object3D(); aim.position.set(0, 1, 7); stage.add(aim);
+            const sun = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); l.target = aim; stage.add(l); return l; };
+            sun('#ffd2a0', .65, 7, 8, 16); sun('#6fb4ff', 1.1, -8, 7, -4); sun('#9fd0ff', .5, 9, 3, 0);
+            const glow = new THREE.PointLight('#3ae8ff', 0, 7); yard.add(glow);
+            const bg0 = scene.background, fg0 = scene.fog, night = new THREE.Color('#1b2450');
+            const sky = (bg0 && bg0.isColor ? bg0.clone() : new THREE.Color('#5a78b0')).lerp(night, .55);
+            const haze = fg0 ? fg0.clone() : null; if (haze) haze.color.lerp(night, .55);
+
+            const ov = document.createElement('div'); ov.id = 'cutscene';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;cursor:pointer;font-family:Bangers,Impact,sans-serif;color:#fff';
+            ov.innerHTML = '<canvas style="width:100%;height:100%;display:block"></canvas><div style="position:absolute;font-size:clamp(30px,6vw,60px);color:#ffe23a;text-shadow:3px 3px 0 #000,0 0 10px #000;white-space:nowrap"></div><div style="position:absolute;left:0;right:0;bottom:4%;text-align:center;padding:0 16px"><span style="display:inline-block;max-width:760px;background:rgba(8,8,14,.82);border-radius:10px;padding:10px 20px;font:600 clamp(16px,2.6vw,24px)/1.35 system-ui,sans-serif"><b style="display:block;color:#ffd740;font-size:.7em;letter-spacing:2px"></b><span></span></span></div><button style="position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);font:16px Bangers,Impact,sans-serif;padding:8px 16px;cursor:pointer">SKIP</button>';
+            document.body.appendChild(ov);
+            const [cv, word, sub, btn] = ov.children, x = cv.getContext('2d'), cam = new THREE.PerspectiveCamera(42, 1, .2, 400);
+            const who = sub.querySelector('b'), line = sub.querySelector('b + span');
+
+            let ac; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
+            const beep = (type, a, b, dur, vol) => { if (!ac || ac.state !== 'running') return; const o = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime; o.type = type; o.frequency.setValueAtTime(a, n); o.frequency.exponentialRampToValueAtTime(b, n + dur); v.gain.setValueAtTime(vol * (typeof Settings === 'object' ? Settings.sfx / 100 : 1) + .0001, n); v.gain.exponentialRampToValueAtTime(.001, n + dur); o.connect(v).connect(ac.destination); o.start(n); o.stop(n + dur); };
+
+            const cl = v => Math.min(1, Math.max(0, v)), ease = v => { v = cl(v); return v * v * (3 - 2 * v); };
+            const ph = (t, a, d) => ease((t - a) / d);   // 0 to 1, starting at a, lasting d
+            const part = (a, n) => a.getObjectByName(n);
+            const dogHead = pup.children.find(c => c.isMesh && c.children.length > 3);
+            const at = (o, px, pz, ry = 0, py = 0) => { o.visible = true; o.position.set(px, py, pz); o.rotation.set(0, ry, 0); };
+            const face = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
+            const rest = a => { for (const n of ['legL', 'legR', 'armL', 'armR', 'head']) part(a, n)?.rotation.set(0, 0, 0); };
+            const V = (a, b, c) => new THREE.Vector3(a, b, c);
+            const headOf = o => { stage.updateMatrixWorld(true); const p = o.getWorldPosition(new THREE.Vector3()); return p.sub(stage.position).divideScalar(S); };
+
+            // each shot: length, who speaks, line, comic word, its spot, act(t), camera(t) -> [eye, target]
+            const SHOTS11 = [
+                { d: 4.6, cap: 'Rotten Acres farm. 4:15 AM.', set: 'room', word: 'zzZ', wp: [58, 30],
+                    act: t => { sleeper.visible = true; awake.visible = false; sleeper.position.y = 1.35 + Math.sin(t * 2) * .03; },
+                    cam: t => [V(1.6 - t * .25, 3.6, 13.6 - t * .5), V(-.3, 1.7, 7)] },
+                { d: 3.8, who: 'Newbie', cap: 'Huh? ...Biscuit?', set: 'room', word: 'WOOF!', wp: [68, 22], snd: [1.0, 'square', 520, 220, .16, .14],
+                    act: t => { const up = ph(t, 1.35, .3); sleeper.visible = up === 0; awake.visible = up > 0; awake.position.y = -.8 * (1 - up) + Math.sin(cl((t - 1.65) / .35) * Math.PI) * .12;
+                        rest(awake); part(awake, 'head').rotation.y = ph(t, 2.2, .5) * .7; part(awake, 'head').rotation.x = -.2 * up * (1 - ph(t, 2.2, .5)); },
+                    cam: t => { const h = t < 1.35 ? V(-.9, 1.5, 7) : V(-.4, 2.55, 7); return [h.clone().add(V(1.1, .35, 4.6 - t * .12)), h]; } },
+                { d: 4.6, fade: true, who: 'Newbie', cap: 'It is four in the morning. What are you digging?', set: 'yard',
+                    act: t => { at(pup, -1.2, 3, -.35); const dig = 1 - ph(t, 3.4, .5); pup.rotation.x = .3 * dig; pup.children.filter(c => c.name === 'paw').forEach((p, i) => p.rotation.x = i % 2 ? Math.sin(t * 14 + i * 1.6) * .8 * dig : 0);
+                        part(pup, 'tail').rotation.z = Math.sin(t * 9) * .6; at(hero, 2.3, -3 + ph(t, 0, 2.4) * 2, face([2.3, -1], [-1.3, 3])); rest(hero);
+                        const w = 1 - ph(t, 2, .4); part(hero, 'legL').rotation.x = Math.sin(t * 7) * .6 * w; part(hero, 'legR').rotation.x = -Math.sin(t * 7) * .6 * w; },
+                    cam: t => [V(-2.6 + t * .12, 1.5, 8.2 - t * .1), V(.2, 1.5, 1.5)] },
+                { d: 3.8, cap: 'Something under the dirt was glowing. She ate it.', set: 'yard', word: 'GULP!', wp: [64, 26], snd: [2.1, 'sine', 420, 90, .3, .25],
+                    act: t => { at(pup, -1, 3, .25); const lift = ph(t, .5, .8), gulp = ph(t, 2, .2); dogHead.rotation.x = .5 * (1 - lift) - Math.sin(cl((t - 1.8) / .5) * Math.PI) * .55;
+                        gem.visible = t < 2.1; gem.position.set(-.7, .35 + lift * 1.05 + gulp * .2, 4.45 - gulp * .5); gem.rotation.y = t * 3; pup.scale.setScalar(1.2 * (1 + Math.sin(cl((t - 2.1) / .4) * Math.PI) * .09)); },
+                    cam: t => [V(1.1, 1.75, 7.5 - t * .25), V(-.85, 1.25, 3.8)] },
+                { d: 4, who: 'Newbie', cap: 'Did you just EAT that?', set: 'yard',
+                    act: t => { at(hero, 2.6, 2.6, face([2.6, 2.6], [-1.5, -.4])); rest(hero); const step = ph(t, .5, .5); hero.position.z -= step * .35; hero.rotation.x = step * .1;
+                        part(hero, 'armR').rotation.x = -1.3 * step; part(hero, 'head').rotation.z = Math.sin(t * 1.5) * .06;
+                        at(pup, -1.5, -.4, face([-1.5, -.4], [2.6, 2.6])); dogHead.rotation.z = ph(t, 1.8, .5) * .35; part(pup, 'tail').rotation.z = Math.sin(t * 14) * .7; },
+                    cam: t => [V(3.6, 3.2, 6.3 - t * .15), V(-.1, 1.4, 0)] },
+                { d: 4.2, cap: 'Then the sky split open.', set: 'yard', word: 'KRAKOOM!', wp: [12, 20], snd: [.6, 'sawtooth', 700, 60, 1.1, .2],
+                    act: t => { at(pup, -1.4, 2.4, .3); const hop = Math.sin(cl((t - .7) / .5) * Math.PI); pup.position.y = hop * .9; dogHead.rotation.x = -.4 * ph(t, .6, .3);
+                        at(hero, 1.5, -.2, face([1.5, -.2], [0, -7])); rest(hero); part(hero, 'head').rotation.x = -.45 * ph(t, .7, .4); const up = ph(t, .8, .35); part(hero, 'armL').rotation.x = -2.1 * up; part(hero, 'armR').rotation.x = -2.1 * up; hero.rotation.x = -.12 * up;
+                        mist.visible = true; mist.position.set(0, 0, -8); mist.scale.set(1, .2 + ph(t, .6, 2.6) * 2.6, 1); },
+                    cam: t => { const k = t > .6 && t < 1.3 ? Math.sin(t * 60) * .07 : 0; return [V(-.4 + k, .8 + k, 8.6 - t * .2), V(0, 2.3, -3)]; } },
+                { d: 4.6, who: 'Newbie', cap: 'Those are... the neighbors.', set: 'yard',
+                    act: t => { mist.visible = true; mist.position.set(0, 0, -8); mist.scale.set(1, 1.3, 1); at(hero, 3.1, 2.4, face([3.1, 2.4], [0, -5])); rest(hero); hero.position.z += ph(t, 2.2, .6) * .4; part(hero, 'head').rotation.y = -.25 * ph(t, 1.4, .5);
+                        zeds.forEach((q, i) => { const step = Math.sin(t * (2.6 + i * .4) + i * 2); at(q, [-1.8, .4, 2.6][i], [-6, -7, -5.6][i] + t * (.45 + i * .12), 0); q.rotation.z = step * .09; part(q, 'legL').rotation.x = step * .45; part(q, 'legR').rotation.x = -step * .12; part(q, 'armL').rotation.x = -1.5 + step * .12; part(q, 'armR').rotation.x = [-.5, -1.3, -.2][i]; part(q, 'head').rotation.z = [.35, -.25, .2][i]; }); },
+                    cam: t => [V(2.2, 2.9, 7 - t * .12), V(.2, 1.6, -4)] },
+                { d: 3, who: 'Neighbor', cap: 'Grrraaaain...', set: 'yard', snd: [.5, 'sawtooth', 110, 70, .8, .18],
+                    act: t => { mist.visible = true; mist.position.set(0, 0, -9); const q = zeds[0]; rest(q); const snap = ph(t, 1.4, .18); at(q, -.4, -2 + snap * .6); q.rotation.x = snap * .14; part(q, 'head').rotation.z = .45 * (1 - snap); part(q, 'armL').rotation.x = -1.3 - snap * .5; part(q, 'armR').rotation.x = -.6 - snap * .9; },
+                    cam: t => { const h = headOf(part(zeds[0], 'head')); return [h.clone().add(V(.9, -.45, 3.4 - t * .2)), h]; } },
+                { d: 5, who: 'Newbie', cap: 'BISCUIT?!', set: 'yard', word: '?!', wp: [66, 24],
+                    act: t => { paws.visible = true; paws.position.set(-2, 0, 2.6); at(hero, .7, .8, -1.2 + ph(t, 1.3, .35) * 1.5); rest(hero); const jolt = Math.sin(cl((t - 1.7) / .45) * Math.PI); hero.position.y = jolt * .5;
+                        part(hero, 'head').rotation.y = Math.sin(cl((t - .2) / 1.1) * Math.PI) * -.8; const up = ph(t, 1.7, .3) * (1 - ph(t, 3, .6)); part(hero, 'armL').rotation.x = -1.2 * up; part(hero, 'armR').rotation.x = -1.2 * up; },
+                    cam: t => [V(-.6, 3.4 - ph(t, 1.6, 2) * .7, 7.6 - ph(t, 1.6, 2) * 2.2), V(-.2, 1.1 + ph(t, 1.6, 2) * .9, .4)] }
+            ];
+
+            let k = 0, start = 0, over = false, sounded = false;
+            const finish = () => { if (over) return; over = true; scene.remove(stage); dimmed.forEach(([l, i]) => l.intensity = i); ov.remove(); if (ac) ac.close(); done(); };
+            const next = () => { if (k >= SHOTS11.length - 1) return finish(); k++; start = 0; sounded = false; };
+            btn.onclick = e => { e.stopPropagation(); finish(); };
+            ov.onclick = next;
+            const frame = now => {
+                if (over) return;
+                start = start || now; let t = (now - start) / 1000;
+                if (t > SHOTS11[k].d) { if (k < SHOTS11.length - 1) { next(); start = now; t = 0; } else btn.textContent = 'PLAY ▶'; }
+                const s = SHOTS11[k], nextShot = SHOTS11[k + 1];
+                room.visible = s.set === 'room'; yard.visible = s.set === 'yard';
+                for (const o of [hero, pup, gem, mist, paws, ...zeds]) o.visible = false;
+                pup.scale.setScalar(1.2); dogHead.rotation.set(0, 0, 0); pup.children.filter(c => c.name === 'paw').forEach(p => p.rotation.x = 0);
+                hole.visible = k < 5; hole.position.set(-.5, 0, 4.5); gem.visible = k === 2; gem.position.set(-.5, .3, 4.5);
+                rip.visible = (k === 5 && t > .6) || k === 6;
+                s.act(t);
+                belly.visible = k > 3 || (k === 3 && t > 2.1);
+                glow.intensity = gem.visible ? 1.4 : belly.visible && pup.visible ? 1.1 : 0; glow.position.copy(gem.visible ? gem.position : pup.position).add(V(0, .8, .6));
+                if (s.snd && !sounded && t > s.snd[0]) { sounded = true; beep(...s.snd.slice(1)); }
+
+                const c = renderer.domElement; cv.width = c.width; cv.height = c.height;
+                cam.aspect = c.width / c.height; cam.fov = cam.aspect < 1 ? 62 : 42; cam.updateProjectionMatrix();
+                const [eye, look] = s.cam(t), back = Math.max(1, 1.1 / cam.aspect);
+                eye.sub(look).multiplyScalar(back).add(look);
+                cam.position.copy(W3(eye)); cam.lookAt(W3(look));
+                const hidden = []; for (const o of scene.children) if (o !== stage && o.visible && (o.isCamera || (o.isGroup && o.children.length <= 3))) { hidden.push(o); o.visible = false; }
+                scene.background = sky; if (haze) scene.fog = haze;
+                renderer.render(scene, cam); x.drawImage(c, 0, 0);
+                scene.background = bg0; scene.fog = fg0; hidden.forEach(o => o.visible = true);
+                const dark = Math.max(k === 0 || s.fade ? 1 - t / .5 : 0, nextShot && nextShot.fade ? 1 - (s.d - t) / .4 : 0);
+                if (dark > 0) { x.fillStyle = `rgba(0,0,0,${cl(dark)})`; x.fillRect(0, 0, c.width, c.height); }
+
+                const wordOn = s.word && t > (s.snd ? s.snd[0] : .4) && t < (s.snd ? s.snd[0] : .4) + 1.5;
+                word.textContent = wordOn ? s.word : ''; if (s.wp) { word.style.left = s.wp[0] + '%'; word.style.top = s.wp[1] + '%'; }
+                who.textContent = (s.who || '').toUpperCase(); line.textContent = s.cap;
                 requestAnimationFrame(frame);
             };
             requestAnimationFrame(frame);
@@ -12033,7 +12403,7 @@
             x.strokeText(text, px, py, max); x.fillText(text, px, py, max);
         }
         return {
-            play, movie,
+            play, movie, opening,
             draw(c, i, pn) {
                 const W = pn.wide ? 900 : 600, H = pn.wide ? 470 : 500; c.width = W; c.height = H;
                 const x = c.getContext('2d'); x.drawImage(render(W, H, pn.auto ? auto(pn, pn.theme) : SHOTS[i]), 0, 0);
@@ -12099,9 +12469,10 @@
             document.getElementById('comic-chapter-title').textContent = stage.name;
             comicEl.className = 'cw' + Math.max(0, CAMPAIGN_WORLDS.indexOf(world));
             const tilts = [-1.8, 1.4, 1.1, -1.5];
+            const farm = row === BISCUIT_STORY[0];
+            if (!row) {   // levels with a cutscene never show the comic page, so don't spend time drawing it
             const holder = document.getElementById('comic-panels');
             holder.innerHTML = panels.map((pn, i) => `<div class="comic-panel art" style="${pn.wide ? 'grid-column:1/-1;' : ''}--tilt:${pn.wide ? -.6 : tilts[i % 4]}deg;animation-delay:${i * 0.55}s"><canvas></canvas></div>`).join('');
-            const farm = row === BISCUIT_STORY[0];
             if (farm) { panels.unshift({ theme: th, cap: 'Rotten Acres farm. 4:15 AM.', sfx: 'zzZ ZZZ', art: [['h', 300, 250, 1]] }); panels.forEach(q => q.wide = false); panels[1].cap = 'Biscuit smelled it first.'; holder.innerHTML = panels.map((q, i) => `<div class="comic-panel art" style="--tilt:${tilts[i % 4]}deg;animation-delay:${i * 0.55}s"><canvas></canvas></div>`).join(''); }
             const inked = !farm && BISCUIT_STORY.includes(row);
             if (farm) FarmComic.build();
@@ -12109,8 +12480,9 @@
             const paint = () => holder.querySelectorAll('canvas').forEach((c, i) => { if (!panels[i]) return; try { if (farm || inked) return FarmComic.draw(c, i, panels[i]); } catch (e) { console.warn(e); } ComicArt.draw(c, panels[i]); });
             paint();
             if (document.fonts) document.fonts.load('20px Bangers').then(paint).catch(() => { });
+            }
             if (window.COMIC_MUSIC && Music.on) { if (!comicAudio.src) { comicAudio.src = window.COMIC_MUSIC; comicAudio.loop = true; comicAudio.volume = Math.min(1, Music.VOL * 2.6); } Music.stop(); comicAudio.currentTime = 0; comicAudio.play().catch(() => { }); }
-            comicEl.style.display = 'flex';
+            comicEl.style.display = row ? 'none' : 'flex';
             document.getElementById('comic-continue-btn').onclick = () => {
                 sfx.uiClick();
                 comicEl.style.display = 'none';
@@ -12118,15 +12490,8 @@
                 startActualStage();
             };
             const go = () => document.getElementById('comic-continue-btn').click();
-            if (farm) try { FarmComic.movie(go, [
-                P('Rotten Acres farm. 4:15 AM.', 'zzZ', [['bed']]),
-                P('Out in the yard, Biscuit was digging.', 'SCRITCH!', [['dog', 170, 260, 1.2], ['dig', 290, 260, 1]]),
-                P('She found something that glowed. Then she ate it.', 'GULP!', [['dog', 210, 270, 1.5, { glow: true }]]),
-                P('The sky split. Green fog poured out.', 'WOOF! WOOF!', [['fog', 340, 180, 2], ['h', 90, 250, .85], ['dog', 220, 260, 1.1, { glow: true }]]),
-                row[2],
-                P('When the fog cleared, Biscuit was gone.', 'BISCUIT?!', [['h', 120, 260, .9], ['paws', 290, 260, 1.2]])
-            ], th); } catch (e) { console.warn(e); document.getElementById('cutscene')?.remove(); }
-            else if (row) try { FarmComic.movie(go, row, th); } catch (e) { console.warn(e); document.getElementById('cutscene')?.remove(); }
+            if (farm) try { FarmComic.opening(go); } catch (e) { console.warn(e); document.getElementById('cutscene')?.remove(); go(); }
+            else if (row) try { FarmComic.movie(go, row, th); } catch (e) { console.warn(e); document.getElementById('cutscene')?.remove(); go(); }
         } else {
             startActualStage();
         }
@@ -12147,7 +12512,7 @@
         player.scoped = active; player.ads = active && !overlay && !!sight;
         sniperScope.style.display = overlay ? 'block' : 'none';
         weaponHolder.visible = !overlay;
-        camera.fov = overlay ? (w.type === 'sniper' ? 26 : (sight ? sight.fov : 26)) : (player.ads ? sight.fov : 75);
+        camera.fov = overlay ? (w.type === 'sniper' ? 26 : (sight ? sight.fov : 26)) : (player.ads ? sight.fov : Settings.fov);
         camera.updateProjectionMatrix();
         const ch = document.getElementById('crosshair-container'); if (ch) ch.style.opacity = player.ads ? '0' : '';
     }
@@ -12207,8 +12572,12 @@
         }
     }
 
+    // many pellets land in the same instant: play each hit sound only once per blast
+    const hitSoundAt = {};
+    function soundOnce(key) { const t = performance.now(); if (t - (hitSoundAt[key] || -1000) < 40) return false; hitSoundAt[key] = t; return true; }
+
     function triggerHitmarker(isKill = false) {
-        sfx.hitmarker(isKill);
+        if (soundOnce(isKill ? 'kill' : 'hit')) sfx.hitmarker(isKill);
         const hm = document.getElementById('hitmarker');
         hm.classList.add('active');
         clearTimeout(hm._timer);
@@ -12375,7 +12744,7 @@
                 const isHeadshot = hit.point.y > (hitEnemy.pos.y + hitEnemy.height * 0.72);
                 const finalDmg = isHeadshot ? Math.round(w.damage * 1.5) : w.damage;
                 const killed = damageEnemy(hitEnemy, finalDmg, dir.clone().multiplyScalar(w.type === 'sniper' ? 11 : 4));
-                if (isHeadshot) sfx.headshot();
+                if (isHeadshot && soundOnce('head')) sfx.headshot();
                 if (killed && !Coop.active && (isHeadshot || hitEnemy.isBoss || w.type === 'sniper' || w.type === 'melee')) player.hitStop = hitEnemy.isBoss ? 0.14 : 0.055;   // solo only
                 if (!killed && w.fx) applyFx(hitEnemy, w.fx);
                 triggerHitmarker(killed);
@@ -12465,7 +12834,11 @@
     let bossSpawnedThisStage = false;
     let allyDragonTimer = -1;
 
+    let matchGen = 0;   // goes up on every reset so old respawn timers are ignored
     function clearEntities() {
+        matchGen++;
+        waveCooldown = 0;
+        Feel.reset();
         try { Gadgets.reset(); } catch (e) { }
         enemies.forEach(e => scene.remove(e.group));
         enemies.length = 0;
@@ -13521,7 +13894,7 @@
                         const x = Math.sin(q.rotation.y) * r, z = -32.8 + Math.cos(q.rotation.y) * r, wide = r * Math.PI / 60 * 1.05;
                         q.position.set(x, this.floorY(x, z) + 0.2, z); q.scale.set(wide, 1 + Math.sin(f.t * 30 + q.rotation.y * 9) * 0.25, 1); q.visible = Math.abs(x) < 34 && z > -35 && z < 34;
                     });
-                    if (!f.hit && f.t > 0.8 && Math.abs(d - r) < 0.8 && player.grounded) { f.hit = true; damagePlayer(22); }
+                    if (!f.hit && f.t > 0.8 && Math.abs(d - r) < 0.8 && player.grounded) { f.hit = true; damagePlayer(22, { x: 0, z: -32.8 }); }
                     done = done || r > 72;
                 } else {
                     if (f.t <= 1.1) { // warning: flashing lane while the staff charges
@@ -13532,7 +13905,7 @@
                         f.fire.forEach((q, j) => q.scale.y = 0.85 + Math.sin(f.t * 40 + j) * 0.25);
                         const across = Math.abs(player.pos.x * Math.cos(f.an) - (player.pos.z + 32.8) * Math.sin(f.an));
                         const along = player.pos.x * Math.sin(f.an) + (player.pos.z + 32.8) * Math.cos(f.an);
-                        if (!f.hit && along > 0 && across < 0.9) { f.hit = true; damagePlayer(28); }
+                        if (!f.hit && along > 0 && across < 0.9) { f.hit = true; damagePlayer(28, { x: 0, z: -32.8 }); }
                     }
                     done = done || f.t > 1.75;
                 }
@@ -13645,11 +14018,13 @@
         if (enemy.burrowed) return false;
         if (!(enemy.remote && Coop.active && !Coop.isHost) && BossPhases.shielded(enemy)) { spawnVoxelBurst(enemy.centerPos, 0x40c4ff, 2, 3); return false; }
         if (enemy.shieldT > 0 && amount < 1e6) { amount *= 0.1; spawnVoxelBurst(enemy.centerPos, 0x40c4ff, 2, 3); }
-        if (proxy) Coop.queueDmg(enemy, amount);
+        const hpBefore = enemy.hp, mine = !by || by === Coop.uid;
+        if (proxy) { Coop.queueDmg(enemy, amount); if (mine) Feel.number(enemy.centerPos, Math.min(amount, enemy.maxHp), enemy); }
         else {
             if (enemy.isBoss) amount *= 0.75;
             enemy.hp -= amount;
             BossPhases.gate(enemy);
+            if (mine) Feel.number(enemy.centerPos, hpBefore - Math.max(0, enemy.hp), enemy);
             if (knockbackVel) enemy.vel.add(knockbackVel.multiplyScalar(enemy.isBoss ? 0.25 : 1.0));
         }
 
@@ -13671,7 +14046,7 @@
                 enemies.splice(idx, 1);
                 scene.remove(enemy.group);
                 lastKillPos.copy(enemy.group.position);
-                if (!by || by === Coop.uid) { player.score += enemy.score; player.kills++; }
+                if (!by || by === Coop.uid) { player.score += enemy.score; player.kills++; Feel.kill(); }
                 if (Coop.active && Coop.isHost) Coop.send('kill', { id: enemy.id, by: by || Coop.uid, x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z, sc: enemy.score });
                 spawnVoxelBurst(enemy.centerPos, enemy.isBoss ? 0xffd740 : 0x76ff03, enemy.isBoss ? 28 : 14, 8);
                 {   // the body bursts into chunks of its own colours
@@ -13703,7 +14078,25 @@
         const banner = document.getElementById('wave-banner');
         banner.textContent = text;
         banner.classList.add('show');
-        setTimeout(() => banner.classList.remove('show'), 2200);
+        clearTimeout(banner._timer);
+        banner._timer = setTimeout(() => banner.classList.remove('show'), 2200);
+    }
+
+    const WAVE_BREAK = 5;
+    function dropAmmo() {   // an ammo crate just ahead of you, once
+        const x = player.pos.x - Math.sin(player.yaw) * 2.5, z = player.pos.z - Math.cos(player.yaw) * 2.5;
+        const clear = player.grounded && spotIsClear(x, z);
+        spawnPickup(new THREE.Vector3(clear ? x : player.pos.x, player.pos.y + 0.6, clear ? z : player.pos.z), 'ammo');
+        pickups[pickups.length - 1].once = true;
+    }
+    // counts down between waves; true when the next one should start
+    function waveBreak(dt) {
+        const before = waveCooldown;
+        waveCooldown += dt;
+        if (before === 0) { dropAmmo(); if (Coop.active) Coop.send('drop', {}); }
+        const left = Math.ceil(WAVE_BREAK - waveCooldown);
+        if (left > 0 && (before === 0 || left < Math.ceil(WAVE_BREAK - before))) showBanner(`WAVE CLEARED! NEXT IN ${left}`);
+        return waveCooldown >= WAVE_BREAK;
     }
 
     function startWave(waveNum) {
@@ -13839,6 +14232,12 @@
         document.getElementById('victory-screen').style.display = 'flex';
         document.getElementById('victory-stage-name').textContent = stage.name;
 
+        // don't offer "Next Stage" into a world that is still star-locked
+        const nextWorld = activeStageIdx === world.stages.length - 1 ? activeWorldIdx + 1 : -1;
+        const nextLocked = nextWorld > 0 && nextWorld < CAMPAIGN_WORLDS.length && !isWorldUnlocked(nextWorld);
+        document.getElementById('next-stage-btn').style.display = (nextLocked || (Coop.room && !Coop.isHost)) ? 'none' : '';
+        if (nextLocked) specialMsg += `<br><span style="color:#ffd740;">NEXT WORLD NEEDS ${CAMPAIGN_WORLDS[nextWorld].requiredStars} ★ (YOU HAVE ${getTotalStars()})</span>`;
+
         let starsVisual = '';
         for (let i = 1; i <= 3; i++) {
             starsVisual += `<span class="${i <= starsEarned ? 'star-earned' : 'star-empty'}">★</span>`;
@@ -13969,10 +14368,11 @@
         }
     }
 
-    function damagePlayer(amount) {
+    function damagePlayer(amount, from) {
         if (isSessionEnded || amount <= 0 || Coop.downed || Coop.protectT > 0) return;
         try { amount = Gadgets.bubble(amount); } catch (e) { }
         sfx.playerHurt();
+        Feel.hurtFrom(from || Feel.attacker);
         flashScreen('rgba(255, 23, 68, 0.85)', 0.35);
         try { Gadgets.reflect(amount); } catch (e) { }
 
@@ -14109,6 +14509,7 @@
             Coop.backgroundSim(dt);
         }
         Coop.tick(dt, now);
+        Feel.update(dt);
 
         if (VR.active) { VR.renderScope(); renderer.render(scene, camera); return; }
         // two passes: world, then the first-person gun on top (so it never pokes into walls)
@@ -14172,7 +14573,7 @@
             if (player.grounded && player.airVy < -8) { const hit = Math.min(1, (-player.airVy - 8) / 16); player.landDip = 0.08 + hit * 0.27; sfx.land(ground, hit); }
             player.airVy = player.grounded ? 0 : player.vel.y;
             if (player.grounded && run > 2 && !gtag) { player.stepD = (player.stepD || 0) + run * dt; if (player.stepD > 2.7) { player.stepD = 0; sfx.step(ground); } }
-            if (!VR.active && !player.scoped && !player.ads) { const want = isSprinting && run > 10 ? 83 : 75; if (Math.abs(camera.fov - want) > 0.05) { camera.fov += (want - camera.fov) * Math.min(1, dt * 9); camera.updateProjectionMatrix(); } }
+            if (!VR.active && !player.scoped && !player.ads) { const want = Settings.fov + (isSprinting && run > 10 ? 8 : 0); if (Math.abs(camera.fov - want) > 0.05) { camera.fov += (want - camera.fov) * Math.min(1, dt * 9); camera.updateProjectionMatrix(); } }
         }
         if (HAZARDS.length && player.pos.y < 0.4) {
             const hz = HAZARDS.find(h => player.pos.x > h.minX && player.pos.x < h.maxX && player.pos.z > h.minZ && player.pos.z < h.maxZ);
@@ -14752,16 +15153,14 @@
             }
         } else if (enemies.length === 0) {
             if (gameMode === 'survival' && currentWave > 0) {
-                waveCooldown += dt;
-                if (waveCooldown >= 2.0) {
+                if (waveBreak(dt)) {
                     waveCooldown = 0;
                     startWave(currentWave + 1);
                 }
             } else if (gameMode === 'campaign') {
                 const stage = CAMPAIGN_WORLDS[activeWorldIdx].stages[activeStageIdx];
                 if (currentWave < stage.waves) {
-                    waveCooldown += dt;
-                    if (waveCooldown >= 1.8) {
+                    if (currentWave > 0 ? waveBreak(dt) : (waveCooldown += dt) >= 1.8) {
                         waveCooldown = 0;
                         startCampaignWave(currentWave + 1);
                     }
@@ -14782,6 +15181,7 @@
         // Enemy Movement & Attack
         for (let i = 0; i < enemies.length; i++) {
             const e = enemies[i];
+            Feel.attacker = e.pos;
             if (e.attackCooldown > 0) e.attackCooldown -= dt;
 
             const tgt = Coop.active ? Coop.pickTarget(e) : Coop.localTgt();
@@ -14875,6 +15275,7 @@
                 if (Math.hypot(t2.pos.x - e.pos.x, t2.pos.z - e.pos.z) < reach + 0.9 && Math.abs(t2.pos.y - e.pos.y) < 2.2) { if (t2.uid) Coop.sendHit(t2.uid, e.damage); else damagePlayer(e.damage); }
             }
         }
+        Feel.attacker = null;
     }
 
     function updatePickups(dt, timeSec) {
@@ -14904,9 +15305,9 @@
                     scene.remove(p.group);
                     pickups.splice(i, 1);
                     updateHUD();
-                    const rPos = p.pos.clone(), rType = p.type;
+                    const rPos = p.pos.clone(), rType = p.type, gen = matchGen;
                     setTimeout(() => {
-                        if (!isSessionEnded && gameMode !== 'lobby' && pickups.length < 12) spawnPickup(rPos, rType);
+                        if (!p.once && gen === matchGen && !isSessionEnded && gameMode !== 'lobby' && pickups.length < 12) spawnPickup(rPos, rType);
                     }, 18000);
                 }
             }
@@ -14950,16 +15351,35 @@
     }, 300);
 
     (function () {
-        const r = document.getElementById('music-vol-range'), box = document.getElementById('music-vol');
+        const r = document.getElementById('music-vol-range'), out = document.getElementById('music-vol-range-val');
         r.value = Math.round(Music.VOL * 100);
         r.addEventListener('input', () => {
-            const v = r.value / 100; Music.VOL = v;
+            const v = r.value / 100; Music.VOL = v; out.textContent = Math.round(v * 200) + '%';
             Object.keys(Music.audios).forEach(k => { Music.audios[k].volume = v; });
             comicAudio.volume = Math.min(1, v * 2.6);
             try { localStorage.setItem('pa3d_music_vol', String(v)); } catch (e) { }
         });
-        r.addEventListener('keydown', e => e.stopPropagation());
-        setInterval(() => { box.style.display = hud.style.display === 'block' ? 'none' : 'flex'; }, 400);
+        out.textContent = Math.round(Music.VOL * 200) + '%';
+    })();
+
+    (function () {
+        const screen = document.getElementById('settings-screen');
+        const close = () => screen.classList.remove('open');
+        const open = () => { sfx.uiClick(); screen.classList.add('open'); };
+        document.getElementById('open-settings-btn').addEventListener('click', open);
+        document.getElementById('pause-settings-btn').addEventListener('click', open);
+        document.getElementById('settings-back-btn').addEventListener('click', () => { sfx.uiClick(); close(); });
+        window.addEventListener('keydown', e => { if (screen.classList.contains('open') && e.code === 'Escape') { e.stopPropagation(); close(); } }, true);
+        const bind = (id, key, apply) => {
+            const r = document.getElementById(id), out = document.getElementById(id + '-val');
+            const show = () => { out.textContent = Settings[key] + (key === 'fov' ? '°' : '%'); };
+            r.value = Settings[key]; Settings[key] = +r.value; show();
+            r.addEventListener('input', () => { Settings[key] = +r.value; show(); Settings.save(); if (apply) apply(); });
+        };
+        bind('set-mouse', 'mouse');
+        bind('set-fov', 'fov', () => { if (!VR.active && !player.scoped && !player.ads) { camera.fov = Settings.fov; camera.updateProjectionMatrix(); } });
+        bind('set-sfx', 'sfx', () => { if (sfx.master) sfx.master.gain.value = 0.5 * Settings.sfx / 100; });
+        camera.fov = Settings.fov; camera.updateProjectionMatrix();
     })();
 
     window.onload = function () {
@@ -15388,14 +15808,15 @@
             if (ev.t !== 'dmg' && (!this.meta || ev.u !== this.meta.host)) return;
             switch (ev.t) {
                 case 'dmg': if (this.isHost && live) this.applyRemoteDamage(ev.u, d); break;
-                case 'kill': if (!this.isHost && live) this.onKill(d); break;
+                case 'kill': if (!this.isHost && live) { this.onKill(d); if (d.by === this.uid) Feel.kill(); } break;
                 case 'bolt': if (!this.isHost && live) fireEnemyBolt(new THREE.Vector3(...d.f), new THREE.Vector3(...d.t), d.d, d.s, d.c, d.x || null); break;
                 case 'pfx': if (d.to === this.uid && live) applyPlayerFx(d); break;
                 case 'haz': if (!this.isHost && live) addPuddle(d.x, d.z, d.r, d.d, d.t, d.c, true); break;
                 case 'burst': if (!this.isHost && live && d.p) spawnVoxelBurst(new THREE.Vector3(d.p[0], d.p[1], d.p[2]), d.c, Math.min(30, d.n || 6), d.s || 4); break;
-                case 'hit': if (d.to === this.uid && live) damagePlayer(d.d); break;
+                case 'hit': if (d.to === this.uid && live) damagePlayer(d.d, d.f ? { x: d.f[0], z: d.f[1] } : null); break;
                 case 'ffaend': if (!this.isHost && live && gameMode === 'ffa') this.ffaFinish(d.r); break;
                 case 'banner': if (!this.isHost && live) showBanner(d.t, true); break;
+                case 'drop': if (!this.isHost && live) dropAmmo(); break;
                 case 'wave': if (!this.isHost && live && this.downed) this.revive(); break;
                 case 'portal': if (!this.isHost && live && gameMode === 'campaign') completeCampaignStage(d.x, d.z); break;
                 case 'clear': if (!this.isHost && live && gameMode === 'campaign') { removePortal(); finishCampaignStage(); } break;
@@ -15417,7 +15838,7 @@
                 applyFx(e, fx);
             });
         },
-        sendHit(uid, dmg) { this.send('hit', { to: uid, d: dmg }); },
+        sendHit(uid, dmg) { const a = Feel.attacker; this.send('hit', { to: uid, d: dmg, f: a ? [a.x, a.z] : null }); },
         queueDmg(e, amt) { this.dmgQ[e.id] = (this.dmgQ[e.id] || 0) + amt; },
         queueFx(e, fx) { this.fxQ[e.id] = [e.id, fx.burn || 0, fx.slow || 0, fx.t || 0]; },
         flushDamage() {
@@ -15605,7 +16026,8 @@
             const p = this.players[uid]; if (!p || !p.m || p.d) return;
             const gy = p.av ? p.av.g.position.y : p.y, head = pt.y > gy + 1.45;
             const killed = this.ffaQueue(uid, pvpDamage(w, head), head, w.id);
-            if (head) sfx.headshot();
+            Feel.number(pt, pvpDamage(w, head), uid);
+            if (head && soundOnce('head')) sfx.headshot();
             triggerHitmarker(killed);
             spawnVoxelBurst(pt, head ? 0xffd740 : 0xff1744, head ? 12 : 7, 5);
         },
@@ -15642,9 +16064,11 @@
             if (this.downed || this.protectT > 0) return;
             const amt = Math.min(d.w === 'banhammer' ? 99999 : 120, Math.max(0, +d.d || 0)); if (!amt) return;
             this.lastBy = from; this.lastW = d.w || '';
-            damagePlayer(amt);
+            const foe = this.players[from];
+            damagePlayer(amt, foe ? (foe.av ? foe.av.g.position : foe) : null);
         },
         feed(by, to, w) {
+            if (by === this.uid && by !== to) Feel.kill();
             const el = this.$('ffa-feed'), d = document.createElement('div');
             const wn = (DEF_BY_ID[w] && DEF_BY_ID[w].name) || '';
             d.innerHTML = (by && by !== to)
