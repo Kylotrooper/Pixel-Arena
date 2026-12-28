@@ -59,6 +59,7 @@
         5. Never edit/delete old entries. Never type the version anywhere else - everything reads from here.
     */
     window.GAME_CHANGELOG = [
+        { version: 117, date: "2026-12-27", title: "No more level start freeze", changes: ["Fix: Cutscenes no longer force the map graphics to rebuild.", "New: A loading screen appears as soon as you pick a level."] },
         { version: 116, date: "2026-12-27", title: "Faster level start", changes: ["Change: Levels no longer draw a hidden comic page before the cutscene."] },
         { version: 115, date: "2026-12-27", title: "Clearer cutscene cameras", changes: ["Fix: Characters no longer block the camera or crowd each other in cutscenes."] },
         { version: 114, date: "2026-12-27", title: "Every level restaged", changes: ["Change: All level cutscenes have new staging, acting, lighting and subtitles."] },
@@ -2708,6 +2709,10 @@
     hemiLight.position.set(0, 50, 0);
     scene.add(hemiLight);
 
+    // cutscene lights live in the scene all the time (off): adding lights later makes the graphics card rebuild every shader, which froze level starts
+    const CineLights = { dir: [0, 1, 2, 3].map(() => { const l = new THREE.DirectionalLight(0xffffff, 0); scene.add(l); l.userData.home = l.target; return l; }), point: new THREE.PointLight('#3ae8ff', 0, 7),
+        off() { this.dir.forEach(l => { l.intensity = 0; l.target = l.userData.home; }); this.point.intensity = 0; } };
+    scene.add(CineLights.point);
     const dirLight = new THREE.DirectionalLight(0xfffde7, 0.95);
     dirLight.position.set(35, 55, 25);
     dirLight.castShadow = true;
@@ -12156,7 +12161,7 @@
             const bgc = scene.background, dark0 = bgc && bgc.isColor && bgc.r * .3 + bgc.g * .6 + bgc.b * .1 < .18;
             const dimmed = []; scene.traverse(o => { if (o.isLight) { dimmed.push([o, o.intensity]); o.intensity *= dark0 ? 1 : .55; } });
             const aim = new THREE.Object3D(); aim.position.copy(C).add(V(0, 1, 0)); stage.add(aim);
-            const sun = (c, i, px, py, pz) => { const l = new THREE.DirectionalLight(c, i); l.position.copy(C).add(V(px, py, pz)); l.target = aim; stage.add(l); };
+            let lamp = 0; const sun = (c, i, px, py, pz) => { const l = CineLights.dir[lamp++]; l.color.set(c); l.intensity = i; l.position.copy(W3(C.clone().add(V(px, py, pz)))); l.target = aim; };
             sun('#ffd2a0', dark0 ? 1.15 : .65, 7, 8, 9); if (dark0) sun('#8090c0', .5, 0, 4, 14); sun('#6fb4ff', 1, -8, 7, -11); sun('#9fd0ff', .45, 9, 3, -7);
             const bg0 = scene.background, fg0 = scene.fog, night = new THREE.Color('#1b2450');
             const sky = (bg0 && bg0.isColor ? bg0.clone() : new THREE.Color('#5a78b0')).lerp(night, dark0 ? 0 : .4);
@@ -12220,8 +12225,8 @@
                     if (pn.cap.includes('leapt')) man.holder.position.x = ease((t - .3) / 1.8) * 10; }
             };
 
-            let k = 0, start = 0, over = false, sounded = false, view = null;
-            const finish = () => { if (over) return; over = true; scene.remove(stage); dimmed.forEach(([l, i]) => l.intensity = i); ov.remove(); if (ac) ac.close(); done(); };
+            let k = 0, start = 0, over = false, sounded = false, view = null, warm = true;
+            const finish = () => { if (over) return; over = true; scene.remove(stage); dimmed.forEach(([l, i]) => l.intensity = i); CineLights.off(); ov.remove(); if (ac) ac.close(); done(); };
             const next = () => { if (k >= shots.length - 1) return finish(); k++; start = 0; sounded = false; view = null; };
             btn.onclick = e => { e.stopPropagation(); finish(); };
             ov.onclick = next;
@@ -12249,6 +12254,7 @@
                 scene.background = sky; if (haze) scene.fog = haze;
                 renderer.render(scene, cam); x.drawImage(c, 0, 0);
                 scene.background = bg0; scene.fog = fg0; hidden.forEach(o => o.visible = true);
+                if (warm) { warm = false; start = 0; document.getElementById('cut-loading')?.remove(); }
                 const dark = Math.max(k === 0 ? 1 - t / .5 : 0, k === shots.length - 1 ? 0 : 0);
                 if (dark > 0) { x.fillStyle = `rgba(0,0,0,${cl(dark)})`; x.fillRect(0, 0, c.width, c.height); }
 
@@ -12291,9 +12297,9 @@
             // evening grade over the farm's own sky, then warm key and cool rim light
             const dimmed = []; scene.traverse(o => { if (o.isLight) { dimmed.push([o, o.intensity]); o.intensity *= .5; } });
             const aim = new THREE.Object3D(); aim.position.set(0, 1, 7); stage.add(aim);
-            const sun = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); l.target = aim; stage.add(l); return l; };
+            let lamp = 0; const sun = (c, i, x, y, z) => { const l = CineLights.dir[lamp++]; l.color.set(c); l.intensity = i; l.position.set(x, y, z).sub(pivot).multiplyScalar(S).add(pivot); l.target = aim; };
             sun('#ffd2a0', .65, 7, 8, 16); sun('#6fb4ff', 1.1, -8, 7, -4); sun('#9fd0ff', .5, 9, 3, 0);
-            const glow = new THREE.PointLight('#3ae8ff', 0, 7); yard.add(glow);
+            const glow = CineLights.point;
             const bg0 = scene.background, fg0 = scene.fog, night = new THREE.Color('#1b2450');
             const sky = (bg0 && bg0.isColor ? bg0.clone() : new THREE.Color('#5a78b0')).lerp(night, .55);
             const haze = fg0 ? fg0.clone() : null; if (haze) haze.color.lerp(night, .55);
@@ -12359,8 +12365,8 @@
                     cam: t => [V(-.6, 3.4 - ph(t, 1.6, 2) * .7, 7.6 - ph(t, 1.6, 2) * 2.2), V(-.2, 1.1 + ph(t, 1.6, 2) * .9, .4)] }
             ];
 
-            let k = 0, start = 0, over = false, sounded = false;
-            const finish = () => { if (over) return; over = true; scene.remove(stage); dimmed.forEach(([l, i]) => l.intensity = i); ov.remove(); if (ac) ac.close(); done(); };
+            let k = 0, start = 0, over = false, sounded = false, warm = true;
+            const finish = () => { if (over) return; over = true; scene.remove(stage); dimmed.forEach(([l, i]) => l.intensity = i); CineLights.off(); ov.remove(); if (ac) ac.close(); done(); };
             const next = () => { if (k >= SHOTS11.length - 1) return finish(); k++; start = 0; sounded = false; };
             btn.onclick = e => { e.stopPropagation(); finish(); };
             ov.onclick = next;
@@ -12376,7 +12382,7 @@
                 rip.visible = (k === 5 && t > .6) || k === 6;
                 s.act(t);
                 belly.visible = k > 3 || (k === 3 && t > 2.1);
-                glow.intensity = gem.visible ? 1.4 : belly.visible && pup.visible ? 1.1 : 0; glow.position.copy(gem.visible ? gem.position : pup.position).add(V(0, .8, .6));
+                glow.intensity = gem.visible ? 1.4 : belly.visible && pup.visible ? 1.1 : 0; glow.position.copy(W3((gem.visible ? gem.position : pup.position).clone().add(V(0, .8, .6))));
                 if (s.snd && !sounded && t > s.snd[0]) { sounded = true; beep(...s.snd.slice(1)); }
 
                 const c = renderer.domElement; cv.width = c.width; cv.height = c.height;
@@ -12388,6 +12394,7 @@
                 scene.background = sky; if (haze) scene.fog = haze;
                 renderer.render(scene, cam); x.drawImage(c, 0, 0);
                 scene.background = bg0; scene.fog = fg0; hidden.forEach(o => o.visible = true);
+                if (warm) { warm = false; start = 0; document.getElementById('cut-loading')?.remove(); }
                 const dark = Math.max(k === 0 || s.fade ? 1 - t / .5 : 0, nextShot && nextShot.fade ? 1 - (s.d - t) / .4 : 0);
                 if (dark > 0) { x.fillStyle = `rgba(0,0,0,${cl(dark)})`; x.fillRect(0, 0, c.width, c.height); }
 
@@ -12490,8 +12497,16 @@
                 startActualStage();
             };
             const go = () => document.getElementById('comic-continue-btn').click();
-            if (farm) try { FarmComic.opening(go); } catch (e) { console.warn(e); document.getElementById('cutscene')?.remove(); go(); }
-            else if (row) try { FarmComic.movie(go, row, th); } catch (e) { console.warn(e); document.getElementById('cutscene')?.remove(); go(); }
+            if (row) {
+                const wait = document.createElement('div'); wait.id = 'cut-loading';
+                wait.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#07090f;color:#ffd740;display:flex;align-items:center;justify-content:center;font-size:20px';
+                wait.textContent = 'LOADING...';
+                document.body.appendChild(wait);
+                requestAnimationFrame(() => setTimeout(() => {
+                    try { if (farm) FarmComic.opening(go); else FarmComic.movie(go, row, th); }
+                    catch (e) { console.warn(e); CineLights.off(); wait.remove(); document.getElementById('cutscene')?.remove(); go(); }
+                }, 0));
+            }
         } else {
             startActualStage();
         }
